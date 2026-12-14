@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동물키우기</title>
-<meta name="claude:search" content="동물키우기(가제)는 세포 한 알을 15계절, 약 6~8분 동안 키워 햄스터·포메라니안·호랑이 같은 실존 동물로, 운이 좋으면 구미호나 백호 같은 신수로 진화시키는 모바일 육성 웹게임 테스트판입니다. 계절마다 돌볼 것 두 가지를 고르고, 성공률이 숫자로 적힌 진화 카드를 골라 F부터 SSS까지 등급이 매겨진 도감 카드를 받습니다. 도트 동물, 가상 동물 커뮤니티 반응 탭, 도감과 칭호, 같은 운으로 다시 키우기가 있는 진화 시뮬레이션입니다.">
+<meta name="claude:search" content="동물키우기(가제)는 세포 한 알을 15계절, 약 6~8분 동안 키워 털뭉치·날렵·물속·날개 네 계열의 실존 동물 180여 종 중 하나로, 운이 좋으면 구미호·백호·청룡·봉황 같은 신수로 진화시키는 모바일 육성 웹게임 테스트판입니다. 계절마다 돌볼 것 두 가지를 고르고, 성공률이 숫자로 적힌 진화 카드를 골라 F부터 SSS까지 등급이 매겨진 도감 카드를 받습니다. 도트 동물, 가상 동물 커뮤니티 반응 탭, 도감과 칭호, 같은 운으로 다시 키우기가 있는 진화 시뮬레이션입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -25,7 +25,7 @@ canvas.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
 header h1{font-size:20px;margin:0;letter-spacing:-.02em}header p{margin:0;font-size:13px;color:var(--mute)}
 #reset{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px}
-main{flex:1;padding:0 12px 104px;display:flex;flex-direction:column;gap:10px}
+main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .card{background:var(--card);border-radius:18px;padding:16px}
 .muted{color:var(--mute)}.small{font-size:13px}.mt{margin-top:14px}.pos{color:var(--pos)}.neg{color:var(--neg)}
 .row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
@@ -43,7 +43,7 @@ main{flex:1;padding:0 12px 104px;display:flex;flex-direction:column;gap:10px}
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.3</p></div><button id="reset" type="button">처음부터</button></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.4</p></div><button id="reset" type="button">처음부터</button></header>
 
 <style>
 .hero{background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -134,7 +134,7 @@ const STN={str:'힘',agi:'민첩',int:'영리함',soc:'친화력',rest:'쉬어 �
 const STJ={str:'힘이',agi:'민첩이',int:'영리함이',soc:'친화력이'};
 const STO={str:'힘을',agi:'민첩을',int:'영리함을',soc:'친화력을'};
 const FOCUSN={str:'사냥 놀이',agi:'달리기',int:'장난감 퍼즐',soc:'함께 뒹굴기',rest:'쉬어 가기'};
-const RAR=['일반','고급','희귀','영웅'];
+const RAR=['흔한 종','귀한 종','황금 개체'];
 const GR=['F','E','D','C','B','A','S','SS','SSS'];
 const FAM={fur:{n:'털뭉치형',pair:'swift',home:'따뜻한 굴',go:'로 굴러간다'},swift:{n:'날렵형',pair:'fur',home:'풀숲',go:'으로 꿈틀댄다'},water:{n:'물속형',pair:'wing',home:'깊은 물',go:'로 가라앉는다'},wing:{n:'날개형',pair:'water',home:'하늘',go:'로 떠오른다'}};
 const FAMS=['fur','swift','water','wing'];
@@ -283,10 +283,75 @@ const RAW=[
 const AN={},LIST=[];
 for(const r of RAW){const fin=Array.isArray(r[4]);const p=fin?r[4][0]:r[4];
   const a={id:r[0],n:r[1],fam:r[2],st:r[3],p,band:fin?r[4][1]:null,m:p,s:r[5]||null,cm:r[6],look:r[7],pet:!!r[8]};AN[a.id]=a;LIST.push(a)}
+// 귀한 종: id, 이름, 계열, 단계, 성향, 보조, 몸길이, 생김새, 반려
+const RARE=[
+['babywombat','아기 웜뱃','fur','baby','str','soc',30,'round,t,n,#9a8068,#c8b096,#4a3a2a,'],
+['pika','우는토끼','fur','baby','agi','soc',18,'round,r,n,#b89a74,#e8d8c0,#5a4a3a,'],
+['sugarglider','슈가글라이더','fur','baby','int','agi',16,'round,b,l,#a8a8b0,#f4f0ea,#3a3a40,back'],
+['maltese','말티즈','fur','baby','soc','agi',25,'round,f,s,#fbfbf7,#ffffff,#f6b7c3,',1],
+['babyalpaca','아기 알파카','fur','baby','bal','',60,'round,l,s,#efe0c8,#fbf4e8,#8a6a4a,fluff'],
+['babyyak','새끼 야크','fur','grow','str','soc',90,'round,t,s,#4a3a30,#6a5a4a,#e8e0d0,fluff'],
+['flyingsquirrel','날다람쥐','fur','grow','agi','int',25,'round,r,b,#b8aa98,#f6f0e6,#5a4a3a,'],
+['tarsier','안경원숭이','fur','grow','int','agi',15,'round,b,l,#b89a78,#e8d8c0,#6a5038,'],
+['bichon','비숑','fur','grow','soc','agi',28,'round,f,b,#ffffff,#ffffff,#e8dcd0,fluff',1],
+['llama','라마','fur','grow','bal','',150,'round,l,s,#f0e6d6,#fbf6ee,#9a7a5a,'],
+['muskox','사향소','fur','mature','str','int',220,'round,t,s,#4a3a2e,#7a6450,#e8dcc4,fluff'],
+['squirrelmonkey','다람쥐원숭이','fur','mature','agi','soc',35,'round,b,l,#e8b040,#fff4d8,#3a3a30,mask'],
+['slowloris','늘보로리스','fur','mature','int','soc',30,'round,t,n,#c8a07a,#f0e0c8,#6a4a2a,panda'],
+['poodle','푸들','fur','mature','soc','int',45,'round,f,b,#d8a070,#f0d0a8,#6a4a2a,fluff',1],
+['sloth','나무늘보','fur','mature','bal','',65,'round,t,n,#a89478,#e0d0b8,#4a3a28,mask'],
+['marten','아기 담비','swift','baby','str','agi',30,'cat,r,l,#e0a040,#fff0c8,#2a2018,'],
+['impala','아기 임팔라','swift','baby','agi','str',60,'cat,l,s,#d89a5a,#f8ecd8,#3a2a1a,band'],
+['fennec','사막여우','swift','baby','int','soc',35,'cat,b,b,#efcf98,#fff4e2,#d18a4a,'],
+['ragdoll','래그돌 고양이','swift','baby','soc','int',35,'cat,p,b,#f2eadc,#ffffff,#7a6a8a,point',1],
+['bengal','벵갈 고양이','swift','baby','bal','',40,'cat,p,k,#e8a850,#fbefd6,#4a2a10,rosette',1],
+['bisoncalf','아기 들소','swift','grow','str','soc',120,'round,t,s,#6a4a30,#8a6a4a,#2a1a10,fluff'],
+['greyhound','그레이하운드','swift','grow','agi','soc',75,'cat,f,l,#a8a4a0,#e8e4e0,#3a3836,',1],
+['silverfox','은여우','swift','grow','int','agi',70,'cat,p,b,#4a4c54,#c8ccd4,#ffffff,tip'],
+['jindo','진돗개','swift','grow','soc','str',55,'cat,p,c,#f4ece0,#ffffff,#3a2a1c,',1],
+['leopardcat','삵','swift','grow','bal','',55,'cat,r,k,#c8a06a,#f4e6cc,#3a2810,spot'],
+['whitewolf','흰늑대','swift','mature','str','int',130,'cat,p,b,#f4f4f2,#ffffff,#9aa0aa,'],
+['zebra','얼룩말','swift','mature','agi','soc',230,'cat,l,s,#f8f8f6,#ffffff,#1e1e22,stripe'],
+['bordercollie','보더콜리','swift','mature','int','soc',55,'cat,f,b,#22242a,#ffffff,#22242a,husky',1],
+['malamute','말라뮤트','swift','mature','soc','str',70,'cat,p,c,#6a6460,#ffffff,#2a2826,husky',1],
+['cloudedleopard','구름표범','swift','mature','bal','',100,'cat,r,k,#c8b088,#f0e6d0,#4a3a28,rosette'],
+['babyshark','아기 상어','water','baby','str','agi',40,'fish,n,n,#9aa8b8,#ffffff,#5a6878,shark'],
+['bluetang','블루탱','water','baby','agi','soc',20,'fish,n,n,#2a6ad8,#3a7ae8,#f2d040,tang'],
+['nautilus','앵무조개','water','baby','int','str',20,'octo,n,n,#f4e8d8,#fbf4ea,#c86a3a,shell'],
+['harpseal','하프물범 새끼','water','baby','soc','int',80,'seal,n,n,#ffffff,#ffffff,#e0e4ea,'],
+['leafydragon','나뭇잎해룡','water','baby','bal','',25,'horse,n,n,#a8c85a,#d8e8a0,#6a8a2a,'],
+['leatherback','장수거북','water','grow','str','int',180,'turtle,n,n,#4a5a6a,#c8d0d8,#2a3440,'],
+['marlin','청새치','water','grow','agi','str',300,'fish,n,n,#2a4a8a,#d8e4f0,#5a8ad8,marlin'],
+['mimicocto','흉내문어','water','grow','int','agi',60,'octo,n,n,#e8c8a0,#f8e8d0,#6a4a2a,squid'],
+['spottedseal','점박이물범','water','grow','soc','int',150,'seal,n,n,#c8ccd0,#e8eaec,#5a6068,spots'],
+['manta','쥐가오리','water','grow','bal','',450,'manta,n,n,#2a3a4a,#f0f4f8,#5a6a7a,'],
+['elephantseal','코끼리물범','water','mature','str','soc',450,'seal,n,n,#8a7a6a,#a89a8a,#4a3e34,nose'],
+['finless','상괭이','water','mature','agi','soc',170,'fish,n,n,#a8b0b8,#dfe4e8,#6a7480,dolphin'],
+['giantsquid','대왕오징어','water','mature','int','str',1200,'octo,n,n,#d85a4a,#f0a090,#8a2a1a,squid'],
+['babybeluga','아기 벨루가','water','mature','soc','int',160,'seal,n,n,#d8dee6,#f0f4f8,#9aa4b0,'],
+['babyhumpback','아기 혹등고래','water','mature','bal','',450,'fish,n,n,#3a4a5e,#d8e0ea,#1e2836,whale'],
+['babyeagle','아기 독수리','wing','baby','str','agi',30,'bird,n,n,#f0ece4,#ffffff,#8a6a4a,'],
+['babyhummingbird','아기 벌새','wing','baby','agi','soc',8,'bird,n,n,#3ab07a,#e8f6e0,#d83a6a,'],
+['babytoucan','아기 큰부리새','wing','baby','int','soc',30,'bird,n,n,#22242a,#f6d04a,#f08a20,toucan'],
+['silkie','실키 병아리','wing','baby','soc','int',12,'bird,tuft,n,#fbfbf6,#ffffff,#9a9ab8,fluff'],
+['babycrane','아기 두루미','wing','baby','bal','',40,'longneck,n,n,#e8e2d8,#f8f4ee,#c84a3a,'],
+['peacock','공작','wing','grow','str','soc',110,'bird,tuft,f,#2a6ab8,#4a9ad8,#3aa58a,peacock'],
+['swift_bird','칼새','wing','grow','agi','int',17,'bird,n,n,#3a3a42,#d8d8dc,#1e1e24,'],
+['cockatoo','유황앵무','wing','grow','int','soc',45,'bird,tuft,n,#fbfbf6,#ffffff,#f6d04a,'],
+['javasparrow','문조','wing','grow','soc','agi',15,'bird,n,n,#9aa0b0,#f0e8ea,#e8506a,cheek'],
+['hoopoe','후투티','wing','grow','bal','',28,'bird,tuft,n,#e0a070,#f4d8b8,#2a2a30,'],
+['shoebill','넓적부리황새','wing','mature','str','int',140,'longneck,n,n,#8a96a4,#b8c2cc,#c8b888,shoebill'],
+['osprey','물수리','wing','mature','agi','str',60,'bird,n,n,#5a4a3e,#ffffff,#2a2a30,falcon'],
+['snowyowl','흰올빼미','wing','mature','int','soc',60,'bird,tuft,n,#fbfbf8,#ffffff,#2a2a30,owl'],
+['puffin','퍼핀','wing','mature','soc','agi',30,'peng,n,n,#22252c,#ffffff,#f08a30,puffin'],
+['spoonbill','저어새','wing','mature','bal','',75,'longneck,n,n,#fbfbf8,#ffffff,#22252c,'],
+];
+for(const r of RARE){const a={id:r[0],n:r[1],fam:r[2],st:r[3],p:r[4],band:null,m:r[4],s:r[5]||null,cm:r[6],look:r[7],pet:!!r[8],rare:1};AN[a.id]=a;LIST.push(a)}
+
 const MYTH={fur:'gumiho',swift:'baekho',water:'cheongryong',wing:'bonghwang'};
 const PROTO={str:'tardi',agi:'para',int:'plank',soc:'amoeba'};
 const DEX=LIST.filter(a=>a.id!=='cell');
-function speciesFor(fam,stage,prof,band){return LIST.find(a=>a.fam===fam&&a.st===stage&&a.p===prof&&(stage!=='final'||a.band===band))}
+function speciesFor(fam,stage,prof,band,rare){return LIST.find(a=>a.fam===fam&&a.st===stage&&a.p===prof&&(stage==='final'?a.band===band:!!a.rare===!!rare))}
 const bandOf=g=>g<=2?0:g<=5?1:2;
 
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -340,11 +405,11 @@ const EV=[
 ['ice','얼어붙은 개울','개울이 꽁꽁 얼었다.',['미끄럼 타기',{ki:1,cond:-5}],['조심조심 건너기',{int:1}]],
 ].map(e=>({id:e[0],t:e[1],x:e[2],o:[{l:e[3][0],f:e[3][1]},{l:e[4][0],f:e[4][1]}],w:e[5]||1}));
 
-const BASE={baby:[-15,-35],grow:[-25,-45],mature:[-35,-55]};
-const FOR=[25,3],FINB=[-42,-65];
+const BASE={baby:[-20,-45],grow:[-30,-55],mature:[-40,-65]};
+const FOR=[25,3],FINB=[-50,-68];let KIUP=16;
 const NEXT={proto:'baby',baby:'grow',grow:'mature',mature:'final'};
 const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',15:'final'};
-const PREVIEW=13,RULES=3;
+const PREVIEW=13,RULES=4;
 const LAST=15;
 
 function newRun(seed,name,alloc){
@@ -374,7 +439,7 @@ function rateOf(s,a,base,extra){
   return{rate:clamp(raw,12,96),raw,parts:p};
 }
 function finalBaseGrade(s){
-  let g=[2,s.ki>=10?4:3,5,6][s.tier||0];
+  let g=[s.ki>=KIUP?3:2,s.ki>=KIUP?5:4,6][s.tier||0];
   if(s.ki<4)g-=1;if(s.ki<2)g-=1;return clamp(g,0,8);
 }
 function mythOpen(s){return !!(s.mk.fruit&&s.ki>=8&&(s.crits>=1||s.mk.fruit2))}
@@ -394,13 +459,14 @@ function buildCard(s,key){
     if(mythOpen(s)){const m=AN[MYTH[s.fam]];opts.push({kind:'myth',to:m.id,grade:9,label:'신수 도전',fail:sure.id,failGrade:g0,...rateOf(s,m,FINB[1],ex)})}
     return{key,prof,title:'최종 진화',sub:'지금 성향('+PROFN[prof]+')과 등급으로 마지막 모습이 정해져요.',opts};
   }
-  const stage=NEXT[s.stage],b=BASE[stage],sp=speciesFor(s.fam,stage,prof);
-  const cur=s.stage==='proto'?0:s.tier,off=Math.min(3,cur+((stage==='mature'&&s.packUp)?1:0));
+  const stage=NEXT[s.stage],b=BASE[stage];
+  const cur=s.stage==='proto'?0:s.tier,off=Math.min(2,cur+((stage==='mature'&&s.packUp)?1:0));
+  const sure=speciesFor(s.fam,stage,prof,null,off>=1),rare=speciesFor(s.fam,stage,prof,null,1);
   const t={baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화'}[stage];
-  const opts=[{kind:'sure',to:sp.id,tier:off,rate:100,label:'확정',fail:null}];
-  if(off+1<=3)opts.push({kind:'up',to:sp.id,tier:off+1,label:'한 단계 위',fail:sp.id,failTier:off,...rateOf(s,sp,b[0])});
-  if(off+2<=3)opts.push({kind:'up2',to:sp.id,tier:off+2,label:'두 단계 위',fail:sp.id,failTier:off,failCond:-20,...rateOf(s,sp,b[1])});
-  return{key,prof,title:t,sub:'지금 성향은 '+PROFN[prof]+'. 어떤 동물이 될지는 능력이, 얼마나 귀한 개체일지는 카드가 정해요.',opts};
+  const opts=[{kind:'sure',to:sure.id,tier:off,rate:100,label:'확정',fail:null}];
+  if(off===0)opts.push({kind:'up',to:rare.id,tier:1,label:'귀한 종 도전',fail:sure.id,failTier:0,...rateOf(s,rare,b[0])});
+  if(off===1)opts.push({kind:'up2',to:rare.id,tier:2,label:'황금 개체 도전',fail:sure.id,failTier:1,failCond:-20,...rateOf(s,rare,b[1])});
+  return{key,prof,title:t,sub:'지금 성향은 '+PROFN[prof]+'. 성향이 어떤 동물이 될지 정하고, 도전에 성공하면 더 귀한 동물이 돼요.',opts};
 }
 
 const HIST={
@@ -512,14 +578,14 @@ function chooseCard(s,idx){
     if(crit){
       s.crits++;
       if(fin){if(o.kind!=='myth'){grade=Math.min(8,o.grade+1);s.fam=FAM[s.fam].pair;to=speciesFor(s.fam,'final',card.prof,bandOf(grade)).id;s.muts++}}
-      else{s.fam=FAM[s.fam].pair;tier=Math.min(3,o.tier+1);to=speciesFor(s.fam,AN[o.to].st,card.prof).id;s.muts++}
+      else{s.fam=FAM[s.fam].pair;tier=Math.min(2,o.tier+1);to=speciesFor(s.fam,AN[o.to].st,card.prof,null,tier>=1).id;s.muts++}
     }
     out.ok=ok;out.crit=crit;out.to=to;out.tier=tier;out.grade=grade;
     if(card.key==='baby')s.babyTier=tier;
     s.cards.push({key:card.key,kind:o.kind,ok,crit,to,tier,grade,prof:card.prof,top:idx===card.opts.length-1});
     evolve(s,to,fin?null:tier);s.stage=fin?'final':AN[to].st;if(fin)s.grade=grade;
     if(crit)s.lifeMoments.push({w:5,txt:when+'에 돌연변이를 일으켜'});
-    else if(ok&&o.kind!=='sure')s.lifeMoments.push({w:o.kind==='up2'||o.kind==='myth'?4:1,txt:when+'에 '+(o.kind==='up'&&!fin?'한 단계 위':o.kind==='up2'?'두 단계 위':o.kind==='myth'?'신수':'상위 등급')+'에 도전해'});
+    else if(ok&&o.kind!=='sure')s.lifeMoments.push({w:o.kind==='up2'||o.kind==='myth'?4:1,txt:when+'에 '+(o.kind==='up'&&!fin?'귀한 종':o.kind==='up2'?'황금 개체':o.kind==='myth'?'신수':'상위 등급')+'에 도전해'});
   }
   s.queue.shift();
   if(s.season>=LAST&&!s.queue.length)finish(s);
@@ -557,7 +623,7 @@ function finish(s){
   s.res={animal:a.id,grade:g,myth,titles:T,life,path:s.path.slice(),pathT:s.pathT.slice(),acorn:s.earned,fam:s.fam,prof:a.p};
 }
 const TITLES=[
-['myth','신수의 주인','신수 도달'],['mole','두더지의 반란','아기 때 일반 개체였는데 SS 이상'],['trick','신의 장난','돌연변이 2회 이상'],
+['myth','신수의 주인','신수 도달'],['mole','두더지의 반란','아기 때 흔한 종이었는데 SS 이상'],['trick','신의 장난','돌연변이 2회 이상'],
 ['allin','올인','모든 진화에서 가장 높은 카드'],['balance','균형의 달인','균형 동물로 최종 진화'],['butler','집사를 찾아서','사람 손 연쇄 완성'],['leader','우두머리','무리 연쇄에서 성공'],
 ['rival','라이벌의 인정','라이벌 결투에서 승리'],['perfect','완벽한 계절','계절 평가 S 5회 이상'],['cute','귀여움이 최강','매 계절 친화력을 돌봐서 A 이상'],
 ['iron','강철 컨디션','한 판 내내 컨디션 50 이상'],['rich','도토리 부자','도토리 30개 이상'],['turn','본기 충실','첫 계열과 최종 계열이 다름'],
@@ -599,7 +665,7 @@ function drawPrimitive(G,id){
 }
 function mix(h,t,k){const a=parseInt(h.slice(1),16),b=parseInt(t.slice(1),16);const c=[16,8,0].map(s=>Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
 function lum(h){const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255}
-function tintLook(look,tier){if(!tier)return look;const L=look.split(',');
+function tintLook(look,tier){tier=tier===2?3:0;if(!tier)return look;const L=look.split(',');
   const light=lum(L[3])>.78;const f=c=>tier===1?mix(c,'#7a4a2a',.32):tier===2?(light?mix(c,'#b9c8dc',.45):mix(c,'#ffffff',.58)):mix(c,'#f2c14e',.42);
   L[3]=f(L[3]);L[4]=f(L[4]);return L.join(',')}
 function eyes(G,x1,x2,y,myth){const {P}=G;for(const x of [x1,x2]){P(x,y,'#1c1c22');P(x+1,y,'#1c1c22');P(x,y+1,'#1c1c22');P(x+1,y+1,'#1c1c22');P(x,y,myth?'#7fd3ff':'#ffffff')}}
@@ -612,6 +678,8 @@ function drawSea(G,a,L){
     if(pat==='face'){E(12,10.5,4.6,3.6,c2)}
     E(12,12,2.8,1.8,c2);eyes(G,9,14,9,myth);P(11,11,'#3a2a2a');P(12,11,'#3a2a2a');
     for(const x of [9,15])P(x,12,c3);
+    if(pat==='spots'){for(const [x,y] of [[8,15],[15,14],[11,18],[16,18],[7,8],[16,7]])P(x,y,c3)}
+    if(pat==='nose'){E(12,12.5,3,2.4,shade(c1,.8))}
     if(pat==='tusk'){R(10,13,1,4,'#fffdf2');R(13,13,1,4,'#fffdf2')}
     return}
   if(body==='fish'){
@@ -624,6 +692,8 @@ function drawSea(G,a,L){
     else{E(11,12,big?9:7.5,big?5.6:4.8,c1);E(11,14.2,big?7.5:6,big?2.6:2.2,c2)}
     if(pat==='shark'||pat==='orca'||pat==='dolphin'||pat==='whale'||pat===''||pat==='wing'||pat==='clown'){for(let k=0;k<3;k++)R(10+k,6-k+ (big?0:1),3-k,1,shade(c1,.85))}
     if(pat==='orca'){E(7,10,1.8,1,'#ffffff');E(13,15,4,1.6,'#ffffff')}
+    if(pat==='tang'){E(10,11,4,2,'#1a2a6a');R(17,8,1,7,c3)}
+    if(pat==='marlin'){R(0,11,4,1,c1);for(let k=0;k<4;k++)R(9+k,4+k,1,3,c3)}
     if(pat==='clown'){for(const x of [8,13])for(let y=7;y<18;y++)if(G.g[y][x])P(x,y,'#ffffff')}
     if(pat==='wing'){E(12,8,4,2,mix(c1,'#ffffff',.5))}
     if(pat==='whale'){for(let x=6;x<16;x+=2)P(x,15,c3)}
@@ -636,6 +706,7 @@ function drawSea(G,a,L){
     const squid=pat==='squid';
     for(let k=0;k<6;k++){const x=6+k*2.2;for(let y=14;y<22;y++)P(x+Math.sin(y*.7+k)*0.8,y,k%2?c1:shade(c1,.9))}
     E(12,9.5,7,squid?6.5:6,c1);E(12,11.5,5,3,c2);
+    if(pat==='shell'){E(12,9.5,7.5,6.5,c1);for(let k=0;k<4;k++)R(6+k*3,5,1,9,c3);E(7,13,2.6,2.2,c2)}
     if(squid){for(let x=5;x<20;x+=2)P(x,15,c3)}else{for(const [x,y] of [[9,6],[14,5],[16,8]])P(x,y,c2)}
     eyes(G,9,14,10,myth);P(11.5,13,c3);return}
   if(body==='horse'){
@@ -655,6 +726,7 @@ function drawSea(G,a,L){
     const arms=[[12,3],[21,10],[18,21],[6,21],[3,10]];for(const [x,y] of arms){for(let k=0;k<=10;k++){E(12+(x-12)*k/10,13+(y-13)*k/10,2.6-k*.15,2.6-k*.15,c1)}}
     E(12,13,4,4,c1);for(const [x,y] of [[12,7],[17,11],[15,18],[9,18],[7,11]])P(x,y,c2);
     eyes(G,9,13,12,myth);P(11,15,c3);P(12,15,c3);return}
+  if(body==='manta'){for(let y=6;y<18;y++){const w=Math.round(10-Math.abs(y-11)*1.2);if(w>0)R(12-w,y,w*2,1,c1)}E(12,13,4,3,c2);R(11,17,2,6,c1);P(6,9,c3);P(17,9,c3);eyes(G,8,14,8,myth);return}
   if(body==='dragon'){
     for(let k=0;k<16;k++){const x=4+k*1.1,y=15+Math.sin(k*.6)*4;E(x,y,2.4,2.4,c1);P(x,y+1.5,c2)}
     E(18,8,4,3.4,c1);E(19.5,9.5,2.4,1.6,c2);R(16,3,1,3,c3);R(20,3,1,3,c3);P(15,2,c3);P(21,2,c3);
@@ -672,7 +744,8 @@ function drawBird(G,a,L){
     R(10,20,1,3,foot);R(13,20,1,3,foot);
     E(12,17,6,4.4,c1);E(12,18,4,2.6,c2);E(6.5,16.5,2,3,shade(c1,.85));E(17.5,16.5,2,3,shade(c1,.85));
     R(11,7,3,9,c1);E(12,6,3.6,3.2,c1);
-    if(pat==='pelican'){E(13.5,9.5,2.8,2.2,mix(c3,'#ffffff',.2));R(12,8,4,1,c3)}else{P(14,6,beak);P(15,6,beak);P(15,7,beak)}
+    if(pat==='shoebill'){E(13.5,7.5,2.6,1.8,c3);P(16,8,'#5a5040')}
+    else if(pat==='pelican'){E(13.5,9.5,2.8,2.2,mix(c3,'#ffffff',.2));R(12,8,4,1,c3)}else{P(14,6,beak);P(15,6,beak);P(15,7,beak)}
     if(pat==='swan'){P(14,5,'#1c1c22')}
     P(11,5,'#1c1c22');P(11,6,'#1c1c22');P(11,5,'#ffffff');P(13,5,'#1c1c22');P(13,6,'#1c1c22');
     return}
@@ -680,7 +753,7 @@ function drawBird(G,a,L){
     R(9,21,2,2,foot);R(13,21,2,2,foot);
     E(12,15,6.6,7,c1);E(12,16,4.6,5.6,c2);E(5.4,15,1.6,4,c1);E(18.6,15,1.6,4,c1);
     E(12,8,5.4,4.6,c1);if(pat==='emperor'){E(8.5,10,1.4,1.6,c3);E(15.5,10,1.4,1.6,c3)}else E(12,9,3.6,2.8,c2);
-    eyes(G,9,14,7,myth);P(11.5,10,'#2a2a30');P(12.5,10,'#2a2a30');return}
+    eyes(G,9,14,7,myth);if(pat==='puffin'){E(12,10.5,2,1.4,c3);P(12,11,'#d84a3a')}else{P(11.5,10,'#2a2a30');P(12.5,10,'#2a2a30')}return}
   // 동그란 새
   R(9,21,2,2,foot);R(13,21,2,2,foot);
   E(12,15,6.6,6.4,c1);E(12,16.8,4.2,4.2,c2);
@@ -699,18 +772,21 @@ function drawBird(G,a,L){
   if(pat==='neckshine'){R(8,12,8,1,c3)}
   if(pat==='greyparrot'){R(16,19,3,2,c3)}
   if(pat==='gull'){E(5.6,14,2,3,c3);E(18.4,14,2,3,c3)}
+  if(pat==='toucan'){E(13,11.5,3.4,1.6,c3);P(16,11,'#2a2a30')}
+  if(pat==='peacock'){for(let k=0;k<7;k++)P(5+k*2,3+(k%2),'#3aa58a')}
+  if(pat==='puffin'){}
   if(pat==='paradise'){E(12,10,3,2,c3)}
   eyes(G,9,14,8,myth);
   if(pat==='comb'){for(const x of [10,11,12,13])P(x,3+(x%2),c3);P(12,13,c3);P(12,14,c3)}
   if(pat==='wattle'){P(13,12,c3);P(13,13,c3);E(12,8.8,3,2,mix(c1,'#d83a3a',.5))}
-  P(11,11,beak);P(12,11,beak);P(11.5,12,beak);
+  if(pat==='toucan'){}else{P(11,11,beak);P(12,11,beak);P(11.5,12,beak)}
   if(pat==='flamingo'){}
   if(!myth&&a.m==='soc'){P(7,11,'#f4a3ad');P(16,11,'#f4a3ad')}
 }
 
 function drawAnimal(G,a,opt){
   const {E,P,R}=G;const L=tintLook(a.look,opt.tier).split(',');
-  if(['seal','fish','octo','horse','turtle','crab','star','dragon'].includes(L[0]))return drawSea(G,a,L);
+  if(['seal','fish','octo','horse','turtle','crab','star','dragon','manta'].includes(L[0]))return drawSea(G,a,L);
   if(['bird','longneck','peng'].includes(L[0]))return drawBird(G,a,L);const [body,ears,tail,c1,c2,c3,pat]=L;
   const cat=body==='cat',baby=a.st==='baby'||a.st==='proto';
   const dk=shade(c1,.78);
@@ -774,7 +850,7 @@ function drawAnimal(G,a,opt){
   };
   (PAT[pat]||(()=>{}))();
   // 얼굴
-  const ey=Math.round(HY-.5),dark=(pat==='mask'||pat==='panda')?'#ffffff':'#1c1c22';
+  const ey=Math.round(HY-1.5),dark=(pat==='mask'||pat==='panda')?'#ffffff':'#1c1c22';
   for(const x of [9,14]){P(x,ey,'#1c1c22');P(x+1,ey,'#1c1c22');P(x,ey+1,'#1c1c22');P(x+1,ey+1,'#1c1c22');P(x,ey,a.st==='myth'?'#7fd3ff':'#ffffff')}
   if(a.id==='blackpanther')for(const x of [9,14]){P(x+1,ey,c3);P(x+1,ey+1,c3)}
   P(11,HY+2,'#3a2a2a');P(12,HY+2,'#3a2a2a');
@@ -803,8 +879,8 @@ function spriteGrid(id,opt){
   opt=opt||{};const a=AN[id];const G=Grid();
   if(a.st==='cell'||a.st==='proto')drawPrimitive(G,id);else drawAnimal(G,a,opt);
   let g=outline(G.g,null);
-  if(opt.item&&opt.item!=='nest'&&a.st!=='cell'&&a.st!=='proto'&&!['fish','octo','horse','turtle','crab','star','dragon'].includes(a.look.split(',')[0])){const H=Grid();for(let y=0;y<24;y++)for(let x=0;x<24;x++)H.g[y][x]=g[y][x];const before=H.g.map(r=>r.slice());drawItem(H,opt.item,a.look.startsWith('cat'));const I=Grid();for(let y=0;y<24;y++)for(let x=0;x<24;x++)if(H.g[y][x]!==before[y][x])I.g[y][x]=H.g[y][x];const io=outline(I.g,'#2a2320');for(let y=0;y<24;y++)for(let x=0;x<24;x++){if(I.g[y][x])H.g[y][x]=I.g[y][x];else if(io[y][x]&&!before[y][x])H.g[y][x]=io[y][x]}g=H.g}
-  if(a.st==='myth'||opt.tier===3||(opt.grade!=null&&opt.grade>=6)){for(const [x,y] of [[2,3],[21,4],[1,14],[22,12],[4,21],[20,21],[11,0]])if(!g[y][x])g[y][x]='#f2c14e'}
+  if(opt.item&&opt.item!=='nest'&&a.st!=='cell'&&a.st!=='proto'&&!['fish','octo','horse','turtle','crab','star','dragon','manta'].includes(a.look.split(',')[0])){const H=Grid();for(let y=0;y<24;y++)for(let x=0;x<24;x++)H.g[y][x]=g[y][x];const before=H.g.map(r=>r.slice());drawItem(H,opt.item,a.look.startsWith('cat'));const I=Grid();for(let y=0;y<24;y++)for(let x=0;x<24;x++)if(H.g[y][x]!==before[y][x])I.g[y][x]=H.g[y][x];const io=outline(I.g,'#2a2320');for(let y=0;y<24;y++)for(let x=0;x<24;x++){if(I.g[y][x])H.g[y][x]=I.g[y][x];else if(io[y][x]&&!before[y][x])H.g[y][x]=io[y][x]}g=H.g}
+  if(a.st==='myth'||opt.tier===2||(opt.grade!=null&&opt.grade>=6)){for(const [x,y] of [[2,3],[21,4],[1,14],[22,12],[4,21],[20,21],[11,0]])if(!g[y][x])g[y][x]='#f2c14e'}
   if(opt.sil)g=g.map(r=>r.map(c=>c?'#5d6660':null));
   return g;
 }
@@ -910,9 +986,9 @@ function record(){
 function sizeText(s){const a=AN[s.animal];const prog=Math.min(1,(totalOf(s)-12)/40);const cm=a.cm*(.75+.3*prog);
   if(cm<1)return{len:(cm*10).toFixed(1)+'mm',w:'측정 불가'};const kg=0.000035*cm**3;
   return{len:cm<100?cm.toFixed(cm<20?1:0)+'cm':(cm/100).toFixed(2)+'m',w:kg<1?Math.round(kg*1000)+'g':kg<100?kg.toFixed(1)+'kg':Math.round(kg)+'kg'}}
-const TIERW=['일반','고급 · 진한 빛깔','희귀 · 하얀 개체','영웅 · 황금 개체'];
+const TIERW=['흔한 종','귀한 종','귀한 종 · 황금 개체'];
 function gradePill(g){return g===9?'<span class="pill r3">신수</span>':'<span class="pill '+(g>=6?'r3':g>=4?'r1':'r0')+'">'+GR[g]+'등급</span>'}
-function tierPill(t){return'<span class="pill r'+t+'">'+RAR[t]+'</span>'}
+function tierPill(t){return'<span class="pill '+['r0','r2','r3'][t||0]+'">'+RAR[t||0]+'</span>'}
 function rarPill(a,tier,grade){if(a.st==='myth')return gradePill(9);if(a.st==='final')return gradePill(grade);if(a.st==='cell'||a.st==='proto')return'<span class="pill">'+STAGE[a.st]+'</span>';return tierPill(tier||0)}
 function seasonLabel(i){return yearOf(i)+'년 차 '+seasonName(i)}
 function nextDue(){for(let k=S.season+1;k<=15;k++){if(DUE[k]&&DUE[k]!=='hist')return{k,left:k-S.season,key:DUE[k]}}return{k:15,left:15-S.season,key:'end'}}
@@ -929,7 +1005,7 @@ function pathRow(p,cls,pt,g){return'<div class="pathrow '+(cls||'')+'">'+p.map((
 let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.3';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.4';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
@@ -1043,8 +1119,8 @@ function optCard(c,o,i){
   if(c.key==='first')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to)}<div class="t"><span class="xt">${o.label}</span><span class="ln">${o.note}</span></div><span class="pct sure">확정</span></button></section>`;
   const fail=o.fail?AN[o.fail]:null,fin=c.key==='final';
   const tag=fin?gradePill(o.grade):tierPill(o.tier);
-  return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to,'',fin?null:o.tier,fin?o.grade:null)}<div class="t"><span class="small muted">${o.label}${fin?'':' · '+TIERW[o.tier]}</span><span class="xt">${josa(a.n,'로')} 진화 ${tag}</span>
-   ${fail?`<span class="ln">실패하면 ${fail.n} ${fin?GR[o.failGrade]+'등급':RAR[o.failTier]} (확정)${o.failCond?' · 컨디션 −20':''}</span>`:`<span class="ln">${a.p==='bal'?'균형 동물 · 네 능력이 고를 때만':'성향 '+PROFN[a.p]+' 동물'+(a.s?' · 보조 '+STN[a.s]:'')}</span>`}</div>
+  return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to,'',fin?null:o.tier,fin?o.grade:null)}<div class="t"><span class="small muted">${o.label}</span><span class="xt">${josa(a.n,'로')} 진화 ${tag}</span>
+   ${fail?`<span class="ln">실패하면 ${fail.n}${fin?' '+GR[o.failGrade]+'등급':''} (확정)${o.failCond?' · 컨디션 −20':''}</span>`:`<span class="ln">${a.p==='bal'?'균형 동물 · 네 능력이 고를 때만':'성향 '+PROFN[a.p]+' 동물'+(a.s?' · 보조 '+STN[a.s]:'')}</span>`}</div>
    ${o.kind==='sure'?'<span class="pct sure">100%</span>':`<span class="pct">${o.rate}%</span>`}</button>${o.parts?why(o):''}</section>`;
 }
 function why(o){return`<details><summary>확률 근거</summary><table class="why">${o.parts.map(p=>`<tr><td>${esc(p[0])}</td><td class="num">${p[1]>0?'+':''}${p[1]}</td></tr>`).join('')}<tr><td><b>합계${o.raw!==o.rate?' (12~96%로 묶음)':''}</b></td><td class="num"><b>${o.rate}%</b></td></tr></table>${o.kind&&o.kind!=='hist'?`<p class="small muted">대성공: 판정값 ${Math.floor(o.rate/5)} 이하</p>`:''}</details>`}
@@ -1094,9 +1170,9 @@ function nextTable(){
   if(!S.fam||S.done||S.stage==='final')return'';
   const nx={proto:'baby',baby:'grow',grow:'mature',mature:'final'}[S.stage];if(!nx)return'';
   const cur=profileOf(S.stats),gap=balGap(S.stats),v=ST.map(k=>S.stats[k]),diff=Math.max(...v)-Math.min(...v);
-  const rows=PROF.map(p=>{const list=nx==='final'?[0,1,2].map(b=>speciesFor(S.fam,'final',p,b)):[speciesFor(S.fam,nx,p)];
-    return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);${p===cur?'font-weight:700':''}"><span style="width:64px">${p===cur?'▶ ':''}${PROFN[p]}</span><div class="pathrow" style="flex:1">${list.map((a,k)=>(nx==='final'?`<span class="small muted">${BANDN[k]}</span>`:'')+(META.dex[a.id]||p===cur?spr(a.id):spr(a.id,'sil'))+`<span class="small">${a.n}</span>`).join(' ')}</div></div>`}).join('');
-  return`<section class="card"><h3>다음 진화 후보 (${STAGE[nx]})</h3><p class="small muted">가장 높은 능력이 성향을 정해요. 네 능력 차이가 ${gap} 이하면 '균형'이 돼요 (지금 차이 ${diff}).</p>${rows}${nx==='final'?'<p class="small muted">최종은 등급대에 따라 하위(F~D)·중위(C~A)·상위(S~SSS) 동물이 정해져요.</p>':''}</section>`;
+  const rows=PROF.map(p=>{const list=nx==='final'?[0,1,2].map(b=>speciesFor(S.fam,'final',p,b)):[speciesFor(S.fam,nx,p,null,false),speciesFor(S.fam,nx,p,null,true)];
+    return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);${p===cur?'font-weight:700':''}"><span style="width:64px">${p===cur?'▶ ':''}${PROFN[p]}</span><div class="pathrow" style="flex:1">${list.map((a,k)=>(nx==='final'?`<span class="small muted">${BANDN[k]}</span>`:'')+(nx!=='final'&&k===1?'<span class="small muted">귀한</span>':'')+(META.dex[a.id]||p===cur?spr(a.id):spr(a.id,'sil'))+`<span class="small">${a.n}</span>`).join(' ')}</div></div>`}).join('');
+  return`<section class="card"><h3>다음 진화 후보 (${STAGE[nx]})</h3><p class="small muted">가장 높은 능력이 성향을 정해요. 네 능력 차이가 ${gap} 이하면 '균형'이 돼요 (지금 차이 ${diff}).</p>${rows}${nx!=='final'?'<p class="small muted">확정 카드는 흔한 종, 도전에 성공하면 귀한 종이 돼요. 귀한 종에서 한 번 더 도전하면 황금 개체.</p>':''}${nx==='final'?'<p class="small muted">최종은 등급대에 따라 하위(F~D)·중위(C~A)·상위(S~SSS) 동물이 정해져요.</p>':''}</section>`;
 }
 
 /* ---------- 도감 ---------- */
@@ -1106,7 +1182,7 @@ function hint(a){
   if(a.st==='myth')return FAM[a.fam].n+'에서 빛나는 열매, 기운 8, 그리고 무언가가 더 필요해요';
   const who=a.p==='bal'?'네 능력을 고르게 키운':STO[a.p]+' 가장 많이 키운';
   if(a.st==='final')return who+' '+FAM[a.fam].n+', 최종 '+['F~D','C~A','S~SSS'][a.band]+'등급';
-  return who+' '+FAM[a.fam].n+'의 '+STAGE[a.st];
+  return who+' '+FAM[a.fam].n+'의 '+STAGE[a.st]+(a.rare?', 도전에 성공하면':'');
 }
 function renderDex(){
   const got=DEX.filter(a=>META.dex[a.id]).length;
@@ -1114,7 +1190,7 @@ function renderDex(){
   mount(`<section class="card"><h2 style="margin:0">도감</h2><p class="muted">만난 동물 ${got} / ${DEX.length}</p>
    <div class="trio" style="grid-template-columns:repeat(5,minmax(0,1fr))">${FAMS.map(f=>`<div><span>${FAM[f].n.replace('형','')}</span><b>${META.best[f]!=null?gradeName(META.best[f]):'-'}</b></div>`).join('')}<div><span>완주</span><b>${META.total}${META.totalLegacy?'+':''}</b></div></div></section>
   <section class="card"><div class="tabs-h">${[['all','전체'],['fur','털뭉치형'],['swift','날렵형'],['water','물속형'],['wing','날개형']].map(([k,n])=>`<button class="${DEXF===k?'on':''}" data-act="dexf" data-k="${k}">${n}</button>`).join('')}</div>
-   ${['proto','baby','grow','mature','final','myth'].map(st=>{const L=list.filter(a=>a.st===st);if(!L.length)return'';return`<h3 class="mt">${STAGE[st]}</h3><div class="dex">${L.map(a=>{const g=META.dex[a.id];return`<div class="dx ${g?'got':''}">${spr(a.id,g?'':'sil',g&&META.dexT[a.id]!=null&&a.st!=='final'?META.dexT[a.id]:null)}<b>${g?a.n:'???'}</b><span class="small muted">${a.st==='myth'?'신수':a.st==='proto'?PROFN[a.p]:PROFN[a.p]+(a.st==='final'?' · '+BANDN[a.band]:'')}${g&&a.st!=='final'&&a.st!=='proto'&&META.dexT[a.id]?' · 최고 '+RAR[META.dexT[a.id]]:''}</span>${g?'':`<span class="small muted">${esc(hint(a))}</span>`}</div>`}).join('')}</div>`}).join('')}</section>
+   ${['proto','baby','grow','mature','final','myth'].map(st=>{const L=list.filter(a=>a.st===st);if(!L.length)return'';return`<h3 class="mt">${STAGE[st]}</h3><div class="dex">${L.map(a=>{const g=META.dex[a.id];return`<div class="dx ${g?'got':''}">${spr(a.id,g?'':'sil',g&&META.dexT[a.id]!=null&&a.st!=='final'?META.dexT[a.id]:null)}<b>${g?a.n:'???'}</b><span class="small muted">${a.st==='myth'?'신수':a.st==='proto'?PROFN[a.p]:PROFN[a.p]+(a.st==='final'?' · '+BANDN[a.band]:a.rare?' · 귀한 종':'')}${g&&META.dexT[a.id]===2?' · 황금 만남':''}</span>${g?'':`<span class="small muted">${esc(hint(a))}</span>`}</div>`}).join('')}</div>`}).join('')}</section>
   <section class="card"><h3>칭호</h3><div class="tgrid">${TITLES.map(([id,n,c])=>`<div class="tt ${META.titles[id]?'got':''}"><b>${META.titles[id]?n:'???'}</b>${c}</div>`).join('')}</div></section>
   <section class="card"><h3>지난 판</h3>${META.runs.length?META.runs.filter(r=>AN[r.animal]).map((r,i)=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${esc(r.life)}</div></div><button class="ghost" style="width:auto;margin:0;padding:0 12px" data-act="again" data-seed="${r.seed}">같은 운</button></div>`).join(''):'<p class="muted">완주한 판이 여기에 쌓여요.</p>'}</section>`);
 }
@@ -1203,7 +1279,7 @@ function showText(t){const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class=
 $('#reset').addEventListener('click',()=>{if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){const ov=$('#ov');(ov._skip&&ov.querySelector('[data-act=skip]')?ov._skip:ov._close)?.()}});
 
-let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.3) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
+let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.4) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 render();if(NOTICE)setTimeout(()=>toast(NOTICE),300);
 }
