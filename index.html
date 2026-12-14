@@ -43,7 +43,7 @@ main{flex:1;padding:0 12px 104px;display:flex;flex-direction:column;gap:10px}
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.1</p></div><button id="reset" type="button">처음부터</button></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.2</p></div><button id="reset" type="button">처음부터</button></header>
 
 <style>
 .hero{background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -83,7 +83,7 @@ details{padding:0 16px 12px}summary{font-size:13px;color:var(--mute);cursor:poin
 .dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dx{border:1px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:13px;background:transparent}.dx canvas{width:52px;height:52px}.dx.got{border:0;background:var(--soft)}.dx b{font-size:13px}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tt{border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:13px}.tt.got{border:0;background:var(--leaf);color:var(--leaf-ink)}.tt b{display:block;font-size:14px}
 .run{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px;align-items:center}.run canvas{width:36px;height:36px}
-.me-top canvas{width:72px;height:72px;background:var(--soft);border-radius:16px}.tabs-h{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.tabs-h button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}.tabs-h button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pv canvas{width:44px;height:44px;flex:none;background:var(--soft);border-radius:10px}.me-top canvas{width:72px;height:72px;background:var(--soft);border-radius:16px}.tabs-h{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.tabs-h button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}.tabs-h button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 
 <style>
@@ -267,11 +267,12 @@ const EV=[
 const BASE={baby:[-5,-25],grow:[-15,-35],mature:[-20,-40]};
 const FOR=[25,3],FINB=[-30,-55];
 const NEXT={proto:'baby',baby:'grow',grow:'mature',mature:'final'};
-const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',13:'final'};
+const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',15:'final'};
+const PREVIEW=13,RULES=2;
 const LAST=15;
 
 function newRun(seed,name,alloc){
-  return{v:1,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
+  return{v:RULES,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
 }
 function initState(run){
   const s={seed:run.seed,name:run.name,stats:{...run.alloc},cond:80,ki:0,acorn:0,earned:0,boughtAt:-1,season:0,stage:'cell',fam:null,firstFam:null,
@@ -335,6 +336,7 @@ const HIST={
   moon:{t:'뒷산의 빛',x:'열매를 먹은 뒤로 밤마다 뒷산 쪽에서 희미한 빛이 보인다.',o:[{l:'빛을 따라간다',note:'기운 +2 · 신수의 기척',f:{ki:2,mk2:1}},{l:'잠을 청한다',note:'컨디션 +15',f:{cond:15}}]},
   storm:{t:'큰 폭풍',x:'며칠째 비바람이 몰아친다.',o:[{l:'굴에 숨는다',note:'컨디션 +10',f:{cond:10}},{l:'버텨 본다',note:'기운 +2, 컨디션 −15',f:{ki:2,cond:-15}}]},
 };
+function previewFinal(s,st){const keep=s.stats;if(st)s.stats=st;const c=buildCard(s,'final');s.stats=keep;return c}
 function buildHist(s){
   const c=[];if(s.mk.human)c.push('rescue');if(s.mk.rival)c.push('duel');if(s.mk.pack)c.push('leader');if(s.mk.fruit)c.push('moon');
   const r=s.rng.hist(),r2=s.rng.hist();
@@ -426,7 +428,7 @@ function chooseCard(s,idx){
       if(card.hid==='leader'){if(ok){s.packUp=true;out.msg='무리가 따라온다! 성숙 카드가 한 단계씩 위로'}else{s.ki+=1;out.msg='무리가 흩어졌다. 그래도 기운 +1'}}
       if(ok)s.lifeMoments.push({w:3,txt:when+'에 '+(card.hid==='duel'?'라이벌을 이기고':'무리를 이끌고')});
     }else{const ch=applyFx(s,o.f||{});out.ok=true;out.msg=ch.join(', ');if(o.f&&o.f.human)s.lifeMoments.push({w:3,txt:when+'에 사람을 따라 집으로 가고'})}
-    s.cards.push({key:'hist',hid:card.hid,idx,ok:out.ok});
+    s.cards.push({key:'hist',hid:card.hid,idx,ok:out.ok,test:!!o.test});out.test=!!o.test;
   }else{
     let to=o.to,ok=true,crit=false;
     if(o.kind!=='sure'){ok=roll<=o.rate;crit=ok&&roll<=Math.floor(o.rate/5)}
@@ -441,7 +443,7 @@ function chooseCard(s,idx){
     }
     out.ok=ok;out.crit=crit;out.to=to;
     if(card.key==='baby')s.babyRar=AN[to].t;
-    s.cards.push({key:card.key,kind:o.kind,ok,crit,to});
+    s.cards.push({key:card.key,kind:o.kind,ok,crit,to,top:idx===card.opts.length-1});
     const before=s.animal;evolve(s,to);s.stage=AN[to].st==='myth'?'final':AN[to].st;
     if(crit)s.lifeMoments.push({w:5,txt:when+'에 돌연변이를 일으켜'});
     else if(ok&&o.kind!=='sure')s.lifeMoments.push({w:o.kind==='up2'||o.kind==='myth'?4:1,txt:when+'에 '+(o.kind==='up'&&card.key!=='final'?'한 단계 위':o.kind==='up2'?'두 단계 위':o.kind==='myth'?'신수':'상위 등급')+'에 도전해'});
@@ -458,7 +460,7 @@ function finish(s){
   if(s.done)return;s.done=true;
   const a=AN[s.animal],myth=a.st==='myth',g=myth?9:a.t;
   const sure=s.cards.filter(c=>['baby','grow','mature','final'].includes(c.key));
-  const allSure=sure.every(c=>c.kind==='sure'),allIn=sure.every(c=>c.key==='final'?(c.kind==='up'||c.kind==='myth'):c.kind==='up2');
+  const allSure=sure.every(c=>c.kind==='sure'),allIn=sure.every(c=>c.top)&&sure.some(c=>c.kind!=='sure');
   const socOnly=s.focusLog.every(f=>f.includes('soc'));
   const T=[];
   if(myth)T.push('myth');
@@ -648,7 +650,7 @@ const WHO={mag:['솜뭉치맘','말랑발바닥','꼬순내수집가','뒹굴뒹
 let META=loadMeta(),RUN=null,S=null,POSTS=[],TAB='home',SEEN=0,BUSY=false,DRAFT=null,FOCUS=['soc','agi'],SHOWRES=null;
 
 function loadMeta(){let m=null;try{m=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  return Object.assign({dex:{},best:{},titles:{},runs:[],items:[],equip:null,run:null,seen:0},m||{})}
+  const o=Object.assign({dex:{},best:{},titles:{},runs:[],items:[],equip:null,run:null,seen:0},m||{});if(o.total==null){o.total=o.runs.length;o.totalLegacy=o.runs.length>=10}return o}
 function save(){try{META.run=RUN&&!RUN.closed?RUN:null;META.seen=SEEN;localStorage.setItem(KEY,JSON.stringify(META))}catch(e){}}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 
@@ -681,7 +683,7 @@ function reactCard(out){
   const r=prng(RUN.acts.length*3+3),n=S.name,a=AN[out.to||S.animal],c=out.card,prev=AN[S.path[S.path.length-2]]||a;
   const v={n,a:a.n,prev:prev.n,pct:out.o.rate};
   if(c.key==='first'){post(r,'mag','꿈틀꿈틀 '+a.n+'다!! 이제 시작이야',v);post(r,'doc','모든 것은 한 알의 세포에서 시작되었다. '+n+'도 예외는 아니었다.',v);return}
-  if(c.key==='hist'){const h={rescue:['town','그 간식 주던 사람이 결국 '+n+' 보러 매일 온다는 얘기 있음'],duel:['mag',out.ok?'라이벌 이겼대!!! 울컥함':'졌지만 잘 싸웠다 진짜'],leader:['doc',out.ok?'무리는 '+josa(n,'을')+' 따랐다. 이유는 아무도 모른다.':'무리는 흩어졌다. '+josa(n,'은')+' 혼자서도 괜찮았다.'],moon:['town','밤마다 뒷산 쪽에서 빛이 보인다고 함. 나만 본 거 아님'],storm:['doc','폭풍은 지나간다. 굴은 남는다.']}[c.hid];post(r,h[0],h[1],v,true);return}
+  if(c.key==='hist'){const i=out.idx,ok=out.ok;const H={rescue:[['town','그 간식 주던 사람이 결국 '+josa(n,'을')+' 데려갔다는 얘기 있음'],['town','간식 주던 사람 따라갈 줄 알았는데 숲에 남았대. 의리 있네']],duel:[['mag',ok?'라이벌 이겼대!!! 울컥함':'졌지만 잘 싸웠다 진짜'],['mag','이번엔 물러섰대. 안 싸우는 것도 용기임']],leader:[['doc',ok?'무리는 '+josa(n,'을')+' 따랐다. 이유는 아무도 모른다.':'무리는 흩어졌다. '+josa(n,'은')+' 혼자서도 괜찮았다.'],['doc',josa(n,'은')+' 무리 뒤에서 천천히 걸었다. 앞장서지 않아도 함께였다.']],moon:[['town','밤마다 뒷산 쪽에서 빛이 보인다고 함. 나만 본 거 아님'],['doc',josa(n,'은')+' 빛을 등지고 잠들었다. 오늘은 그걸로 충분했다.']],storm:[['doc','폭풍은 지나간다. 굴은 남는다.'],['mag','폭풍 속에서 버텼대 ㄷㄷ 대단해']]}[c.hid][i];post(r,H[0],H[1],v,true);return}
   if(a.st==='myth'){post(r,'town','님들 우리 뒷산에 '+a.n+' 나옴 실화냐',v,true);post(r,'town','사진 흔들렸음 서두르다 방금 사라짐',v,true);post(r,'doc','전설은 가끔, 아주 가끔 산책을 나온다.',v,true);return}
   if(out.crit){post(r,'doc','자연은 때로 우리의 예상을 벗어난다. 주로 '+prev.n+'에게서.',v,true);post(r,'mag','??? '+josa(prev.n,'이')+' '+josa(a.n,'이')+' 됐다고??? 돌연변이 실화냐',v,true);post(r,'town','반응 탭 터졌네 ㅋㅋㅋ 다들 '+n+' 얘기만 함',v,true);return}
   if(!out.ok){post(r,'mag',pick(r,['아깝다 {pct}%였는데 ㅠㅠ','다음엔 될 거야 '+n+'아']),v);post(r,'mag','그래도 '+a.n+' 얼굴 보면 다 용서됨',v);return}
@@ -713,7 +715,7 @@ function record(){
   r.badge=prevBest==null&&!META.runs.length?'첫 기록':(prevBest==null||r.grade>prevBest)?'새 최고 등급':null;
   META.best[r.fam]=Math.max(prevBest??-1,r.grade);
   for(const t of r.titles){if(!META.titles[t])r.newTitle=r.newTitle||t;META.titles[t]=(META.titles[t]||0)+1}
-  META.runs.unshift({seed:RUN.seed,name:S.name,animal:r.animal,grade:r.grade,life:r.life,path:r.path,titles:r.titles,item:META.equip,at:Date.now()});META.runs=META.runs.slice(0,10);
+  META.total=(META.total||0)+1;META.runs.unshift({seed:RUN.seed,name:S.name,animal:r.animal,grade:r.grade,life:r.life,path:r.path,titles:r.titles,item:META.equip,at:Date.now()});META.runs=META.runs.slice(0,10);
 }
 
 /* ---------- 도우미 ---------- */
@@ -732,25 +734,28 @@ const spr=(id,m)=>`<i data-spr="${id}|${m||''}"></i>`;
 function pathRow(p,cls){return'<div class="pathrow '+(cls||'')+'">'+p.map((id,k)=>(k?'<i>›</i>':'')+spr(id)).join('')+'</div>'}
 
 /* ---------- 시작 화면 ---------- */
+let ALLOC_OPEN=false;
+function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.1';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.2';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
-  const sum=ST.reduce((t,k)=>t+d.alloc[k],0);
+  const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
-  <section class="card hero"><div class="stagebox" style="${'background:#cdeae6'}"><div class="gnd" style="background:#8fc4bd"></div>${spr('cell')}</div>
-  <div class="hero-in"><h2>세포 한 알을 키워 볼까요</h2><p class="muted">15계절, 약 6~8분. 계절마다 돌볼 것 두 가지를 고르고, 진화할 때 확률이 적힌 카드를 골라요. 운이 아주 좋으면 신수가 나와요.</p>
+  <section class="card hero"><div class="stagebox" style="background:#cdeae6"><div class="gnd" style="background:#8fc4bd"></div><span class="bob">${spr('cell')}</span></div>
+  <div class="hero-in"><h2>세포 한 알이 어디까지 자랄까요?</h2><p class="muted">계절마다 돌봐 주고, 진화할 때 카드를 고르면 돼요. 한 판 6~8분.</p>
   ${d.seed?`<p class="small" style="background:#1b3610;color:var(--leaf);border-radius:10px;padding:8px 12px">같은 운(시드 ${d.seed})으로 다시 키워요. 판정값은 지난 판과 같아요.</p>`:''}</div></section>
-  <section class="card"><label class="small muted" for="nm">이름</label><input id="nm" maxlength="8" value="${esc(d.name)}" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);margin-top:4px">
-  <div class="row between mt"><h3 style="margin:0">처음 능력 나누기</h3><span class="pill ${sum===12?'':'r3'}">${sum} / 12점</span></div>
-  <p class="small muted">한 능력은 1~6. 많이 키운 능력에 맞는 동물이 진화 카드에 나와요.</p>
+  <section class="card"><label class="small muted" for="nm">이름</label><input id="nm" maxlength="8" value="${esc(d.name)}" placeholder="콩이" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);margin-top:4px">
+  <button class="cta" id="gobtn" data-act="go" ${sum!==12?'disabled':''}>${esc(nm)} 키우기</button>
+  <p class="small muted" style="margin-top:10px">시작 능력: <b>${presetName(d.alloc)}</b> (힘 ${d.alloc.str} · 민첩 ${d.alloc.agi} · 영리함 ${d.alloc.int} · 친화력 ${d.alloc.soc})</p>
+  <button class="ghost" data-act="alloc" aria-expanded="${ALLOC_OPEN}">${ALLOC_OPEN?'능력 나누기 접기':'능력 직접 나누기'}</button>
+  ${ALLOC_OPEN?`<div class="tabs-h mt">${PRESETS.map((p,i)=>`<button type="button" class="${presetName(d.alloc)===p[0]?'on':''}" data-act="preset" data-i="${i}">${p[0]}</button>`).join('')}</div>
+  <div class="row between mt"><b>총 12점, 한 능력 1~6</b><span class="pill ${sum===12?'':'r3'}">${sum===12?'12 / 12점':(12-sum)+'점을 더 나눠 주세요'}</span></div>
   ${ST.map(k=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${STN[k]}</b><div class="small muted">${{str:'늑대·표범·곰 쪽',agi:'다람쥐·치타·토끼 쪽',int:'여우·코알라·수달 쪽',soc:'햄스터·포메·판다 쪽'}[k]}</div></div>
-   <div class="row" style="gap:6px"><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="-1" aria-label="${STN[k]} 빼기">−</button><b class="num" style="width:24px;text-align:center;font-size:20px">${d.alloc[k]}</b><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="1" aria-label="${STN[k]} 더하기">+</button></div></div>`).join('')}
-  <div class="tabs-h mt">${PRESETS.map((p,i)=>`<button type="button" data-act="preset" data-i="${i}">${p[0]}</button>`).join('')}</div>
-  <button class="cta" data-act="go" ${sum!==12?'disabled':''}>이대로 시작</button>
-  <button class="ghost" data-act="quick">바로 시작하기 (추천 배분)</button></section>
+   <div class="row" style="gap:6px"><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="-1" aria-label="${STN[k]} 빼기">−</button><b class="num" style="width:24px;text-align:center;font-size:20px">${d.alloc[k]}</b><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="1" aria-label="${STN[k]} 더하기">+</button></div></div>`).join('')}`:''}
+  </section>
   ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.slice(0,3).map(r=>`<div class="run">${spr(r.animal)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:28px;min-width:28px;font-size:14px">${gradeName(r.grade)}</span><div class="small muted">${esc(r.life)}</div></div></div>`).join('')}</section>`:''}
   <p class="foot">테스트판 · 광고 없음 · 기록은 이 기기에만 저장돼요</p>`);
-  $('#nm').addEventListener('input',e=>{d.name=e.target.value});
+  $('#nm').addEventListener('input',e=>{d.name=e.target.value;$('#gobtn').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
 }
 
 /* ---------- 홈 ---------- */
@@ -771,16 +776,26 @@ function renderHome(){
    ${evq.o.map((o,i)=>`<button class="opt" data-act="ev" data-i="${i}"><span>${o.l}<small>${fxText(o.f)}</small></span><span class="arr">›</span></button>`).join('')}</section>`:''}
   ${S.last&&!evq?lastCard(S.last):''}
   ${q&&q.type==='card'?`<section class="card"><h3 style="margin:0">진화할 때가 됐어요</h3><p class="muted">${cardFor(S).title} 카드를 골라야 다음 계절로 넘어가요.</p><button class="cta hot" data-act="tab" data-t="season">진화 카드 열기</button></section>`:''}
+  ${!evq&&!(q&&q.type==='card')&&S.season>=PREVIEW?finalPreview():''}
   ${!evq&&!(q&&q.type==='card')?focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
   `);
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
+function finalPreview(){
+  const pv=previewFinal(S),left=LAST-S.season;
+  const st2={...S.stats};for(const k of FOCUS)if(k!=='rest')st2[k]++;const pv2=previewFinal(S,st2);
+  const resting=FOCUS.includes('rest'),risk=!resting&&S.cond-20<30;
+  return`<section class="card pv" style="border:2px solid var(--neg)"><p class="small muted" style="margin:0">최종 진화 미리보기 · 남은 돌봄 ${left}번</p><h3 style="margin:4px 0">${left}계절 뒤, 이 중 하나를 골라요</h3>
+  ${pv.opts.map((o,i)=>{const a=AN[o.to],o2=pv2.opts[i],d=o2&&o.rate<100?o2.rate-o.rate:0;return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">${spr(o.to)}<div style="flex:1"><b>${a.n}</b> <span class="pill ${a.st==='myth'||a.t>=6?'r3':''}">${a.st==='myth'?'신수':GR[a.t]+'등급'}</span><div class="small muted">${o.label}${o.kind!=='sure'?' · '+STN[a.m]+'·'+STN[a.s]+' 중요':''}</div></div><div style="text-align:end"><b class="num" style="font-size:20px">${o.rate}%</b>${d?`<div class="small pos">이번 돌봄 후 ${o2.rate}% (+${d})</div>`:''}</div></div>`}).join('')}
+  <p class="small muted">지금 능력과 기운으로 계산한 값이에요. 먹이 찾기와 사건 결과에 따라 달라져요.${S.cond<30?' 지금 컨디션이 30 미만이라 도전 카드가 −10%p예요.':risk?' 쉬지 않으면 컨디션이 30 아래로 떨어져 −10%p가 될 수 있어요.':''}</p></section>`;
+}
 function focusPicker(){
   const cond=S.cond;const lastSame=S.focusLog.length&&S.focusLog[S.focusLog.length-1].join()===FOCUS.join();
   return`<section class="card"><div class="row between"><h3 style="margin:0">이번 계절 돌볼 것 2개</h3><span class="small muted">${FOCUS.length}/2</span></div>
-  <div class="focus">${['str','agi','int','soc','rest'].map(k=>`<button class="fbtn ${FOCUS.includes(k)?'on':''}" data-act="focus" data-k="${k}" aria-pressed="${FOCUS.includes(k)}">${FOCUSN[k]}<small>${k==='rest'?'컨디션 +30':STN[k]+' '+S.stats[k]+' → +1'}</small></button>`).join('')}</div>
+  ${S.season===0?`<p class="small muted" style="margin:4px 0 0">처음이라 두 가지를 골라 뒀어요. ${FOCUSN[FOCUS[0]]||'함께 뒹굴기'}를 하면 ${STJ[FOCUS[0]]||'친화력이'} 올라요.</p>`:''}
+  <div class="focus">${['str','agi','int','soc','rest'].map(k=>`<button class="fbtn ${FOCUS.includes(k)?'on':''}" data-act="focus" data-k="${k}" aria-pressed="${FOCUS.includes(k)}">${FOCUSN[k]}<small>${k==='rest'?'컨디션 +30 ('+S.cond+' → '+Math.min(100,S.cond+30)+', 계절 소모 전)':STN[k]+' '+S.stats[k]+' → '+(S.stats[k]+1)}</small></button>`).join('')}</div>
   <div class="row" style="gap:10px;margin-top:12px"><span class="small" style="width:56px">컨디션</span><div class="bar"><i class="${cond<30?'low':''}" style="width:${cond}%"></i></div><b class="num small">${cond}</b></div>
   ${S.hibNext?'<div class="warnbox">컨디션이 0이에요. 이번 계절은 겨울잠을 자요 (성장 없음, 컨디션 회복).</div>':cond<30?'<div class="warnbox">컨디션 30 미만: 먹이 찾기와 진화 카드 −10%p. 쉬어 가기를 추천해요.</div>':''}
   <button class="cta" data-act="season" ${FOCUS.length!==2?'disabled':''}>${S.hibNext?'겨울잠 자기':'한 계절 보내기'}${lastSame&&FOCUS.length===2?' (지난 계절 그대로)':''}</button></section>`;
@@ -895,7 +910,7 @@ function renderDex(){
   const got=DEX.filter(a=>META.dex[a.id]).length;
   const list=DEX.filter(a=>DEXF==='all'||a.fam===DEXF||(DEXF==='swift'&&!a.fam));
   mount(`<section class="card"><h2 style="margin:0">도감</h2><p class="muted">만난 동물 ${got} / ${DEX.length}</p>
-   <div class="trio"><div><span>털뭉치형 최고</span><b>${META.best.fur!=null?gradeName(META.best.fur):'-'}</b></div><div><span>날렵형 최고</span><b>${META.best.swift!=null?gradeName(META.best.swift):'-'}</b></div><div><span>완주</span><b>${META.runs.length}판</b></div></div></section>
+   <div class="trio"><div><span>털뭉치형 최고</span><b>${META.best.fur!=null?gradeName(META.best.fur):'-'}</b></div><div><span>날렵형 최고</span><b>${META.best.swift!=null?gradeName(META.best.swift):'-'}</b></div><div><span>완주</span><b>${META.total}판${META.totalLegacy?' 이상':''}</b></div></div></section>
   <section class="card"><div class="tabs-h">${[['all','전체'],['fur','털뭉치형'],['swift','날렵형']].map(([k,n])=>`<button class="${DEXF===k?'on':''}" data-act="dexf" data-k="${k}">${n}</button>`).join('')}</div>
    ${['proto','baby','grow','mature','final','myth'].map(st=>{const L=list.filter(a=>a.st===st);if(!L.length)return'';return`<h3 class="mt">${STAGE[st]}</h3><div class="dex">${L.map(a=>{const g=META.dex[a.id];return`<div class="dx ${g?'got':''}">${spr(a.id,g?'':'sil')}<b>${g?a.n:'???'}</b><span class="small muted">${a.st==='final'?GR[a.t]+'등급':a.st==='myth'?'신수':a.st==='proto'?STN[a.m]:RAR[a.t]}</span>${g?'':`<span class="small muted">${esc(hint(a))}</span>`}</div>`}).join('')}</div>`}).join('')}</section>
   <section class="card"><h3>칭호</h3><div class="tgrid">${TITLES.map(([id,n,c])=>`<div class="tt ${META.titles[id]?'got':''}"><b>${META.titles[id]?n:'???'}</b>${c}</div>`).join('')}</div></section>
@@ -922,7 +937,7 @@ function renderResult(){
    <div class="kv"><span>칭호</span><b>${r.titles.map(t=>TITLES.find(x=>x[0]===t)[1]).join(', ')||'-'}</b></div>
    <div class="kv"><span>돌연변이</span><b>${S.muts}회</b></div><div class="kv"><span>겨울잠</span><b>${S.hib}회</b></div><div class="kv"><span>계절 평가 S</span><b>${S.sCount}회</b></div><div class="kv"><span>모은 도토리</span><b>${S.earned}</b></div>
    <div class="kv"><span>최종 능력</span><b>힘 ${S.stats.str} · 민첩 ${S.stats.agi} · 영리 ${S.stats.int} · 친화 ${S.stats.soc}</b></div></section>
-  <section class="card"><h3>진화 카드 기록</h3>${S.cards.filter(c=>c.key!=='first').map(c=>`<div class="kv"><span>${{baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화',final:'최종 진화',hist:'이력 사건'}[c.key]}</span><b>${c.key==='hist'?HIST[c.hid].t+(c.ok?'':' (실패)'):({sure:'확정',up:c.key==='final'?'상위 등급 도전':'한 단계 위',up2:'두 단계 위',myth:'신수 도전'}[c.kind])+' → '+AN[c.to].n+(c.crit?' (대성공)':c.ok?'':' (실패)')}</b></div>`).join('')}</section>`);
+  <section class="card"><h3>진화 카드 기록</h3>${S.cards.filter(c=>c.key!=='first').map(c=>`<div class="kv"><span>${{baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화',final:'최종 진화',hist:'이력 사건'}[c.key]}</span><b>${c.key==='hist'?HIST[c.hid].t+' · '+HIST[c.hid].o[c.idx].l+(c.test?(c.ok?' (성공)':' (실패)'):''):({sure:'확정',up:c.key==='final'?'상위 등급 도전':'한 단계 위',up2:'두 단계 위',myth:'신수 도전'}[c.kind])+' → '+AN[c.to].n+(c.crit?' (대성공)':c.ok?'':' (실패)')}</b></div>`).join('')}</section>`);
 }
 function resultText(){const r=S.res,a=AN[r.animal];return`[동물키우기 테스트판] ${josa(S.name,'은')} ${r.path.map(id=>AN[id].n).join(' › ')}를 거쳐 ${a.n} (${gradeName(r.grade)}${r.myth?'':'등급'})이 됐어요. ${r.life}`}
 function resultImage(){
@@ -959,7 +974,8 @@ document.addEventListener('click',e=>{
   const A=b.dataset.act,d=DRAFT;
   if(A==='al'){const k=b.dataset.k,v=d.alloc[k]+ +b.dataset.d,sum=ST.reduce((t,x)=>t+d.alloc[x],0);if(v<1||v>6||(+b.dataset.d>0&&sum>=12))return;d.alloc[k]=v;renderStart()}
   else if(A==='preset'){d.alloc={...PRESETS[b.dataset.i][1]};renderStart()}
-  else if(A==='go'||A==='quick'){if(A==='quick')d.alloc={...PRESETS[Math.floor(Math.random()*4)][1]};const seed=d.seed||Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
+  else if(A==='alloc'){ALLOC_OPEN=!ALLOC_OPEN;renderStart()}
+  else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=d.seed||Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
   else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}renderHome()}
   else if(A==='season'){if(BUSY||current(S)||FOCUS.length!==2)return;act(['s',FOCUS.slice()]);render();if(S.done)window.scrollTo(0,0);const q=current(S);if(q&&q.type==='card'&&!q.card)cardFor(S)}
   else if(A==='ev'){if(BUSY)return;act(['e',+b.dataset.i]);const ch=S.lastEvent.ch;if(ch.length)toast(ch.join(' · '));render();if(S.done)window.scrollTo(0,0)}
@@ -984,8 +1000,9 @@ function showText(t){const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class=
 $('#reset').addEventListener('click',()=>{if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){const ov=$('#ov');(ov._skip&&ov.querySelector('[data-act=skip]')?ov._skip:ov._close)?.()}});
 
+let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.2) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
-render();
+render();if(NOTICE)setTimeout(()=>toast(NOTICE),300);
 }
 </script>
 </body></html>
