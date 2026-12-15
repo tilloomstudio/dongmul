@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동물키우기</title>
 <meta name="claude:search" content="동물키우기(가제)는 세포 한 알을 15계절, 약 6~8분 동안 키워 털뭉치·날렵·물속·날개 네 계열의 실존 동물 180여 종 중 하나로, 운이 좋으면 구미호·백호·청룡·봉황 같은 신수로 진화시키는 모바일 육성 웹게임 테스트판입니다. 계절마다 돌볼 것 두 가지를 고르고, 성공률이 숫자로 적힌 진화 카드를 골라 F부터 SSS까지 등급이 매겨진 도감 카드를 받습니다. 도트 동물, 가상 동물 커뮤니티 반응 탭, 도감과 칭호, 같은 운으로 다시 키우기가 있는 진화 시뮬레이션입니다.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9f0e4,#0e1410);--card:light-dark(#ffffff,#18201a);--ink:light-dark(#14201a,#edf3ee);--mute:light-dark(#64705f,#9aa69c);--line:light-dark(#dfe6da,#29322b);--leaf:#c6ec9c;--leaf-ink:#1b3610;--pos:light-dark(#2f7d1f,#9be27a);--neg:light-dark(#d23f2c,#ff8c78);--blue:#3a6df0;--gold:#f2c14e;--soft:light-dark(#f2f5ef,#222b24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1278,7 +1276,7 @@ document.addEventListener('click',e=>{
   else if(A==='dexf'){DEXF=b.dataset.k;renderDex()}
   else if(A==='again'){if(RUN&&!S.done&&!confirmLeave())return;const seed=+b.dataset.seed;DRAFT={name:S?S.name:((META.runs[0]||{}).name||'콩이'),alloc:{...(RUN?RUN.alloc:PRESETS[0][1])},seed};RUN=null;S=null;save();render();window.scrollTo(0,0)}
   else if(A==='new'){DRAFT={name:S.name,alloc:{...RUN.alloc},seed:null};RUN=null;S=null;save();render();window.scrollTo(0,0)}
-  else if(A==='copy'){const t=resultText();navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),()=>showText(t))}
+  else if(A==='copy'){const t=resultText();try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),()=>showText(t))}catch(e){showText(t)}}
   else if(A==='img'){const u=resultImage();const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="evo"><img src="${u}" alt="도감 카드 이미지" style="max-height:70vh;max-width:100%;border-radius:16px"><p>이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</p><button class="cta" data-act="close">닫기</button></div>`;ov._close=()=>{ov.hidden=true;ov.innerHTML=''}}
 });
 let LEAVE=false;function confirmLeave(){if(LEAVE){LEAVE=false;return true}LEAVE=true;toast('진행 중인 판을 그만두려면 한 번 더 누르세요');setTimeout(()=>LEAVE=false,2500);return false}
