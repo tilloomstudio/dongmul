@@ -102,7 +102,7 @@ nav .nd{position:absolute;top:9px;left:calc(50% + 8px);width:8px;height:8px;bord
 </div></nav>
 
 <style>
-.ov{position:fixed;inset:0;z-index:40;background:rgba(10,16,12,.82);display:grid;place-items:center;padding:20px}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(10,16,12,.95);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
 .ov[hidden]{display:none}
 .evo{display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;text-align:center}
 .evo .stg{position:relative;width:220px;height:220px;display:grid;place-items:center}
@@ -1012,7 +1012,7 @@ function pathRow(p,cls,pt,g){return'<div class="pathrow '+(cls||'')+'">'+p.map((
 let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.4';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.5';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
