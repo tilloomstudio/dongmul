@@ -15,6 +15,7 @@ h2{font-size:22px;line-height:1.3;margin:4px 0 8px}h3{font-size:17px;margin:0 0 
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 canvas.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fbg{display:grid;place-items:center;width:72px;height:72px;border-radius:14px;flex:none}.fb-fur{background:linear-gradient(#f1dcc0,#c49466)}.fb-swift{background:linear-gradient(#e2f3cf,#86bf6d)}.fb-water{background:linear-gradient(#cde9f7,#4f8cc2)}.fb-wing{background:linear-gradient(#f2f9ff,#a9d3f5)}.fbg canvas{width:56px!important;height:56px!important}
 </style>
 </head>
 <body>
@@ -407,7 +408,7 @@ const BASE={baby:[-20,-45],grow:[-30,-55],mature:[-40,-65]};
 const FOR=[25,3],FINB=[-50,-68];let KIUP=16;
 const NEXT={proto:'baby',baby:'grow',grow:'mature',mature:'final'};
 const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',15:'final'};
-const PREVIEW=13,RULES=4;
+const PREVIEW=13,RULES=5;
 const LAST=15;
 
 function newRun(seed,name,alloc){
@@ -464,6 +465,7 @@ function buildCard(s,key){
   const opts=[{kind:'sure',to:sure.id,tier:off,rate:100,label:'확정',fail:null}];
   if(off===0)opts.push({kind:'up',to:rare.id,tier:1,label:'귀한 종 도전',fail:sure.id,failTier:0,...rateOf(s,rare,b[0])});
   if(off===1)opts.push({kind:'up2',to:rare.id,tier:2,label:'황금 개체 도전',fail:sure.id,failTier:1,failCond:-20,...rateOf(s,rare,b[1])});
+  if(opts.length>1)opts[0].cond=10;
   return{key,prof,title:t,sub:'지금 성향은 '+PROFN[prof]+'. 성향이 어떤 동물이 될지 정하고, 도전에 성공하면 더 귀한 동물이 돼요.',opts};
 }
 
@@ -573,6 +575,7 @@ function chooseCard(s,idx){
     if(o.kind!=='sure'){ok=roll<=o.rate;crit=ok&&roll<=Math.floor(o.rate/5)}
     if(!ok){to=o.fail;tier=o.failTier;grade=o.failGrade;if(o.failCond)s.cond=clamp(s.cond+o.failCond,0,100)}
     else if(o.kind!=='sure'){s.ki+=1}
+    if(o.kind==='sure'&&o.cond)s.cond=clamp(s.cond+o.cond,0,100);
     if(crit){
       s.crits++;
       if(fin){if(o.kind!=='myth'){grade=Math.min(8,o.grade+1);s.fam=FAM[s.fam].pair;to=speciesFor(s.fam,'final',card.prof,bandOf(grade)).id;s.muts++}}
@@ -885,10 +888,30 @@ function spriteGrid(id,opt){
   if(opt.sil)g=g.map(r=>r.map(c=>c?'#5d6660':null));
   return g;
 }
+function artItem(x,item){
+  const d=x.getImageData(0,0,48,48).data,A=(i,j)=>d[(j*48+i)*4+3]>128;
+  let top=48,bot=0,l=48,r=0;for(let j=0;j<48;j++)for(let i=0;i<48;i++)if(A(i,j)){top=Math.min(top,j);bot=Math.max(bot,j);l=Math.min(l,i);r=Math.max(r,i)}
+  if(top>=bot)return;
+  let sx=0,n=0;for(let j=top;j<top+8;j++)for(let i=0;i<48;i++)if(A(i,j)){sx+=i;n++}const hx=n?sx/n:(l+r)/2;
+  let ey=0,en=0;for(let j=top;j<top+(bot-top)*.6;j++)for(let i=0;i<48;i++){const k=(j*48+i)*4;if(d[k+3]>128&&d[k]+d[k+1]+d[k+2]<120){ey+=j;en++}}ey=en?ey/en:top+(bot-top)*.3;
+  const G=Grid();drawItem(G,item,false);if(item==='nest')G.E(12,14,10,3,'#c9925a');
+  const g=outline(G.g,'#2a2320');let a=24,b=0,c=24,e=0;for(let j=0;j<24;j++)for(let i=0;i<24;i++)if(g[j][i]){a=Math.min(a,j);b=Math.max(b,j);c=Math.min(c,i);e=Math.max(e,i)}
+  if(a>b)return;const w=(e-c+1)*2,h=(b-a+1)*2,ic=document.createElement('canvas');ic.width=w;ic.height=h;const y=ic.getContext('2d');
+  for(let j=a;j<=b;j++)for(let i=c;i<=e;i++)if(g[j][i]){y.fillStyle=g[j][i];y.fillRect((i-c)*2,(j-a)*2,2,2)}
+  const head=['ribbon','straw','flower','star','crown','leaf','acorn'],neck=['bell','bowtie','scarf'];
+  let px=Math.round(hx-w/2),py;
+  if(head.includes(item))py=Math.max(0,Math.round(top-h*.55));
+  else if(item==='glasses')py=Math.round(ey-h/2);
+  else if(neck.includes(item))py=Math.round(ey+(ey-top)*.5);
+  else if(item==='nest'){px=Math.round((l+r)/2-w/2);py=bot-h+4;x.globalCompositeOperation='destination-over';x.drawImage(ic,px,py);x.globalCompositeOperation='source-over';return}
+  else return;
+  px=Math.max(0,Math.min(48-w,px));py=Math.max(0,Math.min(48-h,py));x.drawImage(ic,px,py);
+}
 function spriteCanvas(id,opt){
   opt=opt||{};const key=id+'|'+(opt.sil?1:0)+'|'+(opt.item||'')+'|'+(opt.tier||0)+'|'+(opt.grade!=null&&opt.grade>=6?1:0);
   let src=SPR_CACHE[key];
   if(!src&&ART_IMG[id]){src=document.createElement('canvas');src.width=48;src.height=48;const x=src.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(ART_IMG[id],0,0,48,48);
+    if(opt.item&&!opt.sil&&!['cell','proto'].includes(AN[id].st))artItem(x,opt.item);
     if(opt.tier===2){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(242,193,78,.38)';x.fillRect(0,0,48,48);x.globalCompositeOperation='source-over'}
     if(opt.sil){x.globalCompositeOperation='source-in';x.fillStyle='#5d6660';x.fillRect(0,0,48,48)}
     SPR_CACHE[key]=src}
@@ -920,7 +943,7 @@ let META=loadMeta(),RUN=null,S=null,POSTS=[],TAB='home',SEEN=0,BUSY=false,DRAFT=
 
 function loadMeta(){let m=null;try{m=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   const o=Object.assign({dex:{},dexT:{},best:{},titles:{},runs:[],items:[],equip:null,run:null,seen:0},m||{});if(o.total==null){o.total=o.runs.length;o.totalLegacy=o.runs.length>=10}return o}
-function save(){try{META.run=RUN&&!RUN.closed?RUN:null;META.seen=SEEN;localStorage.setItem(KEY,JSON.stringify(META))}catch(e){}}
+function save(){try{META.run=RUN&&!RUN.closed?RUN:null;META.focusNow=RUN&&S&&!S.done?{n:RUN.acts.length,f:FOCUS.slice()}:null;META.seen=SEEN;localStorage.setItem(KEY,JSON.stringify(META))}catch(e){}}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 
 /* ---------- 반응 ---------- */
@@ -976,7 +999,7 @@ function apply(a,live){
 function act(a){RUN.acts.push(a);const r=apply(a,true);if(S.done)record();save();return r}
 function startRun(seed,name,alloc){RUN=newRun(seed,name,alloc);S=initState(RUN);POSTS=[];SEEN=0;FOCUS=topTwo(alloc);TAB='home';SHOWRES=null;save();render()}
 function resume(run){RUN=run;S=initState(RUN);POSTS=[];const acts=RUN.acts;RUN.acts=[];for(const a of acts){RUN.acts.push(a);apply(a,false)}
-  if(S.focusLog.length)FOCUS=S.focusLog[S.focusLog.length-1].slice();else FOCUS=topTwo(RUN.alloc);SEEN=Math.min(META.seen||0,POSTS.length)}
+  if(S.focusLog.length)FOCUS=S.focusLog[S.focusLog.length-1].slice();else FOCUS=topTwo(RUN.alloc);if(META.focusNow&&META.focusNow.n===RUN.acts.length&&Array.isArray(META.focusNow.f)&&META.focusNow.f.length===2)FOCUS=META.focusNow.f.slice();SEEN=Math.min(META.seen||0,POSTS.length)}
 function topTwo(al){return Object.keys(al).sort((a,b)=>al[b]-al[a]).slice(0,2)}
 function record(){
   if(RUN.recorded)return;RUN.recorded=true;const r=S.res;
@@ -996,8 +1019,8 @@ function gradePill(g){return g===9?'<span class="pill r3">신수</span>':'<span 
 function tierPill(t){return'<span class="pill '+['r0','r2','r3'][t||0]+'">'+RAR[t||0]+'</span>'}
 function rarPill(a,tier,grade){if(a.st==='myth')return gradePill(9);if(a.st==='final')return gradePill(grade);if(a.st==='cell'||a.st==='proto')return'<span class="pill">'+STAGE[a.st]+'</span>';return tierPill(tier||0)}
 function seasonLabel(i){return yearOf(i)+'년 차 '+seasonName(i)}
-function nextDue(){for(let k=S.season+1;k<=15;k++){if(DUE[k]&&DUE[k]!=='hist')return{k,left:k-S.season,key:DUE[k]}}return{k:15,left:15-S.season,key:'end'}}
-const DUEN={first:'첫 움직임',baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화',final:'최종 진화',end:'결산'};
+function nextDue(){const pq=S.queue&&S.queue.find(x=>x.type==='card');if(pq)return{k:S.season,left:0,key:pq.key};for(let k=S.season+1;k<=15;k++){if(DUE[k]&&DUE[k]!=='hist')return{k,left:k-S.season,key:DUE[k]}}return{k:15,left:15-S.season,key:'end'}}
+const DUEN={hist:'특별한 사건',first:'첫 움직임',baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화',final:'최종 진화',end:'결산'};
 function sceneBg(){const f=S&&S.fam,i=S?S.season%4:0;const base=f==='fur'?['#f0d2a6','#c08e5c']:f==='swift'?['#cfe9a6','#78ad55']:f==='water'?['#a9d4f0','#5f97c8']:f==='wing'?['#d6ecff','#f4f7fb']:['#cdeae6','#8fc4bd'];
   const tint=['rgba(255,190,210,.25)','rgba(255,255,200,.12)','rgba(255,150,60,.22)','rgba(220,235,255,.45)'][i];
   return`background:linear-gradient(${tint},${tint}),${base[0]}`+';--g:'+base[1]}
@@ -1044,7 +1067,7 @@ function renderHome(){
   <section class="card hero" style="background:var(--leaf)"><div class="stagebox" style="${sceneBg()}"><div class="gnd" style="background:var(--g)"></div><span class="bob">${sprNow('me')}</span></div>
    <div class="hero-in"><div class="row between"><div><p class="small muted" style="margin:0">${seasonLabel(Math.min(S.season,14))} · ${STAGE[S.stage]}${S.fam?' · '+FAM[S.fam].n:''}</p><h2>${esc(S.name)}</h2><div class="row wrap" style="gap:6px;margin-top:4px"><b>${a.n}</b>${rarPill(a,S.tier,S.grade)}<span class="pill">성향 ${PROFN[profileOf(S.stats)]}</span></div></div>
    <div style="text-align:end"><span class="small muted">종합 성장</span><div class="big">${Math.round(tot*2.5)}</div>${g?`<span class="small" style="color:#2f6b1c;font-weight:700">+${Math.round(g*2.5)}</span>`:''}</div></div>
-   <div class="trio"><div><span>몸길이</span><b>${sz.len}</b></div><div><span>몸무게</span><b>${sz.w}</b></div><div><span>다음: ${DUEN[nd.key]}</span><b>${nd.left}계절 뒤</b></div></div></div></section>
+   <div class="trio"><div><span>몸길이</span><b>${sz.len}</b></div><div><span>몸무게</span><b>${sz.w}</b></div>${nd.left===0?`<div><span>${DUEN[nd.key]||'진화'}</span><b>${q&&q.type==='card'?'지금 고르기':'이번 계절'}</b></div>`:`<div><span>다음: ${DUEN[nd.key]}</span><b>${nd.left}계절 뒤</b></div>`}</div></div></section>
   ${evq?`<section class="card evt"><p class="small muted" style="margin:0">소사건 · ${seasonLabel(S.season-1)}</p><h3 style="font-size:20px;margin:4px 0">${evq.t}</h3><p>${evq.x}</p>
    ${evq.o.map((o,i)=>`<button class="opt" data-act="ev" data-i="${i}"><span>${o.l}<small>${fxText(o.f)}</small></span><span class="arr">›</span></button>`).join('')}</section>`:''}
   ${S.last&&!evq?lastCard(S.last):''}
@@ -1108,7 +1131,7 @@ function renderSeason(){
     return;
   }
   const nd=nextDue();
-  mount(`<section class="card"><h2 style="margin:0">계절 기록</h2><p class="muted">${S.done?'다 자랐어요.':`다음 ${DUEN[nd.key]}까지 ${nd.left}계절`}</p>
+  mount(`<section class="card"><h2 style="margin:0">계절 기록</h2><p class="muted">${S.done?'다 자랐어요.':nd.left===0?`이번 계절에 ${DUEN[nd.key]}이 있어요`:`다음 ${DUEN[nd.key]}까지 ${nd.left}계절`}</p>
    <div class="row" style="gap:4px;margin-top:8px">${Array.from({length:15},(_,k)=>`<div title="${k+1}계절" style="flex:1;height:10px;border-radius:4px;background:${k<S.season?'var(--ink)':DUE[k+1]&&DUE[k+1]!=='hist'?'var(--neg)':'var(--soft)'}"></div>`).join('')}</div>
    <p class="small muted">빨간 칸: 진화 카드가 나오는 계절</p></section>
   <section class="card"><h3>관찰 일지</h3>${S.log.length||S.focusLog.length?`<ol class="log">${seasonRows()}</ol>`:'<p class="muted">아직 기록이 없어요.</p>'}</section>`);
@@ -1121,11 +1144,11 @@ function seasonRows(){
 function optCard(c,o,i){
   const a=o.to?AN[o.to]:null;
   if(c.key==='hist')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}"><div class="t"><span class="xt">${o.label}</span><span class="ln">${esc(o.note||'')}</span>${o.test?`<span class="ln">${STN[o.test]} 판정</span>`:''}</div>${o.test?`<span class="pct">${o.rate}%</span>`:'<span class="pct sure">확정</span>'}</button>${o.parts?why(o):''}</section>`;
-  if(c.key==='first')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to)}<div class="t"><span class="xt">${o.label}</span><span class="ln">${o.note}</span></div><span class="pct sure">확정</span></button></section>`;
+  if(c.key==='first')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}"><span class="fbg fb-${o.fam}">${spr(o.to)}</span><div class="t"><span class="xt">${o.label}</span><span class="ln">${o.note}</span></div><span class="pct sure">확정</span></button></section>`;
   const fail=o.fail?AN[o.fail]:null,fin=c.key==='final';
   const tag=fin?gradePill(o.grade):tierPill(o.tier);
   return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to,'',fin?null:o.tier,fin?o.grade:null)}<div class="t"><span class="small muted">${o.label}</span><span class="xt">${josa(a.n,'로')} 진화 ${tag}</span>
-   ${fail?`<span class="ln">실패하면 ${fail.n}${fin?' '+GR[o.failGrade]+'등급':''} (확정)${o.failCond?' · 컨디션 −20':''}</span>`:`<span class="ln">${a.p==='bal'?'균형 동물 · 네 능력이 고를 때만':'성향 '+PROFN[a.p]+' 동물'+(a.s?' · 보조 '+STN[a.s]:'')}</span>`}</div>
+   ${fail?`<span class="ln">실패하면 ${fail.n}${fin?' '+GR[o.failGrade]+'등급':''} (확정)${o.failCond?' · 컨디션 −20':''}</span>`:`<span class="ln">${a.p==='bal'?'균형 동물 · 네 능력이 고를 때만':'성향 '+PROFN[a.p]+' 동물'+(a.s?' · 보조 '+STN[a.s]:'')}</span>`}${o.cond?`<span class="ln" style="color:var(--pos,#2f8a4a);font-weight:700">안전하게 가면 컨디션 +${o.cond}</span>`:''}</div>
    ${o.kind==='sure'?'<span class="pct sure">100%</span>':`<span class="pct">${o.rate}%</span>`}</button>${o.parts?why(o):''}</section>`;
 }
 function why(o){return`<details><summary>확률 근거</summary><table class="why">${o.parts.map(p=>`<tr><td>${esc(p[0])}</td><td class="num">${p[1]>0?'+':''}${p[1]}</td></tr>`).join('')}<tr><td><b>합계${o.raw!==o.rate?' (12~96%로 묶음)':''}</b></td><td class="num"><b>${o.rate}%</b></td></tr></table>${o.kind&&o.kind!=='hist'?`<p class="small muted">대성공: 판정값 ${Math.floor(o.rate/5)} 이하</p>`:''}</details>`}
@@ -1260,7 +1283,7 @@ document.addEventListener('click',e=>{
   else if(A==='preset'){d.alloc={...PRESETS[b.dataset.i][1]};renderStart()}
   else if(A==='alloc'){ALLOC_OPEN=!ALLOC_OPEN;renderStart()}
   else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=d.seed||Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
-  else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}renderHome()}
+  else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}save();renderHome()}
   else if(A==='season'){if(BUSY||current(S)||FOCUS.length!==2)return;act(['s',FOCUS.slice()]);render();if(S.done)window.scrollTo(0,0);const q=current(S);if(q&&q.type==='card'&&!q.card)cardFor(S)}
   else if(A==='ev'){if(BUSY)return;act(['e',+b.dataset.i]);const ch=S.lastEvent.ch;if(ch.length)toast(ch.join(' · '));render();if(S.done)window.scrollTo(0,0)}
   else if(A==='card'){chooseCardUI(+b.dataset.i)}
@@ -1284,7 +1307,7 @@ function showText(t){const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class=
 $('#reset').addEventListener('click',()=>{if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){const ov=$('#ov');(ov._skip&&ov.querySelector('[data-act=skip]')?ov._skip:ov._close)?.()}});
 
-let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.4) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
+let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.5) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 render();ART_READY.then(()=>{for(const k in SPR_CACHE)delete SPR_CACHE[k];if(!$('#ov').hidden)return;render()});if(NOTICE)setTimeout(()=>toast(NOTICE),300);
 }
