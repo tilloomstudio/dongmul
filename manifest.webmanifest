@@ -1,0 +1,15 @@
+{
+  "name": "동물키우기",
+  "short_name": "동물키우기",
+  "description": "세포 한 알을 15계절 키워 189종 중 하나로 진화시키는 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f0e4",
+  "theme_color": "#e9f0e4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
