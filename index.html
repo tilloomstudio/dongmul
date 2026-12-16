@@ -1051,7 +1051,7 @@ function renderStart(){
    <div class="row" style="gap:6px"><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="-1" aria-label="${STN[k]} 빼기">−</button><b class="num" style="width:24px;text-align:center;font-size:20px">${d.alloc[k]}</b><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="1" aria-label="${STN[k]} 더하기">+</button></div></div>`).join('')}`:''}
   </section>
   ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.filter(r=>AN[r.animal]).slice(0,3).map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:28px;min-width:28px;font-size:14px">${gradeName(r.grade)}</span><div class="small muted">${esc(r.life)}</div></div></div>`).join('')}</section>`:''}
-  ${META.total?keepCard():`<section class="card"><div class="row between"><span class="small muted">다른 폰에서 키우던 기록이 있나요?</span><button class="ghost" style="margin:0" data-act="bk-load">백업 코드 넣기</button></div></section>`}
+  ${META.total?keepCard():`<section class="card">${STANDALONE()?'':`<div class="row between" style="margin-bottom:10px"><span class="small muted">앱처럼 홈 화면에서 바로 열기</span><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="install">홈 화면에 설치</button></div>`}<div class="row between"><span class="small muted">다른 폰에서 키우던 기록이 있나요?</span><button class="ghost" style="margin:0" data-act="bk-load">백업 코드 넣기</button></div></section>`}
   <p class="foot">테스트판 · 광고 없음 · 기록은 이 기기에 저장되고, 백업 코드로 옮길 수 있어요</p>`);
   $('#nm').addEventListener('input',e=>{d.name=e.target.value;$('#gobtn').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
 }
@@ -1277,8 +1277,8 @@ async function bkApply(){const v=($('#bk-in')||{}).value,msg=$('#bk-msg');try{co
   toast(`불러왔어요 · 새 도감 ${n.dex}종 · 지난 판 ${n.runs}개${n.run?' · 진행 중인 판도 이어서':''}`)}catch(e){if(msg)msg.textContent=e.message||'불러오지 못했어요'}}
 async function doInstall(){if(INSTALL_EV){INSTALL_EV.prompt();try{const r=await INSTALL_EV.userChoice;if(r.outcome==='accepted')toast('설치했어요')}catch(e){}INSTALL_EV=null;return}
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent),gh=/github\.io$/.test(location.hostname);
-  ovShow(`<h2 style="margin:0 0 6px">홈 화면에 설치</h2>${gh?'':`<p class="small"><b>지금 화면에서는 설치가 안 돼요.</b> 아래 주소를 폰 브라우저(아이폰은 사파리, 안드로이드는 크롬)로 열고 거기서 설치하세요.</p><p><a href="https://tilloomstudio.github.io/dongmul/" target="_blank" rel="noopener" style="font-weight:700;word-break:break-all">tilloomstudio.github.io/dongmul</a></p>`}
-   ${ios?`<ol class="small"><li>사파리로 이 주소를 열어요 (카톡 안에서 열렸다면 오른쪽 아래 메뉴 → '사파리로 열기')</li><li>아래쪽 공유 버튼 <b>⬆︎</b>을 눌러요</li><li>'홈 화면에 추가'를 눌러요</li></ol>`:`<ol class="small"><li>크롬이나 삼성 인터넷으로 이 주소를 열어요</li><li>주소창 옆 메뉴 <b>⋮</b>를 눌러요</li><li>'홈 화면에 추가' 또는 '앱 설치'를 눌러요</li></ol>`}
+  ovShow(`<h2 style="margin:0 0 6px">홈 화면에 설치</h2>${gh?'':`<p class="small"><b>지금 화면에서는 설치가 안 돼요.</b> 아래 주소를 폰 브라우저(아이폰은 사파리, 안드로이드는 크롬)로 열고 거기서 설치하세요.</p><p><a href="https://tilloomstudio.github.io/dongmul/" target="_blank" rel="noopener" style="font-weight:700;word-break:break-all;color:#9fe07a">tilloomstudio.github.io/dongmul</a></p>`}
+   ${ios?`<ol class="small"><li>사파리로 이 주소를 열어요 (카톡 안에서 열렸다면 오른쪽 아래 메뉴 → '사파리로 열기')</li><li>아래쪽 공유 버튼 <b>⬆︎</b>을 눌러요</li><li>'홈 화면에 추가'를 눌러요</li></ol>`:`<ol class="small"><li>크롬이나 삼성 인터넷으로 이 주소를 열어요</li><li>주소창 옆 메뉴 <b>⋮</b>를 눌러요</li><li>'홈 화면에 추가' 또는 '앱 설치'를 눌러요</li></ol><p class="small muted">PC 크롬·엣지에서는 주소창 오른쪽 끝의 설치 아이콘(모니터에 화살표)을 누르면 돼요.</p>`}
    <p class="small muted">홈 화면 앱으로 열면 브라우저가 기록을 함부로 지우지 않아요. 그래도 백업 코드는 한 번 만들어 두세요.</p><button class="cta" data-act="close">확인</button>`)}
 
 /* ---------- 결산 ---------- */
