@@ -17,6 +17,7 @@ canvas.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fbg{display:grid;place-items:center;width:72px;height:72px;border-radius:14px;flex:none}.fb-fur{background:linear-gradient(#f1dcc0,#c49466)}.fb-swift{background:linear-gradient(#e2f3cf,#86bf6d)}.fb-water{background:linear-gradient(#cde9f7,#4f8cc2)}.fb-wing{background:linear-gradient(#f2f9ff,#a9d3f5)}.fbg canvas{width:56px!important;height:56px!important}
 .evo div[style*="display:grid"]>button{width:100%;margin:0}
+#zoobtn.on{background:var(--ink);color:var(--card)}
 </style>
 </head>
 <body>
@@ -24,7 +25,7 @@ canvas.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 .app{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
 header h1{font-size:20px;margin:0;letter-spacing:-.02em}header p{margin:0;font-size:13px;color:var(--mute)}
-#reset{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px}
+#reset,#zoobtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px}
 main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .card{background:var(--card);border-radius:18px;padding:16px}
 .muted{color:var(--mute)}.small{font-size:13px}.mt{margin-top:14px}.pos{color:var(--pos)}.neg{color:var(--neg)}
@@ -43,7 +44,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.5</p></div><button id="reset" type="button">처음부터</button></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.5</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -932,6 +933,223 @@ function itemCanvas(item){
   return c;
 }
 {
+
+/* ================= 동물원 ================= */
+const ZN=12,TW=48,TH=24,DAY=86400000;
+const ZT={ // 바닥
+  grass:{n:'풀밭',p:0,c:['#8fcf6a','#7bbd58']},sand:{n:'모래',p:1,c:['#ecd9a4','#dcc68c']},dirt:{n:'흙',p:1,c:['#c9a072','#b88f62']},
+  path:{n:'길',p:1,c:['#d9d2c4','#c8c0b0'],path:1},water:{n:'물',p:3,c:['#5fb1e6','#4c9fd6'],water:1},snow:{n:'눈밭',p:2,c:['#f4f8fb','#e2ebf2']}};
+const ZO={ // 시설·꾸미기  ap=매력, blk=막힘
+  fence:{n:'울타리',p:2,ap:0,blk:1},tree:{n:'나무',p:8,ap:2,blk:1},pine:{n:'소나무',p:8,ap:2,blk:1},bush:{n:'덤불',p:4,ap:1,blk:1},
+  flower:{n:'꽃밭',p:3,ap:1},rock:{n:'바위',p:3,ap:1,blk:1},bench:{n:'벤치',p:6,ap:1,blk:1},lamp:{n:'가로등',p:6,ap:1,blk:1},
+  perch:{n:'횃대',p:6,ap:1,blk:1},feeder:{n:'먹이통',p:10,ap:0,blk:1},slide:{n:'미끄럼틀',p:25,ap:3,blk:1},
+  fountain:{n:'분수',p:40,ap:6,blk:1},snack:{n:'매점',p:40,ap:1,blk:1,shop:.5},gift:{n:'기념품점',p:70,ap:2,blk:1,shop:1}};
+const ZGRADE=g=>g>=6?10:g>=3?6:3; // F~D 3, C~A 6, S이상 10 (신수는 따로)
+function zooNew(){const t=Array(ZN*ZN).fill('grass'),o={};const gx=ZN/2|0;
+  for(let y=ZN-1;y>=ZN-4;y--)t[y*ZN+gx]='path';for(let x=gx-2;x<=gx+2;x++)t[(ZN-4)*ZN+x]='path';
+  o[(gx-2)+','+(ZN-2)]={k:'tree'};o[(gx+2)+','+(ZN-2)]={k:'flower'};o[(gx+1)+','+(ZN-5)]={k:'bench'};
+  return{v:1,t,o,a:[],coins:200,last:Date.now(),frac:0,taken:{},seen:0,log:[],rot:0,zoom:1,day:{v:0,inc:0,up:0}}}
+function ZOO(){if(!META.zoo)META.zoo=zooNew();return META.zoo}
+const zsig=r=>[r.seed,r.name,r.animal,r.grade,r.at||r.life].join('|');
+function zEcon(z){
+  let ap=0,shop=0,feed=0,path=0;const shops={snack:0,gift:0};
+  for(const k in z.o){const d=ZO[z.o[k].k];if(!d)continue;ap+=d.ap;if(d.shop&&shops[z.o[k].k]<3){shop+=d.shop;shops[z.o[k].k]++}if(z.o[k].k==='feeder')feed++}
+  ap=Math.min(ap,10+z.a.length*6);
+  for(const a of z.a)ap+=AN[a.id]&&AN[a.id].st==='myth'?20:ZGRADE(a.grade);
+  for(const t of z.t)if(t==='path')path++;
+  const hungry=z.hungry?.5:1,vis=Math.round(Math.min(ap*3,path*8)*hungry);
+  const inc=Math.round(vis*2+vis*shop),up=Math.max(z.a.length*2,z.a.length*4-feed);
+  return{ap,vis,inc,up,net:inc-up,path,shop,feed}}
+function zTick(z,quiet){const now=Date.now(),dt=Math.min(Math.max(0,now-(z.last||now)),DAY);z.last=now;if(dt<1000)return null;
+  const e=zEcon(z),days=dt/DAY;let gain=e.inc*days,cost=e.up*days;
+  z.frac=(z.frac||0)+gain-cost;const whole=Math.trunc(z.frac);z.frac-=whole;
+  let paid=true;z.coins+=whole;if(z.coins<0){z.coins=0;z.frac=0;paid=false}
+  z.hungry=!paid&&z.a.length>0;
+  const v=Math.round(e.vis*days);z.seen=(z.seen||0)+v;
+  return{v,gain:Math.round(gain),cost:Math.round(cost),hours:Math.round(dt/36e5),hungry:z.hungry}}
+
+/* ---------- 상태 ---------- */
+let ZV={mode:'look',tool:null,sel:null,place:null,camx:0,camy:0,raf:0,ents:null,ppl:[],drag:null,msg:''};
+const ZIMG={};function zImg(id){return ZIMG[id]||(ZIMG[id]=ART_IMG[id]||spriteCanvas(id,{}))}
+function zTop(H){return Math.round((H-ZN*TH)/2-6)}
+function zRot(X,Y,r){return r===1?[ZN-Y,X]:r===2?[ZN-X,ZN-Y]:r===3?[Y,ZN-X]:[X,Y]}
+function zProj(X,Y,z,r){const[a,b]=zRot(X,Y,r);return[(a-b)*TW/2,(a+b)*TH/2-(z||0)]}
+function zUnproj(sx,sy,r){const a=(sy/(TH/2)+sx/(TW/2))/2,b=(sy/(TH/2)-sx/(TW/2))/2;
+  const inv=r===1?[b,ZN-a]:r===2?[ZN-a,ZN-b]:r===3?[ZN-b,a]:[a,b];return[Math.floor(inv[0]),Math.floor(inv[1])]}
+function zTile(z,x,y){return x<0||y<0||x>=ZN||y>=ZN?null:z.t[y*ZN+x]}
+function zBlocked(z,x,y,fam){const t=zTile(z,x,y);if(!t)return true;const o=z.o[x+','+y];
+  if(o&&ZO[o.k]&&ZO[o.k].blk&&!(fam==='wing'&&(o.k==='tree'||o.k==='pine'||o.k==='perch')))return true;
+  if(fam==='water')return t!=='water';if(fam==='wing')return false;return t==='water'}
+function zEnts(z){if(ZV.ents&&ZV.ents.n===z.a.length&&ZV.ents.k===z.a.map(a=>a.u+a.x+a.y).join())return ZV.ents.list;
+  const list=z.a.map(a=>({a,fx:a.x+.5,fy:a.y+.5,tx:a.x+.5,ty:a.y+.5,t:Math.random()*2000,flip:false,bob:Math.random()*6}));
+  ZV.ents={n:z.a.length,k:z.a.map(a=>a.u+a.x+a.y).join(),list};return list}
+
+/* ---------- 그리기 ---------- */
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r*f|0));g=Math.max(0,Math.min(255,g*f|0));b=Math.max(0,Math.min(255,b*f|0));return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function zPoly(x,pts,c){x.fillStyle=c;x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))x.lineTo(p[0],p[1]);x.closePath();x.fill()}
+function zBox(x,ox,oy,r,X,Y,w,d,z0,h,col){ // 월드 좌표 (X,Y) 중심, 크기 w×d 타일, 바닥 높이 z0, 높이 h(px)
+  const c=[[X-w/2,Y-d/2],[X+w/2,Y-d/2],[X+w/2,Y+d/2],[X-w/2,Y+d/2]].map(([a,b])=>{const p=zProj(a,b,z0,r);return[p[0]+ox,p[1]+oy]});
+  const cy=c.reduce((s,p)=>s+p[1],0)/4;
+  for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4];if((p[1]+q[1])/2<=cy)continue;const left=(p[0]+q[0])/2<(c[0][0]+c[1][0]+c[2][0]+c[3][0])/4;
+    zPoly(x,[p,q,[q[0],q[1]-h],[p[0],p[1]-h]],shade(col,left?.78:.9))}
+  zPoly(x,c.map(p=>[p[0],p[1]-h]),col)}
+function zDrawObj(x,ox,oy,r,X,Y,k,z,t){const cx=X+.5,cy=Y+.5;
+  switch(k){
+  case'tree':zBox(x,ox,oy,r,cx,cy,.18,.18,0,14,'#8a5a3a');zBox(x,ox,oy,r,cx,cy,.7,.7,12,12,'#4f9e45');zBox(x,ox,oy,r,cx,cy,.45,.45,24,9,'#63b356');break;
+  case'pine':zBox(x,ox,oy,r,cx,cy,.16,.16,0,8,'#7a4e32');zBox(x,ox,oy,r,cx,cy,.75,.75,7,9,'#2f7a4a');zBox(x,ox,oy,r,cx,cy,.5,.5,16,9,'#3a8c56');zBox(x,ox,oy,r,cx,cy,.25,.25,25,8,'#47a064');break;
+  case'bush':zBox(x,ox,oy,r,cx,cy,.6,.6,0,9,'#5aa24c');zBox(x,ox,oy,r,cx+.1,cy-.1,.3,.3,9,4,'#6db85e');break;
+  case'flower':{const cols=['#f07aa0','#ffd54a','#ffffff','#b98af0'];for(let i=0;i<5;i++){const a=cx-.3+((i*37)%7)/10,b=cy-.3+((i*53)%7)/10;zBox(x,ox,oy,r,a,b,.06,.06,0,5,'#3f8a3a');zBox(x,ox,oy,r,a,b,.14,.14,5,3,cols[i%4])}break}
+  case'rock':zBox(x,ox,oy,r,cx,cy,.6,.5,0,8,'#9aa0a6');zBox(x,ox,oy,r,cx-.05,cy+.05,.35,.3,8,4,'#b3b9be');break;
+  case'bench':zBox(x,ox,oy,r,cx,cy,.7,.25,0,5,'#a8703f');zBox(x,ox,oy,r,cx,cy-.12,.7,.06,5,6,'#8f5c30');break;
+  case'lamp':zBox(x,ox,oy,r,cx,cy,.08,.08,0,26,'#3d4650');zBox(x,ox,oy,r,cx,cy,.22,.22,26,5,'#ffe28a');break;
+  case'perch':zBox(x,ox,oy,r,cx-.25,cy,.06,.06,0,16,'#8a5a3a');zBox(x,ox,oy,r,cx+.25,cy,.06,.06,0,16,'#8a5a3a');zBox(x,ox,oy,r,cx,cy,.6,.06,16,2,'#a8703f');break;
+  case'feeder':zBox(x,ox,oy,r,cx,cy,.5,.35,0,5,'#a8703f');zBox(x,ox,oy,r,cx,cy,.4,.25,5,1,'#e6b85c');break;
+  case'slide':zBox(x,ox,oy,r,cx-.25,cy,.3,.3,0,16,'#f2b33a');zBox(x,ox,oy,r,cx+.15,cy,.5,.25,0,7,'#e05b5b');break;
+  case'fountain':zBox(x,ox,oy,r,cx,cy,.9,.9,0,4,'#c9ced3');zBox(x,ox,oy,r,cx,cy,.7,.7,4,0,'#6cc0f0');zBox(x,ox,oy,r,cx,cy,.15,.15,0,14,'#c9ced3');zBox(x,ox,oy,r,cx,cy,.1,.1,14,4+((t/200|0)%3),'#bfe6ff');break;
+  case'snack':zBox(x,ox,oy,r,cx,cy,.8,.7,0,14,'#fff3dc');zBox(x,ox,oy,r,cx,cy,.9,.8,14,4,'#e8584a');zBox(x,ox,oy,r,cx,cy+.36,.5,.04,5,5,'#ffcf5a');break;
+  case'gift':zBox(x,ox,oy,r,cx,cy,.85,.75,0,16,'#e9f3ff');zBox(x,ox,oy,r,cx,cy,.95,.85,16,5,'#4a7fd0');zBox(x,ox,oy,r,cx,cy+.39,.3,.04,0,9,'#8a5a3a');break;
+  case'fence':{zBox(x,ox,oy,r,cx,cy,.12,.12,0,12,'#a8703f');for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=z.o[(X+dx)+','+(Y+dy)];if(n&&n.k==='fence'){zBox(x,ox,oy,r,cx+dx*.25,cy+dy*.25,dx?.5:.06,dy?.5:.06,4,2,'#c08a55');zBox(x,ox,oy,r,cx+dx*.25,cy+dy*.25,dx?.5:.06,dy?.5:.06,9,2,'#c08a55')}}break}
+  }}
+function zDrawPerson(x,px,py,c,t){const b=(t/180|0)%2;x.fillStyle='rgba(0,0,0,.18)';x.fillRect(px-3,py-1,7,2);x.fillStyle='#3d4650';x.fillRect(px-2,py-4,2,4-b);x.fillRect(px+1,py-4,2,3+b);x.fillStyle=c;x.fillRect(px-3,py-10,7,6);x.fillStyle='#f2c9a0';x.fillRect(px-2,py-14,5,4);x.fillStyle='#4a3326';x.fillRect(px-2,py-15,5,2)}
+function zRender(cv,z,t,opt){opt=opt||{};const x=cv.getContext('2d'),r=z.rot||0;x.imageSmoothingEnabled=false;
+  const W=cv.width,H=cv.height;x.fillStyle=opt.bg||'#cfe8f2';x.fillRect(0,0,W,H);
+  const ox=Math.round(W/2+(opt.camx??ZV.camx)),oy=Math.round((opt.top??zTop(H))+(opt.camy??ZV.camy));
+  // 땅 두께
+  const corner=[[0,0],[ZN,0],[ZN,ZN],[0,ZN]].map(([a,b])=>{const p=zProj(a,b,0,r);return[p[0]+ox,p[1]+oy]});
+  const lo=corner.slice().sort((a,b)=>b[1]-a[1]);
+  const bottom=lo[0],li=corner.indexOf(bottom),L=corner[(li+3)%4],R=corner[(li+1)%4];
+  zPoly(x,[L,bottom,[bottom[0],bottom[1]+14],[L[0],L[1]+14]],'#8a6440');zPoly(x,[bottom,R,[R[0],R[1]+14],[bottom[0],bottom[1]+14]],'#a57a4f');
+  // 바닥
+  const order=[];for(let y=0;y<ZN;y++)for(let X=0;X<ZN;X++){const[a,b]=zRot(X+.5,y+.5,r);order.push([a+b,X,y])}order.sort((p,q)=>p[0]-q[0]);
+  for(const[,X,Y]of order){const tt=ZT[z.t[Y*ZN+X]]||ZT.grass,pts=[[X,Y],[X+1,Y],[X+1,Y+1],[X,Y+1]].map(([a,b])=>{const p=zProj(a,b,tt.water?-3:0,r);return[p[0]+ox,p[1]+oy]});
+    zPoly(x,pts,tt.c[(X+Y)%2]);if(tt.water&&((X*7+Y*3+(t/600|0))%9===0)){const c=zProj(X+.5,Y+.5,-3,r);x.fillStyle='#d6f0ff';x.fillRect(c[0]+ox-3,c[1]+oy,6,1)}}
+  // 커서
+  if(opt.hover){const[X,Y]=opt.hover;const pts=[[X,Y],[X+1,Y],[X+1,Y+1],[X,Y+1]].map(([a,b])=>{const p=zProj(a,b,0,r);return[p[0]+ox,p[1]+oy]});x.strokeStyle=opt.hoverBad?'#e8584a':'#ffffff';x.lineWidth=2;x.beginPath();x.moveTo(...pts[0]);for(const p of pts.slice(1))x.lineTo(...p);x.closePath();x.stroke()}
+  // 서 있는 것들
+  const D=[];
+  for(const k in z.o){const[X,Y]=k.split(',').map(Number);const[a,b]=zRot(X+.5,Y+.5,r);D.push([a+b,()=>zDrawObj(x,ox,oy,r,X,Y,z.o[k].k,z,t)])}
+  for(const e of zEnts(z)){const[a,b]=zRot(e.fx,e.fy,r);D.push([a+b+.01,()=>{const p=zProj(e.fx,e.fy,0,r),im=zImg(e.a.id),fam=AN[e.a.id]&&AN[e.a.id].fam;
+    const px=Math.round(p[0]+ox),py=Math.round(p[1]+oy),lift=fam==='wing'&&z.o[(e.fx|0)+','+(e.fy|0)]?14:0,bob=Math.round(Math.sin((t/300)+e.bob)*(fam==='water'?1.5:1));
+    x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(px,py,13,5,0,0,7);x.fill();
+    x.save();x.translate(px,py-lift+bob+4);if(e.flip)x.scale(-1,1);x.drawImage(im,-24,-48,48,48);x.restore();
+    if(ZV.sel&&ZV.sel===e.a.u){x.fillStyle='#fff';x.fillRect(px-1,py-lift-56,3,6)}}])}
+  if(!opt.noPeople)for(const p of ZV.ppl){const[a,b]=zRot(p.fx,p.fy,r);D.push([a+b,()=>{const s=zProj(p.fx,p.fy,0,r);zDrawPerson(x,Math.round(s[0]+ox),Math.round(s[1]+oy),p.c,t)}])}
+  D.sort((p,q)=>p[0]-q[0]);for(const d of D)d[1]();
+  if(z.hungry&&!opt.photo){x.fillStyle='rgba(232,88,74,.9)';x.fillRect(8,8,128,20);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText('사료비가 모자라요',14,22)}
+}
+
+/* ---------- 움직임 ---------- */
+function zStep(z,dt,t){
+  for(const e of zEnts(z)){const fam=AN[e.a.id]&&AN[e.a.id].fam;const dx=e.tx-e.fx,dy=e.ty-e.fy,d=Math.hypot(dx,dy);
+    if(d>.02){const s=Math.min(d,dt*.0012);e.fx+=dx/d*s;e.fy+=dy/d*s;const[sx]=zRot(dx,dy,z.rot||0);const sxp=sx-zRot(0,0,z.rot||0)[0];e.flip=((dx-dy)*(z.rot%2?-1:1))*(z.rot>=2?-1:1)<0}
+    else if((e.t-=dt)<0){e.t=1500+Math.random()*3500;const opts=[];
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const X=e.a.x+i,Y=e.a.y+j;if(!zBlocked(z,X,Y,fam))opts.push([X,Y])}
+      if(opts.length){const[X,Y]=opts[Math.random()*opts.length|0];e.tx=X+.3+Math.random()*.4;e.ty=Y+.3+Math.random()*.4}}}
+  // 손님
+  const e=zEcon(z),want=Math.min(12,Math.ceil(e.vis/25)),paths=[];for(let i=0;i<z.t.length;i++)if(z.t[i]==='path')paths.push([i%ZN,i/ZN|0]);
+  if(!paths.length){ZV.ppl=[];return}
+  while(ZV.ppl.length<want){const[X,Y]=paths[Math.random()*paths.length|0];ZV.ppl.push({fx:X+.5,fy:Y+.5,tx:X+.5,ty:Y+.5,c:['#e8584a','#4a7fd0','#f2b33a','#7a5bd0','#3aa36b'][Math.random()*5|0],w:0})}
+  if(ZV.ppl.length>want)ZV.ppl.length=want;
+  for(const p of ZV.ppl){const dx=p.tx-p.fx,dy=p.ty-p.fy,d=Math.hypot(dx,dy);
+    if(d>.02){const s=Math.min(d,dt*.0009);p.fx+=dx/d*s;p.fy+=dy/d*s}
+    else if((p.w-=dt)<0){p.w=Math.random()<.3?1500+Math.random()*2500:0;const X=p.fx|0,Y=p.fy|0,n=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[X+a,Y+b]).filter(([a,b])=>zTile(z,a,b)==='path');
+      if(n.length){const[a,b]=n[Math.random()*n.length|0];p.tx=a+.5;p.ty=b+.5}}}}
+
+/* ---------- 화면 ---------- */
+const ZPAL={floor:['grass','sand','dirt','path','water','snow'],nature:['tree','pine','bush','flower','rock'],build:['fence','bench','lamp','fountain','slide','perch','feeder'],shop:['snack','gift']};
+const ZPALN={floor:'바닥',nature:'자연',build:'시설',shop:'가게'};
+let ZPTAB='floor';
+function zIcon(k){const c=document.createElement('canvas');c.width=56;c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const mini={t:Array(ZN*ZN).fill('grass'),o:{}};
+  if(ZT[k]){const p=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>{const q=zProj(a,b,0,0);return[q[0]+28,q[1]+20]});zPoly(x,p,ZT[k].c[0])}
+  else{const p=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>{const q=zProj(a,b,0,0);return[q[0]+28,q[1]+20]});zPoly(x,p,'#bfe3a8');zDrawObj(x,28,20,0,0,0,k,mini,0)}
+  return c.toDataURL()}
+const ZICON={};const zic=k=>ZICON[k]||(ZICON[k]=zIcon(k));
+function zAdoptable(){const z=ZOO();return META.runs.filter(r=>AN[r.animal]&&!r.practice&&!z.taken[zsig(r)])}
+function renderZoo(){
+  const z=ZOO();const got=zTick(z);if(got&&(got.gain||got.cost)){ZV.msg=`지난 ${got.hours?got.hours+'시간':'잠깐'} 동안 손님 ${got.v}명 · 수입 +${got.gain} · 사료비 −${got.cost}${got.hungry?' · 코인이 모자라 동물들이 배고파요':''}`}save();
+  $('#nav').hidden=!RUN;$('#hdr-sub').textContent='내 동물원';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  const e=zEcon(z),ad=zAdoptable();
+  mount(`<section class="card" style="padding:12px">
+    <div class="row between" style="gap:8px;flex-wrap:wrap"><div><b style="font-size:20px">🪙 ${z.coins}</b> <span class="small muted">코인</span></div>
+    <div class="small" style="text-align:right">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b><br><span class="muted">매력 ${e.ap}${e.path?'':' · 길이 없으면 손님이 못 와요'}</span></div></div>
+    ${ZV.msg?`<p class="small" style="margin:8px 0 0;background:var(--bg);border-radius:10px;padding:8px 10px">${esc(ZV.msg)}</p>`:''}
+  </section>
+  <section class="card" style="padding:0;overflow:hidden;position:relative">
+    <canvas id="zc" style="display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;background:#cfe8f2"></canvas>
+    <div style="position:absolute;right:8px;top:8px;display:grid;gap:6px">
+      <button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-rot" aria-label="시점 돌리기">↻</button>
+      <button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-zoom" aria-label="확대 바꾸기">${z.zoom===2?'－':'＋'}</button>
+      <button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-photo" aria-label="사진 저장">📷</button></div>
+    ${ZV.place?`<div style="position:absolute;left:8px;right:56px;bottom:8px;background:rgba(20,32,26,.88);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px">${AN[ZV.place.id].n}를 풀어 둘 자리를 누르세요${AN[ZV.place.id].fam==='water'?' · 물 위에만':AN[ZV.place.id].fam==='wing'?'':' · 물 밖에'} <button class="ghost" style="margin:0 0 0 6px;min-height:30px;height:30px;padding:0 10px;color:#fff" data-act="z-cancel">취소</button></div>`:''}
+  </section>
+  <section class="card" style="padding:12px">
+    <div class="tabs-h">${[['look','둘러보기'],['build','꾸미기'],['animals','동물 '+z.a.length+(ad.length?' · 새 '+ad.length:'')]].map(([k,n])=>`<button class="${ZV.mode===k?'on':''}" data-act="z-mode" data-k="${k}">${n}</button>`).join('')}</div>
+    ${ZV.mode==='build'?zBuildPanel(z):ZV.mode==='animals'?zAnimalPanel(z,ad):zLookPanel(z)}
+  </section>
+  ${RUN?'':`<section class="card"><button class="ghost" data-act="z-exit">시작 화면으로</button></section>`}`);
+  zMount(z)}
+function zLookPanel(z){const s=ZV.sel&&z.a.find(a=>a.u===ZV.sel);
+  if(s)return`<div class="run" style="margin-top:10px">${spr(s.id,'',null,s.grade)}<div style="flex:1"><b>${esc(s.name)}</b> · ${AN[s.id].n} · <b>${gradeName(s.grade)}</b><div class="small muted">${esc(s.life||'')}</div></div></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="ghost" style="margin:0" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="ghost" style="margin:0" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`;
+  return`<p class="small muted" style="margin:10px 0 0">동물을 누르면 정보가 보여요. 화면을 끌어서 둘러보고, ↻로 시점을 돌릴 수 있어요. 손님은 길을 따라 걷고, 매력이 높을수록 많이 와요. 코인은 실제 시간으로 쌓이고(하루치까지), 동물마다 사료비가 나가요.</p>`}
+function zBuildPanel(z){const items=ZPAL[ZPTAB];
+  return`<div class="row" style="gap:6px;margin:10px 0 8px;flex-wrap:wrap">${Object.keys(ZPAL).map(k=>`<button class="chip ${ZPTAB===k?'on':''}" style="${ZPTAB===k?'background:var(--ink);color:var(--card)':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}<button class="chip" style="${ZV.tool==='erase'?'background:#e8584a;color:#fff':''}" data-act="z-tool" data-k="erase">지우기</button></div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px">${items.map(k=>{const d=ZT[k]||ZO[k],on=ZV.tool===k;return`<button data-act="z-tool" data-k="${k}" style="border:2px solid ${on?'var(--ink)':'var(--line)'};background:var(--card);border-radius:12px;padding:4px 2px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer"><img src="${zic(k)}" alt="" width="56" height="48" style="image-rendering:pixelated;display:block;margin:0 auto"><b>${d.n}</b><br><span class="muted">${d.p?'🪙'+d.p:'무료'}${d.ap?' · 매력 '+d.ap:''}${d.shop?' · 가게':''}</span></button>`}).join('')}</div>
+   <p class="small muted" style="margin:8px 0 0">${ZV.tool?'땅을 누르면 놓여요. 끌면서 칠할 수도 있어요.':'놓을 것을 고르세요.'} 지우면 값의 절반을 돌려받아요. 가게는 손님 한 명당 코인을 더 벌어요(종류마다 3개까지).</p>`}
+function zAnimalPanel(z,ad){
+  return`${ad.length?`<h3 class="mt" style="margin-bottom:4px">데려올 수 있는 동물</h3><p class="small muted" style="margin:0 0 6px">새 세포로 키운 동물만 데려올 수 있어요. '같은 운' 연습 판은 도감만 채워요.</p>${ad.map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${FAM[AN[r.animal].fam]?FAM[AN[r.animal].fam].n:'신수'} · 하루 사료비 4</div></div><button class="cta" style="margin:0;width:auto;padding:0 14px;min-height:40px;height:40px" data-act="z-adopt" data-s="${esc(zsig(r))}">데려오기</button></div>`).join('')}`:`<p class="small muted" style="margin:10px 0 0">데려올 새 동물이 없어요. 한 판을 끝내면 여기서 데려올 수 있어요.</p>`}
+   ${z.a.length?`<h3 class="mt" style="margin-bottom:4px">동물원 식구 ${z.a.length}</h3>${z.a.map(a=>`<div class="run">${spr(a.id,'',null,a.grade)}<div style="flex:1"><b>${esc(a.name)}</b> · ${AN[a.id].n} · <b>${gradeName(a.grade)}</b></div><button class="ghost" style="margin:0;width:auto;padding:0 12px;min-height:36px;height:36px" data-act="z-find" data-u="${a.u}">보기</button></div>`).join('')}`:''}`}
+function zMount(z){const cv=$('#zc');if(!cv)return;const w=cv.clientWidth||360;if(z.zoom===2){cv.width=Math.round(w/2);cv.height=Math.round(cv.width*1.05)}else{cv.width=ZN*TW+40;cv.height=ZN*TH+110}
+  cancelAnimationFrame(ZV.raf);let last=performance.now();
+  const loop=t=>{if(!document.body.contains(cv))return;zStep(z,Math.min(100,t-last),t);last=t;zRender(cv,z,t,{hover:ZV.hover,hoverBad:ZV.hoverBad});ZV.raf=requestAnimationFrame(loop)};ZV.raf=requestAnimationFrame(loop);
+  const toW=ev=>{const b=cv.getBoundingClientRect(),sx=(ev.clientX-b.left)/b.width*cv.width,sy=(ev.clientY-b.top)/b.height*cv.height;return zUnproj(sx-cv.width/2-ZV.camx,sy-zTop(cv.height)-ZV.camy,z.rot||0)};
+  cv.onpointerdown=ev=>{cv.setPointerCapture(ev.pointerId);ZV.drag={x:ev.clientX,y:ev.clientY,cx:ZV.camx,cy:ZV.camy,moved:false,paint:!!(ZV.mode==='build'&&ZV.tool)};if(ZV.drag.paint)zApply(z,toW(ev),true)};
+  cv.onpointermove=ev=>{const d=ZV.drag;const w=toW(ev);ZV.hover=(ZV.mode==='build'&&ZV.tool)||ZV.place?w:null;ZV.hoverBad=ZV.place?zBlocked(z,w[0],w[1],AN[ZV.place.id].fam):false;if(!d)return;
+    if(d.paint&&ZT[ZV.tool]){zApply(z,w,false);return}
+    const b=cv.getBoundingClientRect(),f=cv.width/b.width;if(Math.abs(ev.clientX-d.x)+Math.abs(ev.clientY-d.y)>6)d.moved=true;if(!d.paint){ZV.camx=d.cx+(ev.clientX-d.x)*f;ZV.camy=d.cy+(ev.clientY-d.y)*f}};
+  cv.onpointerup=ev=>{const d=ZV.drag;ZV.drag=null;if(!d)return;if(d.paint){save();zRefreshTop(z);return}if(d.moved)return;zTap(z,toW(ev),ev,cv)};
+  cv.onpointerleave=()=>{ZV.hover=null}}
+function zRefreshTop(){if(ZV.mode==='build'){const e=zEcon(ZOO());const top=document.querySelector('main .card');if(top){const b=top.querySelector('b');if(b)b.textContent='🪙 '+ZOO().coins}}}
+function zApply(z,[X,Y],first){if(!zTile(z,X,Y))return;const k=ZV.tool,key=X+','+Y;
+  if(k==='erase'){const o=z.o[key];if(o){z.coins+=Math.floor((ZO[o.k].p||0)/2);delete z.o[key]}else if(z.t[Y*ZN+X]!=='grass'){z.coins+=Math.floor(ZT[z.t[Y*ZN+X]].p/2);z.t[Y*ZN+X]='grass';zEvict(z,X,Y)}return}
+  if(ZT[k]){if(z.t[Y*ZN+X]===k)return;if(z.coins<ZT[k].p){if(first)toast('코인이 모자라요');return}if(z.a.some(a=>a.x===X&&a.y===Y)&&((k==='water')!==(AN[z.a.find(a=>a.x===X&&a.y===Y).id].fam==='water'))&&AN[z.a.find(a=>a.x===X&&a.y===Y).id].fam!=='wing'){if(first)toast('동물이 있는 자리예요');return}z.coins-=ZT[k].p;z.t[Y*ZN+X]=k;return}
+  if(ZO[k]){if(z.o[key]){if(first)toast('이미 무언가 있어요');return}if(z.a.some(a=>a.x===X&&a.y===Y)){toast('동물이 있는 자리예요');return}if(z.t[Y*ZN+X]==='water'&&k!=='rock'&&k!=='fountain'){toast('물 위에는 못 놓아요');return}
+    if(z.coins<ZO[k].p){toast('코인이 모자라요');return}z.coins-=ZO[k].p;z.o[key]={k};save();zRefreshTop(z)}}
+function zEvict(){}
+function zTap(z,[X,Y],ev,cv){
+  if(ZV.place){const p=ZV.place,fam=AN[p.id].fam;if(zBlocked(z,X,Y,fam)){toast(fam==='water'?'물 위에 풀어 주세요. 꾸미기 → 바닥 → 물':'여기는 못 가요');return}
+    if(p.u){const a=z.a.find(a=>a.u===p.u);a.x=X;a.y=Y}else{z.a.push({u:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:p.id,name:p.name,grade:p.grade,life:p.life,x:X,y:Y,at:Date.now()});z.taken[p.sig]=1;toast(`${p.name}(${AN[p.id].n})가 동물원에 왔어요`)}
+    ZV.place=null;ZV.ents=null;ZV.hover=null;save();renderZoo();return}
+  if(ZV.mode==='build'&&ZV.tool){zApply(z,[X,Y],true);return}
+  // 동물 고르기: 화면 거리로
+  const b=cv.getBoundingClientRect(),sx=(ev.clientX-b.left)/b.width*cv.width,sy=(ev.clientY-b.top)/b.height*cv.height;let best=null,bd=30;
+  for(const e of zEnts(z)){const p=zProj(e.fx,e.fy,0,z.rot||0),px=p[0]+cv.width/2+ZV.camx,py=p[1]+zTop(cv.height)+ZV.camy-20,d=Math.hypot(px-sx,py-sy);if(d<bd){bd=d;best=e}}
+  ZV.sel=best?best.a.u:null;if(best&&ZV.mode!=='look')ZV.mode='look';renderZoo()}
+function zPhoto(){const z=ZOO(),cv=document.createElement('canvas');const S=ZN*TW+80;cv.width=S;cv.height=ZN*TH+200;
+  zRender(cv,z,performance.now(),{camx:0,camy:0,top:90,photo:1,bg:'#d8eef7'});const x=cv.getContext('2d');x.fillStyle='#14201a';x.font='bold 22px sans-serif';x.fillText((RUN&&S?S.name:(META.runs[0]||{}).name||'나')+'의 동물원',20,34);
+  x.font='14px sans-serif';x.fillStyle='#3d4650';x.fillText(`식구 ${z.a.length} · 하루 손님 ${zEcon(z).vis}명 · 동물키우기`,20,56);
+  const u=cv.toDataURL('image/png');const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="evo"><img src="${u}" alt="내 동물원 사진" style="max-height:70vh;max-width:100%;border-radius:12px;image-rendering:pixelated"><p>이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</p><button class="cta" data-act="close">닫기</button></div>`;ov._close=()=>{ov.hidden=true;ov.innerHTML=''}}
+function zoAct(A,b){const z=ZOO();
+  if(A==='z-mode'){ZV.mode=b.dataset.k;ZV.tool=null;ZV.hover=null;renderZoo()}
+  else if(A==='z-ptab'){ZPTAB=b.dataset.k;ZV.tool=null;renderZoo()}
+  else if(A==='z-tool'){ZV.tool=ZV.tool===b.dataset.k?null:b.dataset.k;renderZoo()}
+  else if(A==='z-rot'){z.rot=((z.rot||0)+1)%4;ZV.camx=0;ZV.camy=0;save()}
+  else if(A==='z-zoom'){z.zoom=z.zoom===2?1:2;ZV.camx=0;ZV.camy=0;save();renderZoo()}
+  else if(A==='z-photo')zPhoto();
+  else if(A==='z-cancel'){ZV.place=null;ZV.hover=null;renderZoo()}
+  else if(A==='z-adopt'){const r=META.runs.find(r=>zsig(r)===b.dataset.s);if(!r)return;ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,sig:zsig(r)};ZV.mode='look';ZV.sel=null;renderZoo();window.scrollTo(0,0)}
+  else if(A==='z-move'){const a=z.a.find(a=>a.u===b.dataset.u);if(a){ZV.place={id:a.id,name:a.name,grade:a.grade,u:a.u};renderZoo();window.scrollTo(0,0)}}
+  else if(A==='z-find'){ZV.sel=b.dataset.u;ZV.mode='look';const a=z.a.find(a=>a.u===b.dataset.u);if(a){const p=zProj(a.x+.5,a.y+.5,0,z.rot||0);z.zoom=2;ZV.camx=-p[0];ZV.camy=-p[1]+ZN*TH/2}renderZoo();window.scrollTo(0,0)}
+  else if(A==='z-free'){if(!confirmFree(b.dataset.u))return;const i=z.a.findIndex(a=>a.u===b.dataset.u);if(i>=0){const a=z.a[i];z.a.splice(i,1);z.coins+=20;ZV.sel=null;ZV.ents=null;save();toast(`${a.name}를 숲으로 보냈어요. 도감과 기록에는 남아요`);renderZoo()}}
+  else if(A==='z-takeres'){const r=META.runs[0];ZOOV=true;ZV.mode='look';ZV.msg='';ZV.sel=null;if(r&&!r.practice&&!z.taken[zsig(r)])ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,sig:zsig(r)};render();window.scrollTo(0,0)}
+  else if(A==='z-exit'){ZOOV=false;cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)}
+  else if(A==='z-open'){ZOOV=true;ZV.msg='';ZV.sel=null;render();window.scrollTo(0,0)}
+  else return false;return true}
+let FREEC=null;function confirmFree(u){if(FREEC===u){FREEC=null;return true}FREEC=u;toast('정말 보내려면 한 번 더 누르세요');setTimeout(()=>{if(FREEC===u)FREEC=null},2500);return false}
+let ZOOV=false;
+
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='dongmulkiugi.v1';
@@ -1008,7 +1226,7 @@ function record(){
   r.badge=prevBest==null&&!META.runs.length?'첫 기록':(prevBest==null||r.grade>prevBest)?'새 최고 등급':null;
   META.best[r.fam]=Math.max(prevBest??-1,r.grade);
   for(const t of r.titles){if(!META.titles[t])r.newTitle=r.newTitle||t;META.titles[t]=(META.titles[t]||0)+1}
-  META.total=(META.total||0)+1;askPersist();if(META.total-(META.backupTotal||0)>=3&&META.total%3===0)setTimeout(()=>toast('기록이 쌓였어요. 도감 탭 맨 아래에서 백업 코드를 만들어 두세요'),2500);META.runs.unshift({seed:RUN.seed,name:S.name,animal:r.animal,grade:r.grade,pathT:r.pathT,life:r.life,path:r.path,titles:r.titles,item:META.equip,at:Date.now()});META.runs=META.runs.slice(0,10);
+  META.total=(META.total||0)+1;askPersist();if(META.total-(META.backupTotal||0)>=3&&META.total%3===0)setTimeout(()=>toast('기록이 쌓였어요. 도감 탭 맨 아래에서 백업 코드를 만들어 두세요'),2500);META.runs.unshift({practice:RUN.practice?1:0,seed:RUN.seed,name:S.name,animal:r.animal,grade:r.grade,pathT:r.pathT,life:r.life,path:r.path,titles:r.titles,item:META.equip,at:Date.now()});META.runs=META.runs.slice(0,10);
 }
 
 /* ---------- 도우미 ---------- */
@@ -1051,6 +1269,7 @@ function renderStart(){
    <div class="row" style="gap:6px"><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="-1" aria-label="${STN[k]} 빼기">−</button><b class="num" style="width:24px;text-align:center;font-size:20px">${d.alloc[k]}</b><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="1" aria-label="${STN[k]} 더하기">+</button></div></div>`).join('')}`:''}
   </section>
   ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.filter(r=>AN[r.animal]).slice(0,3).map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:28px;min-width:28px;font-size:14px">${gradeName(r.grade)}</span><div class="small muted">${esc(r.life)}</div></div></div>`).join('')}</section>`:''}
+  <section class="card"><div class="row between" style="gap:10px"><div><h3 style="margin:0">내 동물원</h3><p class="small muted" style="margin:2px 0 0">${META.zoo?`식구 ${META.zoo.a.length} · 🪙 ${META.zoo.coins}${zAdoptable().length?` · 데려올 동물 ${zAdoptable().length}`:''}`:'키운 동물을 데려와 마음대로 꾸며요'}</p></div><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="z-open">열기</button></div></section>
   ${META.total?keepCard():`<section class="card">${STANDALONE()?'':`<div class="row between" style="margin-bottom:10px"><span class="small muted">앱처럼 홈 화면에서 바로 열기</span><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="install">홈 화면에 설치</button></div>`}<div class="row between"><span class="small muted">다른 폰에서 키우던 기록이 있나요?</span><button class="ghost" style="margin:0" data-act="bk-load">백업 코드 넣기</button></div></section>`}
   <p class="foot">테스트판 · 광고 없음 · 기록은 이 기기에 저장되고, 백업 코드로 옮길 수 있어요</p>`);
   $('#nm').addEventListener('input',e=>{d.name=e.target.value;$('#gobtn').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
@@ -1249,6 +1468,7 @@ function mergeMeta(m){const o=META,n={dex:0,runs:0};
   o.total=Math.max(o.total||0,m.total||0,o.runs.length);o.totalLegacy=o.totalLegacy||m.totalLegacy;
   if(!RUN&&m.run&&m.run.v===RULES&&m.run.acts){try{resume(m.run);n.run=1}catch(e){RUN=null;S=null}}
   o.runs.sort((x,y)=>(y.at||0)-(x.at||0));o.runs=o.runs.slice(0,10);
+  if(m.zoo&&(!o.zoo||(!o.zoo.a.length&&m.zoo.a.length))){o.zoo=m.zoo;n.zoo=1}
   o.backupAt=Math.max(o.backupAt||0,m.backupAt||0);return n}
 let PERSIST=null,INSTALL_EV=null;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1296,6 +1516,7 @@ function renderResult(){
    ${tt?`<div><span class="ttl">${tt[1]}</span></div>`:''}
    <div class="life">${esc(r.life)}</div>
    <div class="ft"><span>동물키우기 테스트판 · 시드 ${RUN.seed}</span><span>나도 키워보기</span></div></section>
+  ${RUN.practice?`<section class="card"><p class="small muted" style="margin:0">같은 운으로 키운 연습 판이라 동물원에는 데려갈 수 없어요. 도감은 채워졌어요.</p></section>`:`<section class="card"><button class="cta" data-act="z-takeres">${esc(S.name)}를 동물원으로 데려가기</button><p class="small muted" style="margin:6px 0 0">지금 안 데려가도 동물원의 '동물' 탭에서 나중에 데려올 수 있어요.</p></section>`}
   <section class="card"><button class="cta" data-act="again" data-seed="${RUN.seed}">같은 운으로 다르게 키우기</button><p class="small muted" style="margin:6px 0 0">판정값은 그대로, 돌봄과 카드만 바꿔 볼 수 있어요.</p>
    <button class="ghost" data-act="new">새 세포</button><div class="row" style="gap:8px"><button class="ghost" data-act="copy">결과 글 복사</button><button class="ghost" data-act="img">카드 이미지</button></div></section>
   <section class="card"><h3>이번 판</h3>
@@ -1323,6 +1544,8 @@ function resultImage(){
 
 /* ---------- 그리기 ---------- */
 function render(){
+  const zb=document.getElementById('zoobtn');if(zb){zb.textContent=ZOOV?'돌아가기':'동물원';zb.classList.toggle('on',ZOOV)}
+  if(ZOOV){renderZoo();return}
   if(!RUN){renderStart();return}
   $('#nav').hidden=false;
   if(!S.done)$('#hdr-sub').textContent=seasonLabel(Math.min(S.season,14))+' · '+(S.season)+'/15계절';
@@ -1335,12 +1558,13 @@ function homeCTA(){const q=current(S);if(q&&q.type==='card'){TAB='season';render
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
-  if(b.dataset.tab){TAB=b.dataset.tab;render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){ZOOV=false;TAB=b.dataset.tab;render();window.scrollTo(0,0);return}
   const A=b.dataset.act,d=DRAFT;
+  if(A&&A.startsWith('z-')&&zoAct(A,b))return;
   if(A==='al'){const k=b.dataset.k,v=d.alloc[k]+ +b.dataset.d,sum=ST.reduce((t,x)=>t+d.alloc[x],0);if(v<1||v>6||(+b.dataset.d>0&&sum>=12))return;d.alloc[k]=v;renderStart()}
   else if(A==='preset'){d.alloc={...PRESETS[b.dataset.i][1]};renderStart()}
   else if(A==='alloc'){ALLOC_OPEN=!ALLOC_OPEN;renderStart()}
-  else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=d.seed||Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
+  else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=d.seed||Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);if(d.seed){RUN.practice=1;save()}DRAFT=null}
   else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}save();renderHome()}
   else if(A==='season'){if(BUSY||current(S)||FOCUS.length!==2)return;act(['s',FOCUS.slice()]);render();if(S.done)window.scrollTo(0,0);const q=current(S);if(q&&q.type==='card'&&!q.card)cardFor(S)}
   else if(A==='ev'){if(BUSY)return;act(['e',+b.dataset.i]);const ch=S.lastEvent.ch;if(ch.length)toast(ch.join(' · '));render();if(S.done)window.scrollTo(0,0)}
@@ -1363,7 +1587,8 @@ document.addEventListener('click',e=>{
 });
 let LEAVE=false;function confirmLeave(){if(LEAVE){LEAVE=false;return true}LEAVE=true;toast('진행 중인 판을 그만두려면 한 번 더 누르세요');setTimeout(()=>LEAVE=false,2500);return false}
 function showText(t){const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="evo" style="width:min(360px,100%)"><p>아래 글을 직접 복사하세요</p><textarea style="width:100%;height:140px;font:inherit;border-radius:12px;padding:10px">${esc(t)}</textarea><button class="cta" data-act="close">닫기</button></div>`;ov._close=()=>{ov.hidden=true;ov.innerHTML=''}}
-$('#reset').addEventListener('click',()=>{if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
+$('#zoobtn').addEventListener('click',()=>{ZOOV=!ZOOV;ZV.msg='';ZV.sel=null;ZV.place=null;if(!ZOOV)cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)});
+$('#reset').addEventListener('click',()=>{ZOOV=false;if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){const ov=$('#ov');(ov._skip&&ov.querySelector('[data-act=skip]')?ov._skip:ov._close)?.()}});
 
 let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.5) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
