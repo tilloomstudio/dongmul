@@ -44,7 +44,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.5</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.6</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -953,13 +953,13 @@ function ZOO(){if(!META.zoo)META.zoo=zooNew();return META.zoo}
 const zsig=r=>[r.seed,r.name,r.animal,r.grade,r.at||r.life].join('|');
 function zEcon(z){
   let ap=0,shop=0,feed=0,path=0;const shops={snack:0,gift:0};
-  for(const k in z.o){const d=ZO[z.o[k].k];if(!d)continue;ap+=d.ap;if(d.shop&&shops[z.o[k].k]<3){shop+=d.shop;shops[z.o[k].k]++}if(z.o[k].k==='feeder')feed++}
+  let lonely=0;for(const k in z.o){const d=ZO[z.o[k].k];if(!d)continue;ap+=d.ap;if(d.shop){const[X,Y]=k.split(',').map(Number);const onPath=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>zTile(z,X+a,Y+b)==='path');if(!onPath)lonely++;else if(shops[z.o[k].k]<3){shop+=d.shop;shops[z.o[k].k]++}}if(z.o[k].k==='feeder')feed++}
   ap=Math.min(ap,10+z.a.length*6);
   for(const a of z.a)ap+=AN[a.id]&&AN[a.id].st==='myth'?20:ZGRADE(a.grade);
   for(const t of z.t)if(t==='path')path++;
-  const hungry=z.hungry?.5:1,vis=Math.round(Math.min(ap*3,path*8)*hungry);
+  const hungry=z.hungry?.5:1,vis=z.a.length?Math.round(Math.min(ap*3,path*8)*hungry):0;
   const inc=Math.round(vis*2+vis*shop),up=Math.max(z.a.length*2,z.a.length*4-feed);
-  return{ap,vis,inc,up,net:inc-up,path,shop,feed}}
+  return{ap,vis,inc,up,net:inc-up,path,shop,feed,lonely}}
 function zTick(z,quiet){const now=Date.now(),dt=Math.min(Math.max(0,now-(z.last||now)),DAY);z.last=now;if(dt<1000)return null;
   const e=zEcon(z),days=dt/DAY;let gain=e.inc*days,cost=e.up*days;
   z.frac=(z.frac||0)+gain-cost;const whole=Math.trunc(z.frac);z.frac-=whole;
@@ -1065,15 +1065,14 @@ function zIcon(k){const c=document.createElement('canvas');c.width=56;c.height=4
   else{const p=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>{const q=zProj(a,b,0,0);return[q[0]+28,q[1]+20]});zPoly(x,p,'#bfe3a8');zDrawObj(x,28,20,0,0,0,k,mini,0)}
   return c.toDataURL()}
 const ZICON={};const zic=k=>ZICON[k]||(ZICON[k]=zIcon(k));
-function zAdoptable(){const z=ZOO();return META.runs.filter(r=>AN[r.animal]&&!r.practice&&!z.taken[zsig(r)])}
+function zQueue(){const q=META.zooQ||(META.zooQ=[]);if(!META.zooQmig){for(const r of META.runs.slice().reverse())if(r&&!r.practice&&AN[r.animal]&&!q.some(x=>zsig(x)===zsig(r)))q.unshift({seed:r.seed,name:r.name,animal:r.animal,grade:r.grade,life:r.life,at:r.at});META.zooQmig=1}return q}
+function zAdoptable(){const z=ZOO();return zQueue().filter(r=>AN[r.animal]&&!z.taken[zsig(r)])}
 function renderZoo(){
   const z=ZOO();const got=zTick(z);if(got&&(got.gain||got.cost)){ZV.msg=`지난 ${got.hours?got.hours+'시간':'잠깐'} 동안 손님 ${got.v}명 · 수입 +${got.gain} · 사료비 −${got.cost}${got.hungry?' · 코인이 모자라 동물들이 배고파요':''}`}save();
   $('#nav').hidden=!RUN;$('#hdr-sub').textContent='내 동물원';
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
   const e=zEcon(z),ad=zAdoptable();
-  mount(`<section class="card" style="padding:12px">
-    <div class="row between" style="gap:8px;flex-wrap:wrap"><div><b style="font-size:20px">🪙 ${z.coins}</b> <span class="small muted">코인</span></div>
-    <div class="small" style="text-align:right">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b><br><span class="muted">매력 ${e.ap}${e.path?'':' · 길이 없으면 손님이 못 와요'}</span></div></div>
+  mount(`<section class="card" style="padding:12px"><div id="ztop">${zTopHTML(z)}</div>
     ${ZV.msg?`<p class="small" style="margin:8px 0 0;background:var(--bg);border-radius:10px;padding:8px 10px">${esc(ZV.msg)}</p>`:''}
   </section>
   <section class="card" style="padding:0;overflow:hidden;position:relative">
@@ -1109,9 +1108,10 @@ function zMount(z){const cv=$('#zc');if(!cv)return;const w=cv.clientWidth||360;i
   cv.onpointermove=ev=>{const d=ZV.drag;const w=toW(ev);ZV.hover=(ZV.mode==='build'&&ZV.tool)||ZV.place?w:null;ZV.hoverBad=ZV.place?zBlocked(z,w[0],w[1],AN[ZV.place.id].fam):false;if(!d)return;
     if(d.paint&&ZT[ZV.tool]){zApply(z,w,false);return}
     const b=cv.getBoundingClientRect(),f=cv.width/b.width;if(Math.abs(ev.clientX-d.x)+Math.abs(ev.clientY-d.y)>6)d.moved=true;if(!d.paint){ZV.camx=d.cx+(ev.clientX-d.x)*f;ZV.camy=d.cy+(ev.clientY-d.y)*f}};
-  cv.onpointerup=ev=>{const d=ZV.drag;ZV.drag=null;if(!d)return;if(d.paint){save();zRefreshTop(z);return}if(d.moved)return;zTap(z,toW(ev),ev,cv)};
+  cv.onpointerup=ev=>{const d=ZV.drag;ZV.drag=null;if(!d)return;if(d.paint){save();zRefreshTop();return}if(d.moved)return;zTap(z,toW(ev),ev,cv)};
   cv.onpointerleave=()=>{ZV.hover=null}}
-function zRefreshTop(){if(ZV.mode==='build'){const e=zEcon(ZOO());const top=document.querySelector('main .card');if(top){const b=top.querySelector('b');if(b)b.textContent='🪙 '+ZOO().coins}}}
+function zTopHTML(z){const e=zEcon(z);return`<div class="row between" style="gap:8px;flex-wrap:wrap"><div><b style="font-size:20px">🪙 ${z.coins}</b> <span class="small muted">코인</span></div><div class="small" style="text-align:right">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b><br><span class="muted">매력 ${e.ap}${!z.a.length?' · 동물이 없으면 손님이 안 와요':e.path?'':' · 길이 없으면 손님이 못 와요'}${e.lonely?` · 길에서 떨어진 가게 ${e.lonely}곳은 매출 없음`:''}</span></div></div>`}
+function zRefreshTop(){const t=document.getElementById('ztop');if(t)t.innerHTML=zTopHTML(ZOO())}
 function zApply(z,[X,Y],first){if(!zTile(z,X,Y))return;const k=ZV.tool,key=X+','+Y;
   if(k==='erase'){const o=z.o[key];if(o){z.coins+=Math.floor((ZO[o.k].p||0)/2);delete z.o[key]}else if(z.t[Y*ZN+X]!=='grass'){z.coins+=Math.floor(ZT[z.t[Y*ZN+X]].p/2);z.t[Y*ZN+X]='grass';zEvict(z,X,Y)}return}
   if(ZT[k]){if(z.t[Y*ZN+X]===k)return;if(z.coins<ZT[k].p){if(first)toast('코인이 모자라요');return}if(z.a.some(a=>a.x===X&&a.y===Y)&&((k==='water')!==(AN[z.a.find(a=>a.x===X&&a.y===Y).id].fam==='water'))&&AN[z.a.find(a=>a.x===X&&a.y===Y).id].fam!=='wing'){if(first)toast('동물이 있는 자리예요');return}z.coins-=ZT[k].p;z.t[Y*ZN+X]=k;return}
@@ -1120,9 +1120,9 @@ function zApply(z,[X,Y],first){if(!zTile(z,X,Y))return;const k=ZV.tool,key=X+','
 function zEvict(){}
 function zTap(z,[X,Y],ev,cv){
   if(ZV.place){const p=ZV.place,fam=AN[p.id].fam;if(zBlocked(z,X,Y,fam)){toast(fam==='water'?'물 위에 풀어 주세요. 꾸미기 → 바닥 → 물':'여기는 못 가요');return}
-    if(p.u){const a=z.a.find(a=>a.u===p.u);a.x=X;a.y=Y}else{z.a.push({u:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:p.id,name:p.name,grade:p.grade,life:p.life,x:X,y:Y,at:Date.now()});z.taken[p.sig]=1;toast(`${p.name}(${AN[p.id].n})가 동물원에 왔어요`)}
+    if(p.u){const a=z.a.find(a=>a.u===p.u);a.x=X;a.y=Y}else{z.a.push({u:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:p.id,name:p.name,grade:p.grade,life:p.life,x:X,y:Y,at:Date.now()});z.taken[p.sig]=1;META.zooQ=zQueue().filter(r=>zsig(r)!==p.sig);toast(`${p.name}(${AN[p.id].n})가 동물원에 왔어요`)}
     ZV.place=null;ZV.ents=null;ZV.hover=null;save();renderZoo();return}
-  if(ZV.mode==='build'&&ZV.tool){zApply(z,[X,Y],true);return}
+  if(ZV.mode==='build'&&ZV.tool){zApply(z,[X,Y],true);save();zRefreshTop();return}
   // 동물 고르기: 화면 거리로
   const b=cv.getBoundingClientRect(),sx=(ev.clientX-b.left)/b.width*cv.width,sy=(ev.clientY-b.top)/b.height*cv.height;let best=null,bd=30;
   for(const e of zEnts(z)){const p=zProj(e.fx,e.fy,0,z.rot||0),px=p[0]+cv.width/2+ZV.camx,py=p[1]+zTop(cv.height)+ZV.camy-20,d=Math.hypot(px-sx,py-sy);if(d<bd){bd=d;best=e}}
@@ -1139,11 +1139,11 @@ function zoAct(A,b){const z=ZOO();
   else if(A==='z-zoom'){z.zoom=z.zoom===2?1:2;ZV.camx=0;ZV.camy=0;save();renderZoo()}
   else if(A==='z-photo')zPhoto();
   else if(A==='z-cancel'){ZV.place=null;ZV.hover=null;renderZoo()}
-  else if(A==='z-adopt'){const r=META.runs.find(r=>zsig(r)===b.dataset.s);if(!r)return;ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,sig:zsig(r)};ZV.mode='look';ZV.sel=null;renderZoo();window.scrollTo(0,0)}
+  else if(A==='z-adopt'){const r=zQueue().find(r=>zsig(r)===b.dataset.s);if(!r)return;ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,sig:zsig(r)};ZV.mode='look';ZV.sel=null;renderZoo();window.scrollTo(0,0)}
   else if(A==='z-move'){const a=z.a.find(a=>a.u===b.dataset.u);if(a){ZV.place={id:a.id,name:a.name,grade:a.grade,u:a.u};renderZoo();window.scrollTo(0,0)}}
   else if(A==='z-find'){ZV.sel=b.dataset.u;ZV.mode='look';const a=z.a.find(a=>a.u===b.dataset.u);if(a){const p=zProj(a.x+.5,a.y+.5,0,z.rot||0);z.zoom=2;ZV.camx=-p[0];ZV.camy=-p[1]+ZN*TH/2}renderZoo();window.scrollTo(0,0)}
   else if(A==='z-free'){if(!confirmFree(b.dataset.u))return;const i=z.a.findIndex(a=>a.u===b.dataset.u);if(i>=0){const a=z.a[i];z.a.splice(i,1);z.coins+=20;ZV.sel=null;ZV.ents=null;save();toast(`${a.name}를 숲으로 보냈어요. 도감과 기록에는 남아요`);renderZoo()}}
-  else if(A==='z-takeres'){const r=META.runs[0];ZOOV=true;ZV.mode='look';ZV.msg='';ZV.sel=null;if(r&&!r.practice&&!z.taken[zsig(r)])ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,sig:zsig(r)};render();window.scrollTo(0,0)}
+  else if(A==='z-takeres'){const r=zQueue()[0];ZOOV=true;ZV.mode='look';ZV.msg='';ZV.sel=null;if(r&&!r.practice&&!z.taken[zsig(r)])ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,sig:zsig(r)};render();window.scrollTo(0,0)}
   else if(A==='z-exit'){ZOOV=false;cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)}
   else if(A==='z-open'){ZOOV=true;ZV.msg='';ZV.sel=null;render();window.scrollTo(0,0)}
   else return false;return true}
@@ -1226,7 +1226,7 @@ function record(){
   r.badge=prevBest==null&&!META.runs.length?'첫 기록':(prevBest==null||r.grade>prevBest)?'새 최고 등급':null;
   META.best[r.fam]=Math.max(prevBest??-1,r.grade);
   for(const t of r.titles){if(!META.titles[t])r.newTitle=r.newTitle||t;META.titles[t]=(META.titles[t]||0)+1}
-  META.total=(META.total||0)+1;askPersist();if(META.total-(META.backupTotal||0)>=3&&META.total%3===0)setTimeout(()=>toast('기록이 쌓였어요. 도감 탭 맨 아래에서 백업 코드를 만들어 두세요'),2500);META.runs.unshift({practice:RUN.practice?1:0,seed:RUN.seed,name:S.name,animal:r.animal,grade:r.grade,pathT:r.pathT,life:r.life,path:r.path,titles:r.titles,item:META.equip,at:Date.now()});META.runs=META.runs.slice(0,10);
+  META.total=(META.total||0)+1;askPersist();if(META.total-(META.backupTotal||0)>=3&&META.total%3===0)setTimeout(()=>toast('기록이 쌓였어요. 도감 탭 맨 아래에서 백업 코드를 만들어 두세요'),2500);if(!RUN.practice)zQueue();META.runs.unshift({practice:RUN.practice?1:0,seed:RUN.seed,name:S.name,animal:r.animal,grade:r.grade,pathT:r.pathT,life:r.life,path:r.path,titles:r.titles,item:META.equip,at:Date.now()});if(!RUN.practice){const r0=META.runs[0];zQueue().unshift({seed:r0.seed,name:r0.name,animal:r0.animal,grade:r0.grade,life:r0.life,at:r0.at})};META.runs=META.runs.slice(0,10);
 }
 
 /* ---------- 도우미 ---------- */
@@ -1252,7 +1252,7 @@ function pathRow(p,cls,pt,g){return'<div class="pathrow '+(cls||'')+'">'+p.map((
 let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.5';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.6';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
@@ -1271,6 +1271,7 @@ function renderStart(){
   ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.filter(r=>AN[r.animal]).slice(0,3).map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:28px;min-width:28px;font-size:14px">${gradeName(r.grade)}</span><div class="small muted">${esc(r.life)}</div></div></div>`).join('')}</section>`:''}
   <section class="card"><div class="row between" style="gap:10px"><div><h3 style="margin:0">내 동물원</h3><p class="small muted" style="margin:2px 0 0">${META.zoo?`식구 ${META.zoo.a.length} · 🪙 ${META.zoo.coins}${zAdoptable().length?` · 데려올 동물 ${zAdoptable().length}`:''}`:'키운 동물을 데려와 마음대로 꾸며요'}</p></div><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="z-open">열기</button></div></section>
   ${META.total?keepCard():`<section class="card">${STANDALONE()?'':`<div class="row between" style="margin-bottom:10px"><span class="small muted">앱처럼 홈 화면에서 바로 열기</span><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="install">홈 화면에 설치</button></div>`}<div class="row between"><span class="small muted">다른 폰에서 키우던 기록이 있나요?</span><button class="ghost" style="margin:0" data-act="bk-load">백업 코드 넣기</button></div></section>`}
+  ${d.seed?`<p class="small muted" style="margin:0 4px 10px">같은 운으로 키우는 연습 판이에요. 도감은 채워지지만 동물원에는 데려갈 수 없어요.</p>`:''}
   <p class="foot">테스트판 · 광고 없음 · 기록은 이 기기에 저장되고, 백업 코드로 옮길 수 있어요</p>`);
   $('#nm').addEventListener('input',e=>{d.name=e.target.value;$('#gobtn').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
 }
@@ -1469,6 +1470,7 @@ function mergeMeta(m){const o=META,n={dex:0,runs:0};
   if(!RUN&&m.run&&m.run.v===RULES&&m.run.acts){try{resume(m.run);n.run=1}catch(e){RUN=null;S=null}}
   o.runs.sort((x,y)=>(y.at||0)-(x.at||0));o.runs=o.runs.slice(0,10);
   if(m.zoo&&(!o.zoo||(!o.zoo.a.length&&m.zoo.a.length))){o.zoo=m.zoo;n.zoo=1}
+  if(Array.isArray(m.zooQ)){const q=o.zooQ||(o.zooQ=[]),z=o.zoo||{taken:{}},have=new Set(q.map(zsig));for(const r of m.zooQ)if(r&&AN[r.animal]&&!have.has(zsig(r))&&!(z.taken||{})[zsig(r)]){q.push(r);have.add(zsig(r))}o.zooQmig=1}
   o.backupAt=Math.max(o.backupAt||0,m.backupAt||0);return n}
 let PERSIST=null,INSTALL_EV=null;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
