@@ -19,6 +19,7 @@ canvas.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 .evo div[style*="display:grid"]>button{width:100%;margin:0}
 #zoobtn.on{background:var(--ink);color:var(--card)}
 .petmsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none}.petmsg.on{animation:petm 2.2s ease}@keyframes petm{0%{opacity:0;transform:translate(-50%,6px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}.bob.hop{animation:hop .45s ease}@keyframes hop{30%{transform:translateY(-10px)}60%{transform:translateY(0)}80%{transform:translateY(-3px)}}
+.dexc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.dxc{border-radius:8px;background:var(--bg);display:grid;place-items:center;aspect-ratio:1}.dxc canvas{width:100%!important;height:auto!important;image-rendering:pixelated}.dxc:not(.got){opacity:.5}
 </style>
 </head>
 <body>
@@ -82,7 +83,7 @@ details{padding:0 16px 12px}summary{font-size:13px;color:var(--mute);cursor:poin
 .sbar{display:flex;align-items:center;gap:10px;padding:7px 0}.sbar span{width:60px;font-size:14px}.sbar b{width:48px;text-align:end;font-family:"Space Grotesk",sans-serif}
 .pathrow{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.pathrow canvas{width:36px;height:36px}.pathrow i{color:var(--mute);font-style:normal}
 .log{margin:0;padding-left:20px;font-size:14px;max-height:340px;overflow:auto}.log li{padding:3px 0}
-.dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dx{border:1px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:13px;background:transparent}.dx canvas{width:48px;height:48px}.dx.got{border:0;background:var(--soft)}.dx b{font-size:13px}
+.dex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dx{border:1px dashed var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:13px;background:transparent}.dx canvas{width:48px;height:48px}.dx.got{border:0;background:var(--soft)}.dx b{font-size:12px;line-height:1.2;word-break:keep-all}.dx .small{font-size:10.5px;line-height:1.2}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tt{border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:13px}.tt.got{border:0;background:var(--leaf);color:var(--leaf-ink)}.tt b{display:block;font-size:14px}
 .run{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px;align-items:center}.run canvas{width:36px;height:36px}
 .pv canvas{width:44px;height:44px;flex:none;background:var(--soft);border-radius:10px}.me-top canvas{width:72px;height:72px;background:var(--soft);border-radius:16px}.tabs-h{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.tabs-h button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}.tabs-h button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1024,15 +1025,32 @@ function zooNew(){const t=Array(ZN*ZN).fill('grass'),o={};const gx=ZN/2|0;
   return{v:1,t,o,a:[],coins:200,last:Date.now(),frac:0,taken:{},seen:0,log:[],rot:0,zoom:1,day:{v:0,inc:0,up:0}}}
 function ZOO(){if(!META.zoo)META.zoo=zooNew();return META.zoo}
 const zsig=r=>[r.seed,r.name,r.animal,r.grade,r.at||r.life].join('|');
+const ZPREF={fur:['grass','dirt'],swift:['grass','sand'],water:['water'],wing:['grass']};
+const ZSNOW=['polar','arcticfox','snowleopard','emperor','babypenguin','harpseal','husky','malamute','whitewolf','snowyowl','puffin','walrus','beluga','babybeluga'];
+const ZNAT=['tree','pine','bush','flower','rock','perch'];
+function zHappy(z,a){const fam=AN[a.id]?AN[a.id].fam:'fur',pref=ZSNOW.includes(a.id)?['snow',...(ZPREF[fam]||[])]:(ZPREF[fam]||['grass']);
+  let tile=0,nat=0,feed=0,crowd=0;const why=[];
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const X=a.x+i,Y=a.y+j,t=zTile(z,X,Y);if(!t)continue;if(pref.includes(t))tile++;const o=z.o[X+','+Y];if(o){if(ZNAT.includes(o.k))nat++;if(o.k==='feeder')feed=1}}
+  for(const b of z.a)if(b!==a&&Math.abs(b.x-a.x)<=1&&Math.abs(b.y-a.y)<=1)crowd++;
+  const loves=(a.habits||[]).includes('무리 좋아함');
+  let h=40+Math.min(25,tile*2)+Math.min(20,nat*5)+(feed?10:0)+(loves?crowd*5:-crowd*8)-(z.hungry?30:0);
+  if(tile<6)why.push(pref.includes('snow')?'눈밭을 좋아해요':fam==='water'?'물이 더 넓었으면 해요':'좋아하는 바닥('+pref.map(k=>ZT[k].n).join('·')+')을 넓혀 주세요');
+  if(nat<2)why.push(fam==='wing'?'나무나 횃대가 있으면 좋아해요':'나무·덤불·꽃이 있으면 좋아해요');
+  if(!feed)why.push('근처에 먹이통이 있으면 좋아해요');
+  if(crowd&&!loves)why.push('너무 붙어 있어 답답해요');
+  if(z.hungry)why.push('배고파요');
+  return{h:Math.max(0,Math.min(100,Math.round(h))),why}}
 function zEcon(z){
   let ap=0,shop=0,feed=0,path=0;const shops={snack:0,gift:0};
   let lonely=0;for(const k in z.o){const d=ZO[z.o[k].k];if(!d)continue;ap+=d.ap;if(d.shop){const[X,Y]=k.split(',').map(Number);const onPath=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>zTile(z,X+a,Y+b)==='path');if(!onPath)lonely++;else if(shops[z.o[k].k]<3){shop+=d.shop;shops[z.o[k].k]++}}if(z.o[k].k==='feeder')feed++}
   ap=Math.min(ap,10+z.a.length*6);
-  for(const a of z.a){ap+=AN[a.id]&&AN[a.id].st==='myth'?20:ZGRADE(a.grade);if(zHas(a,'사람 좋아함')||zHas(a,'애교쟁이')||zHas(a,'사진 모델'))ap+=2}
+  let hsum=0;for(const a of z.a){const hp=zHappy(z,a).h;hsum+=hp;ap+=Math.round((AN[a.id]&&AN[a.id].st==='myth'?20:ZGRADE(a.grade))*(.5+hp/100));if(zHas(a,'사람 좋아함')||zHas(a,'애교쟁이')||zHas(a,'사진 모델'))ap+=2}
+  const happy=z.a.length?Math.round(hsum/z.a.length):0;
   for(const t of z.t)if(t==='path')path++;
   const hungry=z.hungry?.5:1,vis=z.a.length?Math.round(Math.min(ap*3,path*8)*hungry):0;
-  const inc=Math.round(vis*2+vis*shop),up=Math.max(z.a.length*2,z.a.length*4-feed);
-  return{ap,vis,inc,up,net:inc-up,path,shop,feed,lonely}}
+  let bench=0;for(const k in z.o)if(z.o[k].k==='bench')bench++;const stay=1+Math.min(.3,bench*.05);
+  const inc=Math.round(vis*2+vis*shop*stay),up=Math.max(z.a.length*2,z.a.length*4-feed);
+  return{ap,vis,inc,up,net:inc-up,path,shop,feed,lonely,happy,stay}}
 function zTick(z,quiet){const now=Date.now(),dt=Math.min(Math.max(0,now-(z.last||now)),DAY);z.last=now;if(dt<1000)return null;
   const e=zEcon(z),days=dt/DAY;let gain=e.inc*days,cost=e.up*days;
   z.frac=(z.frac||0)+gain-cost;const whole=Math.trunc(z.frac);z.frac-=whole;
@@ -1105,6 +1123,7 @@ function zRender(cv,z,t,opt){opt=opt||{};const x=cv.getContext('2d'),r=z.rot||0;
     const px=Math.round(p[0]+ox),py=Math.round(p[1]+oy),lift=fam==='wing'&&z.o[(e.fx|0)+','+(e.fy|0)]?14:0,bob=Math.round(Math.sin((t/300)+e.bob)*(fam==='water'?1.5:1));
     x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(px,py,13,5,0,0,7);x.fill();
     x.save();x.translate(px,py-lift+bob+4);if(e.flip)x.scale(-1,1);x.drawImage(im,-24,-48,48,48);x.restore();
+    if(zHas(e.a,'무리 좋아함')&&zEnts(z).some(o=>o!==e&&Math.hypot(o.fx-e.fx,o.fy-e.fy)<1.2)&&((t/700+e.bob)%4)<1){x.fillStyle='#f06a8a';x.fillRect(px-3,py-58,2,2);x.fillRect(px+1,py-58,2,2);x.fillRect(px-4,py-57,8,2);x.fillRect(px-3,py-55,6,2);x.fillRect(px-1,py-53,2,2)}
     if(e.sleep){x.fillStyle='#ffffff';x.font='bold 10px sans-serif';x.fillText('z',px+12,py-40-((t/400|0)%3)*3);x.fillText('Z',px+18,py-48-((t/400|0)%3)*3)}
     if(ZV.sel&&ZV.sel===e.a.u){x.fillStyle='#fff';x.fillRect(px-1,py-lift-56,3,6)}}])}
   if(!opt.noPeople)for(const p of ZV.ppl){const[a,b]=zRot(p.fx,p.fy,r);D.push([a+b,()=>{const s=zProj(p.fx,p.fy,0,r);zDrawPerson(x,Math.round(s[0]+ox),Math.round(s[1]+oy),p.c,t)}])}
@@ -1167,9 +1186,9 @@ function renderZoo(){
   ${RUN?'':`<section class="card"><button class="ghost" data-act="z-exit">시작 화면으로</button></section>`}`);
   zMount(z)}
 function zLookPanel(z){const s=ZV.sel&&z.a.find(a=>a.u===ZV.sel);
-  if(s)return`<div class="run" style="margin-top:10px">${spr(s.id,'',null,s.grade)}<div style="flex:1"><b>${esc(s.name)}</b> · ${AN[s.id].n} · <b>${gradeName(s.grade)}</b><div class="small muted">${esc(s.life||'')}</div>${s.trait||(s.habits&&s.habits.length)?`<div class="small" style="margin-top:4px">${s.trait?`<b>${s.trait}</b> 성격`:''}${(s.habits||[]).map(h=>` · ${esc(h)}: ${esc(zHabitTxt(h))}`).join('')}</div>`:''}</div></div>
+  if(s)return`<div class="run" style="margin-top:10px">${spr(s.id,'',null,s.grade)}<div style="flex:1"><b>${esc(s.name)}</b> · ${AN[s.id].n} · <b>${gradeName(s.grade)}</b>${(()=>{const hp=zHappy(z,s);return`<div class="small" style="margin:4px 0">만족도 <b>${hp.h}</b> ${hp.h>=75?'😊':hp.h>=50?'🙂':'😟'}${hp.why.length?`<span class="muted"> · ${hp.why.slice(0,2).join(' · ')}</span>`:''}</div>`})()}<div class="small muted">${esc(s.life||'')}</div>${s.trait||(s.habits&&s.habits.length)?`<div class="small" style="margin-top:4px">${s.trait?`<b>${s.trait}</b> 성격`:''}${(s.habits||[]).map(h=>` · ${esc(h)}: ${esc(zHabitTxt(h))}`).join('')}</div>`:''}</div></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="ghost" style="margin:0" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="ghost" style="margin:0" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`;
-  return`<p class="small muted" style="margin:10px 0 0">동물을 누르면 정보가 보여요. 화면을 끌어서 둘러보고, ↻로 시점을 돌릴 수 있어요. 손님은 길을 따라 걷고, 매력이 높을수록 많이 와요. 코인은 실제 시간으로 쌓이고(하루치까지), 동물마다 사료비가 나가요.</p>`}
+  return`<p class="small muted" style="margin:10px 0 0">동물을 누르면 정보가 보여요. 화면을 끌어서 둘러보고, ↻로 시점을 돌릴 수 있어요. 손님은 길을 따라 걷고, 매력이 높을수록 많이 와요. 코인은 실제 시간으로 쌓이고(하루치까지), 동물마다 사료비가 나가요. 동물이 좋아하는 바닥·나무·먹이통을 근처에 놓아 주면 만족도가 올라 손님을 더 끌어요. 벤치가 있으면 손님이 오래 머물며 가게에서 더 써요.</p>`}
 function zBuildPanel(z){const items=ZPAL[ZPTAB];
   return`<div class="row" style="gap:6px;margin:10px 0 8px;flex-wrap:wrap">${Object.keys(ZPAL).map(k=>`<button class="chip ${ZPTAB===k?'on':''}" style="${ZPTAB===k?'background:var(--ink);color:var(--card)':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}<button class="chip" style="${ZV.tool==='erase'?'background:#e8584a;color:#fff':''}" data-act="z-tool" data-k="erase">지우기</button></div>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px">${items.map(k=>{const d=ZT[k]||ZO[k],on=ZV.tool===k;return`<button data-act="z-tool" data-k="${k}" style="border:2px solid ${on?'var(--ink)':'var(--line)'};background:var(--card);border-radius:12px;padding:4px 2px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer"><img src="${zic(k)}" alt="" width="56" height="48" style="image-rendering:pixelated;display:block;margin:0 auto"><b>${d.n}</b><br><span class="muted">${d.p?'🪙'+d.p:'무료'}${d.ap?' · 매력 '+d.ap:''}${d.shop?' · 가게':''}</span></button>`}).join('')}</div>
@@ -1187,7 +1206,7 @@ function zMount(z){const cv=$('#zc');if(!cv)return;const w=cv.clientWidth||360;i
     const b=cv.getBoundingClientRect(),f=cv.width/b.width;if(Math.abs(ev.clientX-d.x)+Math.abs(ev.clientY-d.y)>6)d.moved=true;if(!d.paint){ZV.camx=d.cx+(ev.clientX-d.x)*f;ZV.camy=d.cy+(ev.clientY-d.y)*f}};
   cv.onpointerup=ev=>{const d=ZV.drag;ZV.drag=null;if(!d)return;if(d.paint){save();zRefreshTop();return}if(d.moved)return;zTap(z,toW(ev),ev,cv)};
   cv.onpointerleave=()=>{ZV.hover=null}}
-function zTopHTML(z){const e=zEcon(z);return`<div class="row between" style="gap:8px;flex-wrap:wrap"><div><b style="font-size:20px">🪙 ${z.coins}</b> <span class="small muted">코인</span></div><div class="small" style="text-align:right">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b><br><span class="muted">매력 ${e.ap}${!z.a.length?' · 동물이 없으면 손님이 안 와요':e.path?'':' · 길이 없으면 손님이 못 와요'}${e.lonely?` · 길에서 떨어진 가게 ${e.lonely}곳은 매출 없음`:''}</span></div></div>`}
+function zTopHTML(z){const e=zEcon(z);return`<div class="row between" style="gap:8px;flex-wrap:wrap"><div><b style="font-size:20px">🪙 ${z.coins}</b> <span class="small muted">코인</span></div><div class="small" style="text-align:right">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b><br><span class="muted">매력 ${e.ap}${z.a.length?' · 평균 만족도 '+e.happy:''}${!z.a.length?' · 동물이 없으면 손님이 안 와요':e.path?'':' · 길이 없으면 손님이 못 와요'}${e.lonely?` · 길에서 떨어진 가게 ${e.lonely}곳은 매출 없음`:''}</span></div></div>`}
 function zRefreshTop(){const t=document.getElementById('ztop');if(t)t.innerHTML=zTopHTML(ZOO())}
 function zApply(z,[X,Y],first){if(!zTile(z,X,Y))return;const k=ZV.tool,key=X+','+Y;
   if(k==='erase'){const o=z.o[key];if(o){z.coins+=Math.floor((ZO[o.k].p||0)/2);delete z.o[key]}else if(z.t[Y*ZN+X]!=='grass'){z.coins+=Math.floor(ZT[z.t[Y*ZN+X]].p/2);z.t[Y*ZN+X]='grass';zEvict(z,X,Y)}return}
@@ -1246,16 +1265,21 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function prng(n){return mulberry((RUN.seed^(n*2246822519))>>>0)}
 function pick(r,a){return a[Math.floor(r()*a.length)]}
 function fill(t,v){return t.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:'')}
-function post(r,src,txt,v,hot){POSTS.push({src,who:pick(r,WHO[src]),txt:fill(txt,v),likes:Math.floor((hot?1800:60)+r()*(hot?4200:1600)),step:RUN.acts.length})}
+const CMT=['이거 실화냐','저장했어요','{n} 팬클럽 가입합니다','우리 애도 이랬음 ㅋㅋ','오늘의 힐링','다음 계절도 기대 중','아 귀여워서 일을 못 하겠다','{n} 보러 매일 와요'];
+function post(r,src,txt,v,hot,extra){const p={src,who:pick(r,WHO[src]),txt:fill(txt,v),likes:Math.floor((hot?1800:60)+r()*(hot?4200:1600)),step:RUN.acts.length,season:S?S.season:0};
+  if(hot&&src!=='doc'){p.c=[{who:pick(r,WHO.mag),t:fill(pick(r,CMT),v),l:Math.floor(200+r()*900)}]}if(extra)Object.assign(p,extra);POSTS.push(p)}
+function zooCameo(r){const z=META.zoo;if(!z||!z.a.length||r()>.12)return;const a=z.a[Math.floor(r()*z.a.length)];if(!AN[a.id])return;
+  const h=(a.habits||[])[0],ht=h?zHabitTxt(h):'';post(r,'town',pick(r,[`옛날에 화제였던 ${a.name}(${AN[a.id].n}) 요즘 동물원에서 지낸대요${ht?'. '+ht:''}`,`${a.name} 기억나요? 지금 ${AN[a.id].n}가 돼서 동물원 산대요. ${a.trait?a.trait+' 성격 그대로래요':'여전히 귀여움'}`]),{},true,{cameo:a.id})}
 function reactSeason(res){
   const r=prng(RUN.acts.length*3+1),a=AN[S.animal],n=S.name;
   const v={n,a:a.n,season:yearOf(res.i)+'년 '+res.season,focus:FOCUSN[res.focus[0]],len:sizeText(S).len};
   if(res.hib){post(r,'mag',pick(r,['오늘도 안 일어났다고 합니다','저도 겨울잠 자고 싶다','자는 얼굴만 봐도 힐링됨…']),v);post(r,'doc',josa(n,'은')+' 지금 아무것도 하지 않는다. 그것이 전략이다.',v);return}
   if(res.eval==='S'){post(r,'town',pick(r,[josa(n,'이')+' 먹이 찾기 세 번 다 성공했다는 소문. 동네 사냥꾼 재질','오늘 '+n+' 먹이 찾는 거 봤는데 한 번도 안 놓침']),v);post(r,'mag','먹이 찾기 S 받았대 ㄷㄷ 우리 애 천재인가',v)}
   else if(res.eval==='C'){post(r,'mag',pick(r,['오늘은 그냥 배고픈 날','괜찮아 내일 또 찾으면 돼','빈손으로 와도 귀여움은 꽉 찼음']),v);post(r,'doc',v.season+', 먹이는 하나도 찾지 못했다. '+josa(n,'은')+' 대신 하늘을 오래 보았다.',v)}
-  else{post(r,'mag',pick(r,[n+' 오늘 {focus} 하는 거 봄 ㅠ 진지한 표정 귀여워','{season}의 '+n+' 사진 올라옴. 저장 완료','나만 '+n+' 성장 일기 매일 보러 오는 거 아니지?','{a} 시절 사진 더 올려주세요 제발요']),v);
+  else if(r()<.4){post(r,'mag',pick(r,[n+' 오늘 {focus} 하는 거 봄 ㅠ 진지한 표정 귀여워','{season}의 '+n+' 사진 올라옴. 저장 완료','나만 '+n+' 성장 일기 매일 보러 오는 거 아니지?','{a} 시절 사진 더 올려주세요 제발요']),v);
     if(r()<.6)post(r,pick(r,['town','doc']),pick(r,['{season} 들어서 '+n+' 몸길이가 {len} 됐다고 함. 쑥쑥 크네','{season}의 '+n+'. 오늘의 일과는 {focus}, 그리고 낮잠.']),v)}
-  if(res.focus.includes('rest'))post(r,'mag','푹 쉬는 것도 실력임',v);
+  zooCameo(r);
+  if(res.focus.includes('rest')&&r()<.4)post(r,'mag','푹 쉬는 것도 실력임',v);
   else if(S.cond<30)post(r,'town',pick(r,['요즘 '+n+' 좀 지쳐 보이던데 쉬어야 할 듯','컨디션 안 좋아 보여요. 쉬어 가기 한 번 시켜 주세요']),v);
 }
 function reactEvent(id,idx){
@@ -1275,6 +1299,7 @@ function reactCard(out){
   if(a.st==='myth'){post(r,'town','님들 우리 뒷산에 '+a.n+' 나옴 실화냐',v,true);post(r,'town','사진 흔들렸음 서두르다 방금 사라짐',v,true);post(r,'doc','전설은 가끔, 아주 가끔 산책을 나온다.',v,true);return}
   if(out.crit){post(r,'doc','자연은 때로 우리의 예상을 벗어난다. 주로 '+prev.n+'에게서.',v,true);post(r,'mag','??? '+josa(prev.n,'이')+' '+josa(a.n,'이')+' 됐다고??? 돌연변이 실화냐',v,true);post(r,'town','반응 탭 터졌네 ㅋㅋㅋ 다들 '+n+' 얘기만 함',v,true);return}
   if(!out.ok){post(r,'mag',pick(r,['아깝다 {pct}%였는데 ㅠㅠ','다음엔 될 거야 '+n+'아']),v);post(r,'mag','그래도 '+a.n+' 얼굴 보면 다 용서됨',v);return}
+  if(c.key==='final'&&c.opts.length>1){const pc=Math.round(30+out.o.rate*.6);post(r,'town',josa(n,'이')+' 마지막 진화에서 '+(out.o.kind==='sure'?'확정':'도전')+' 골랐대요. 여러분이라면?',v,true,{poll:['확정이 맞다',out.o.kind==='sure'?100-pc:pc,'도전해야지']})}
   if(c.key==='final'){
     if(out.grade<=2)post(r,'mag',pick(r,['그래도 여기까지 무사히 컸잖아요',a.n+' 최고야 등급이 뭐가 중요해']),v);
     if(a.id==='vole')post(r,'mag','들쥐는 사실 생존의 달인임',v);
@@ -1411,11 +1436,17 @@ function shopCard(){
 /* ---------- 반응 ---------- */
 function renderFeed(){
   SEEN=POSTS.length;save();
-  const list=POSTS.slice().reverse();
-  mount(`<section class="card"><h2 style="margin:0">반응</h2><p class="small muted">${esc(S.name)} 이야기를 지켜보는 사람들</p></section>
-  ${list.length?list.slice(0,60).map((p,k)=>`<section class="card post ${p.src==='doc'?'doc':''}"><div class="src"><span class="av" style="background:${SRC[p.src][1]}">${SRC[p.src][0][0]}</span><b>${SRC[p.src][0]}</b><span>· ${esc(p.who)}</span><span>· ${k===0?'방금':(k*3+2)+'분 전'}</span></div><div class="pt">${esc(p.txt)}</div><div class="small muted" style="margin-top:6px">♡ ${p.likes.toLocaleString()}</div></section>`).join('')
-   :'<section class="card"><p class="muted">아직 조용해요. 한 계절을 보내면 글이 올라와요.</p></section>'}
-  <p class="foot">게임 속 가상 반응이에요</p>`);
+  const list=POSTS.slice().reverse(),fans=Math.round(POSTS.reduce((a,p)=>a+p.likes,0)/40);
+  const best=POSTS.length>=4?POSTS.slice(-12).reduce((a,p)=>p.likes>a.likes?p:a):null;
+  const card=(p,k,isBest)=>`<section class="card post ${p.src==='doc'?'doc':''}" ${isBest?'style="border:2px solid #f2b33a"':''}>${isBest?'<p class="small" style="margin:0 0 6px;color:#b07a10;font-weight:700">🏆 이번 주 베스트</p>':''}<div class="src"><span class="av" style="background:${SRC[p.src][1]}">${SRC[p.src][0][0]}</span><b>${SRC[p.src][0]}</b><span>· ${esc(p.who)}</span>${isBest?'':`<span>· ${k===0?'방금':(k*3+2)+'분 전'}</span>`}</div><div class="pt">${esc(p.txt)}</div>
+    ${p.poll?`<div style="margin-top:8px;display:grid;gap:4px">${[[p.poll[0],p.poll[1]],[p.poll[2],100-p.poll[1]]].map(([t,v])=>`<div style="position:relative;background:var(--bg);border-radius:8px;overflow:hidden;padding:6px 10px;font-size:13px"><div style="position:absolute;inset:0;width:${v}%;background:#dbeafe"></div><span style="position:relative">${t} · <b>${v}%</b></span></div>`).join('')}</div>`:''}
+    ${p.c?p.c.map(c=>`<div class="small" style="margin-top:8px;background:var(--bg);border-radius:10px;padding:6px 10px"><b>${esc(c.who)}</b> ${esc(c.t)} <span class="muted">♡ ${c.l}</span></div>`).join(''):''}
+    <div class="small muted" style="margin-top:6px">♡ ${p.likes.toLocaleString()}</div></section>`;
+  let html='',lastS=null;list.slice(0,30).forEach((p,k)=>{if(p===best)return;const s=p.season;if(s!==lastS&&s!=null){html+=`<p class="small muted" style="margin:14px 4px 4px">${s?seasonLabel(Math.max(0,s-1)):'시작'}</p>`;lastS=s}html+=card(p,k,false)});
+  mount(`<section class="card"><div class="row between"><div><h2 style="margin:0">반응</h2><p class="small muted" style="margin:2px 0 0">${esc(S.name)} 이야기를 지켜보는 사람들</p></div><div style="text-align:right"><b style="font-size:20px">${fans.toLocaleString()}</b><div class="small muted">${esc(S.name)} 팬</div></div></div></section>
+  ${best?card(best,0,true):''}
+  ${list.length?html:'<section class="card"><p class="muted">아직 조용해요. 한 계절을 보내면 글이 올라와요.</p></section>'}
+  ${list.length>30?`<p class="foot">최근 글 30개만 보여요</p>`:''}<p class="foot">게임 속 가상 반응이에요</p>`);
 }
 
 /* ---------- 계절 (진화 카드) ---------- */
@@ -1503,7 +1534,7 @@ function nextTable(){
 }
 
 /* ---------- 도감 ---------- */
-let DEXF='all';
+let DEXF=null;
 function hint(a){
   if(a.st==='proto')return'첫 움직임 때 '+josa(STN[a.m],'이')+' 가장 높으면';
   if(a.st==='myth')return FAM[a.fam].n+'에서 빛나는 열매, 기운 8, 그리고 무언가가 더 필요해요';
@@ -1513,11 +1544,12 @@ function hint(a){
 }
 function renderDex(){
   const got=DEX.filter(a=>META.dex[a.id]).length;
+  if(!DEXF)DEXF=(S&&S.fam)||'fur';const compact=DEXF==='all';
   const list=DEX.filter(a=>DEXF==='all'||a.fam===DEXF||(DEXF==='fur'&&!a.fam));
   mount(`<section class="card"><h2 style="margin:0">도감</h2><p class="muted">만난 동물 ${got} / ${DEX.length}</p>
    <div class="trio" style="grid-template-columns:repeat(5,minmax(0,1fr))">${FAMS.map(f=>`<div><span>${FAM[f].n.replace('형','')}</span><b>${META.best[f]!=null?gradeName(META.best[f]):'-'}</b></div>`).join('')}<div><span>완주</span><b>${META.total}${META.totalLegacy?'+':''}</b></div></div></section>
-  <section class="card"><div class="tabs-h">${[['all','전체'],['fur','털뭉치형'],['swift','날렵형'],['water','물속형'],['wing','날개형']].map(([k,n])=>`<button class="${DEXF===k?'on':''}" data-act="dexf" data-k="${k}">${n}</button>`).join('')}</div>
-   ${['proto','baby','grow','mature','final','myth'].map(st=>{const L=list.filter(a=>a.st===st);if(!L.length)return'';return`<h3 class="mt">${STAGE[st]}</h3><div class="dex">${L.map(a=>{const g=META.dex[a.id];return`<div class="dx ${g?'got':''}">${spr(a.id,g?'':'sil',g&&META.dexT[a.id]!=null&&a.st!=='final'?META.dexT[a.id]:null)}<b>${g?a.n:'???'}</b><span class="small muted">${a.st==='myth'?'신수':a.st==='proto'?PROFN[a.p]:PROFN[a.p]+(a.st==='final'?' · '+BANDN[a.band]:a.rare?' · 귀한 종':'')}${g&&META.dexT[a.id]===2?' · 황금 만남':''}</span>${g?'':`<span class="small muted">${esc(hint(a))}</span>`}</div>`}).join('')}</div>`}).join('')}</section>
+  <section class="card"><div class="tabs-h">${[['fur','털뭉치형'],['swift','날렵형'],['water','물속형'],['wing','날개형'],['all','한눈에']].map(([k,n])=>`<button class="${DEXF===k?'on':''}" data-act="dexf" data-k="${k}">${n}</button>`).join('')}</div>
+   ${['proto','baby','grow','mature','final','myth'].map(st=>{const L=list.filter(a=>a.st===st);if(!L.length)return'';if(compact)return`<h3 class="mt">${STAGE[st]} <span class="small muted">${L.filter(a=>META.dex[a.id]).length}/${L.length}</span></h3><div class="dexc">${L.map(a=>{const g=META.dex[a.id];return`<div class="dxc ${g?'got':''}" title="${g?a.n:'???'}">${spr(a.id,g?'':'sil')}</div>`}).join('')}</div>`;return`<h3 class="mt">${STAGE[st]} <span class="small muted">${L.filter(a=>META.dex[a.id]).length}/${L.length}</span></h3><div class="dex">${L.map(a=>{const g=META.dex[a.id];return`<div class="dx ${g?'got':''}">${spr(a.id,g?'':'sil',g&&META.dexT[a.id]!=null&&a.st!=='final'?META.dexT[a.id]:null)}<b>${g?a.n:'???'}</b><span class="small muted">${a.st==='myth'?'신수':a.st==='proto'?PROFN[a.p]:PROFN[a.p]+(a.st==='final'?' · '+BANDN[a.band]:a.rare?' · 귀한 종':'')}${g&&META.dexT[a.id]===2?' · 황금 만남':''}</span>${g?'':`<span class="small muted">${esc(hint(a))}</span>`}</div>`}).join('')}</div>`}).join('')}</section>
   <section class="card"><h3>칭호</h3><div class="tgrid">${TITLES.map(([id,n,c])=>`<div class="tt ${META.titles[id]?'got':''}"><b>${META.titles[id]?n:'???'}</b>${c}</div>`).join('')}</div></section>
   <section class="card"><h3>지난 판</h3>${META.runs.length?META.runs.filter(r=>AN[r.animal]).map((r,i)=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${esc(r.life)}</div></div><button class="ghost" style="width:auto;margin:0;padding:0 12px" data-act="again" data-seed="${r.seed}">같은 운</button></div>`).join(''):'<p class="muted">완주한 판이 여기에 쌓여요.</p>'}</section>${keepCard()}`);
 }
