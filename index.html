@@ -407,10 +407,11 @@ const EV=[
 ].map(e=>({id:e[0],t:e[1],x:e[2],o:[{l:e[3][0],f:e[3][1]},{l:e[4][0],f:e[4][1]}],w:e[5]||1}));
 
 const BASE={baby:[-20,-45],grow:[-30,-55],mature:[-40,-65]};
-const FOR=[25,3],FINB=[-50,-68];let KIUP=16;
+const FOR=[25,3],FINB=[-60,-95];let KIUP=16;const TUNE={m:3.5,s:2,b:8,fail:-15,fail2:-20,finFail:1,mythFail:2,min2:8,minM:4,topUp:1};
+const floorAt=(r,mn)=>{r.rate=clamp(r.raw,mn,96);return r};
 const NEXT={proto:'baby',baby:'grow',grow:'mature',mature:'final'};
 const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',15:'final'};
-const PREVIEW=13,RULES=5;
+const PREVIEW=13,RULES=6;
 const LAST=15;
 
 function newRun(seed,name,alloc){
@@ -430,8 +431,8 @@ function balGap(st){const v=ST.map(k=>st[k]);return Math.max(2,Math.round(v.redu
 function profileOf(st){const v=ST.map(k=>st[k]);return Math.max(...v)-Math.min(...v)<=balGap(st)?'bal':topStat(st)}
 function rateOf(s,a,base,extra){
   const p=[['기본',base]];
-  if(a.p==='bal'){const avg=totalOf(s)/4;p.push(['네 능력 평균 '+(Math.round(avg*10)/10)+' × 8',Math.round(avg*8)])}
-  else{p.push([STN[a.m]+' '+s.stats[a.m]+' × 4',s.stats[a.m]*4]);if(a.s)p.push([STN[a.s]+' '+s.stats[a.s]+' × 2',s.stats[a.s]*2])}
+  if(a.p==='bal'){const avg=totalOf(s)/4;p.push(['네 능력 평균 '+(Math.round(avg*10)/10)+' × '+TUNE.b,Math.round(avg*TUNE.b)])}
+  else{p.push([STN[a.m]+' '+s.stats[a.m]+' × '+TUNE.m,Math.round(s.stats[a.m]*TUNE.m)]);if(a.s)p.push([STN[a.s]+' '+s.stats[a.s]+' × '+TUNE.s,s.stats[a.s]*TUNE.s])}
   if(s.ki>0)p.push(['기운 '+s.ki+' 보정',kiB(s.ki)]);
   if(s.human&&a.pet)p.push(['사람 손 연쇄 (반려 품종)',6]);
   if(extra)p.push(...extra);
@@ -454,10 +455,11 @@ function buildCard(s,key){
   if(key==='final'){
     const g0=finalBaseGrade(s),sure=speciesFor(s.fam,'final',prof,bandOf(g0));
     const opts=[{kind:'sure',to:sure.id,grade:g0,rate:100,label:'최종 진화',fail:null}];
-    const g2=Math.min(8,g0+2),up=speciesFor(s.fam,'final',prof,bandOf(g2));
+    const g2=Math.min(8,g0+(g0>=6?TUNE.topUp:2)),up=speciesFor(s.fam,'final',prof,bandOf(g2));
     const ex=s.rivalWon?[['라이벌의 인정',6]]:[];
-    opts.push({kind:'up',to:up.id,grade:g2,label:'상위 등급 도전',fail:sure.id,failGrade:g0,...rateOf(s,up,FINB[0],ex)});
-    if(mythOpen(s)){const m=AN[MYTH[s.fam]];opts.push({kind:'myth',to:m.id,grade:9,label:'신수 도전',fail:sure.id,failGrade:g0,...rateOf(s,m,FINB[1],ex)})}
+    const gf=Math.max(0,g0-TUNE.finFail),fl=speciesFor(s.fam,'final',prof,bandOf(gf));
+    opts.push({kind:'up',to:up.id,grade:g2,label:'상위 등급 도전',fail:fl.id,failGrade:gf,...rateOf(s,up,FINB[0],ex)});
+    if(mythOpen(s)){const m=AN[MYTH[s.fam]],gm=Math.max(0,g0-TUNE.mythFail),ml=speciesFor(s.fam,'final',prof,bandOf(gm));opts.push({kind:'myth',to:m.id,grade:9,label:'신수 도전',fail:ml.id,failGrade:gm,...floorAt(rateOf(s,m,FINB[1],ex),TUNE.minM)})}
     return{key,prof,title:'최종 진화',sub:'지금 성향('+PROFN[prof]+')과 등급으로 마지막 모습이 정해져요.',opts};
   }
   const stage=NEXT[s.stage],b=BASE[stage];
@@ -465,8 +467,9 @@ function buildCard(s,key){
   const sure=speciesFor(s.fam,stage,prof,null,off>=1),rare=speciesFor(s.fam,stage,prof,null,1);
   const t={baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화'}[stage];
   const opts=[{kind:'sure',to:sure.id,tier:off,rate:100,label:'확정',fail:null}];
-  if(off===0)opts.push({kind:'up',to:rare.id,tier:1,label:'귀한 종 도전',fail:sure.id,failTier:0,...rateOf(s,rare,b[0])});
-  if(off===1)opts.push({kind:'up2',to:rare.id,tier:2,label:'황금 개체 도전',fail:sure.id,failTier:1,failCond:-20,...rateOf(s,rare,b[1])});
+  if(off===0)opts.push({kind:'up',to:rare.id,tier:1,label:'귀한 종 도전',fail:sure.id,failTier:0,failCond:TUNE.fail,...rateOf(s,rare,b[0])});
+  if(off===1)opts.push({kind:'up2',to:rare.id,tier:2,label:'황금 개체 도전',fail:sure.id,failTier:1,failCond:TUNE.fail2,...floorAt(rateOf(s,rare,b[1]),TUNE.min2)});
+  if(off===2){const down=speciesFor(s.fam,stage,prof,null,1);opts.push({kind:'glow',to:rare.id,tier:2,label:'빛나는 길 도전',ki:3,fail:down.id,failTier:1,note:'성공하면 황금 그대로 기운 +3 · 실패하면 황금을 잃어요',...rateOf(s,rare,b[0])})}
   if(opts.length>1)opts[0].cond=10;
   return{key,prof,title:t,sub:'지금 성향은 '+PROFN[prof]+'. 성향이 어떤 동물이 될지 정하고, 도전에 성공하면 더 귀한 동물이 돼요.',opts};
 }
@@ -576,7 +579,7 @@ function chooseCard(s,idx){
     let to=o.to,tier=o.tier,grade=o.grade,ok=true,crit=false;
     if(o.kind!=='sure'){ok=roll<=o.rate;crit=ok&&roll<=Math.floor(o.rate/5)}
     if(!ok){to=o.fail;tier=o.failTier;grade=o.failGrade;if(o.failCond)s.cond=clamp(s.cond+o.failCond,0,100)}
-    else if(o.kind!=='sure'){s.ki+=1}
+    else if(o.kind!=='sure'){s.ki+=1+(o.ki||0)}
     if(o.kind==='sure'&&o.cond)s.cond=clamp(s.cond+o.cond,0,100);
     if(crit){
       s.crits++;
@@ -588,7 +591,7 @@ function chooseCard(s,idx){
     s.cards.push({key:card.key,kind:o.kind,ok,crit,to,tier,grade,prof:card.prof,top:idx===card.opts.length-1});
     evolve(s,to,fin?null:tier);s.stage=fin?'final':AN[to].st;if(fin)s.grade=grade;
     if(crit)s.lifeMoments.push({w:5,txt:when+'에 돌연변이를 일으켜'});
-    else if(ok&&o.kind!=='sure')s.lifeMoments.push({w:o.kind==='up2'||o.kind==='myth'?4:1,txt:when+'에 '+(o.kind==='up'&&!fin?'귀한 종':o.kind==='up2'?'황금 개체':o.kind==='myth'?'신수':'상위 등급')+'에 도전해'});
+    else if(ok&&o.kind!=='sure')s.lifeMoments.push({w:o.kind==='up2'||o.kind==='myth'?4:1,txt:when+'에 '+(o.kind==='glow'?'빛나는 길':o.kind==='up'&&!fin?'귀한 종':o.kind==='up2'?'황금 개체':o.kind==='myth'?'신수':'상위 등급')+'에 도전해'});
   }
   s.queue.shift();
   if(s.season>=LAST&&!s.queue.length)finish(s);
@@ -1370,10 +1373,10 @@ function optCard(c,o,i){
   const fail=o.fail?AN[o.fail]:null,fin=c.key==='final';
   const tag=fin?gradePill(o.grade):tierPill(o.tier);
   return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to,'',fin?null:o.tier,fin?o.grade:null)}<div class="t"><span class="small muted">${o.label}</span><span class="xt">${josa(a.n,'로')} 진화 ${tag}</span>
-   ${fail?`<span class="ln">실패하면 ${fail.n}${fin?' '+GR[o.failGrade]+'등급':''} (확정)${o.failCond?' · 컨디션 −20':''}</span>`:`<span class="ln">${a.p==='bal'?'균형 동물 · 네 능력이 고를 때만':'성향 '+PROFN[a.p]+' 동물'+(a.s?' · 보조 '+STN[a.s]:'')}</span>`}${o.cond?`<span class="ln" style="color:var(--pos,#2f8a4a);font-weight:700">안전하게 가면 컨디션 +${o.cond}</span>`:''}</div>
+   ${o.kind==='glow'?`<span class="ln">성공하면 황금 그대로 기운 +${o.ki}</span><span class="ln" style="color:var(--neg)">실패하면 ${fail.n} 귀한 종으로 (황금을 잃어요)</span>`:fail?`<span class="ln" style="color:var(--neg)">실패하면 ${fail.n}${fin?' '+GR[o.failGrade]+'등급':''}${fin&&o.failGrade<c.opts[0].grade?` (확정보다 ${c.opts[0].grade-o.failGrade}단계 아래)`:''}${o.failCond?' · 컨디션 '+o.failCond:''}</span>`:`<span class="ln">${a.p==='bal'?'균형 동물 · 네 능력이 고를 때만':'성향 '+PROFN[a.p]+' 동물'+(a.s?' · 보조 '+STN[a.s]:'')}</span>`}${o.cond?`<span class="ln" style="color:var(--pos,#2f8a4a);font-weight:700">안전하게 가면 컨디션 +${o.cond}</span>`:''}</div>
    ${o.kind==='sure'?'<span class="pct sure">100%</span>':`<span class="pct">${o.rate}%</span>`}</button>${o.parts?why(o):''}</section>`;
 }
-function why(o){return`<details><summary>확률 근거</summary><table class="why">${o.parts.map(p=>`<tr><td>${esc(p[0])}</td><td class="num">${p[1]>0?'+':''}${p[1]}</td></tr>`).join('')}<tr><td><b>합계${o.raw!==o.rate?' (12~96%로 묶음)':''}</b></td><td class="num"><b>${o.rate}%</b></td></tr></table>${o.kind&&o.kind!=='hist'?`<p class="small muted">대성공: 판정값 ${Math.floor(o.rate/5)} 이하</p>`:''}</details>`}
+function why(o){return`<details><summary>확률 근거</summary><table class="why">${o.parts.map(p=>`<tr><td>${esc(p[0])}</td><td class="num">${p[1]>0?'+':''}${p[1]}</td></tr>`).join('')}<tr><td><b>합계${o.raw!==o.rate?' (최저·최고 확률로 묶음)':''}</b></td><td class="num"><b>${o.rate}%</b></td></tr></table>${o.kind&&o.kind!=='hist'?`<p class="small muted">대성공: 판정값 ${Math.floor(o.rate/5)} 이하(${Math.floor(o.rate/5)}%)${o.kind!=='myth'&&S&&S.fam&&FAM[S.fam]&&FAM[FAM[S.fam].pair]?` · 대성공하면 돌연변이로 ${FAM[FAM[S.fam].pair].n}이 되고 한 단계 더 올라가요`:''}</p>`:''}</details>`}
 
 /* ---------- 카드 고르기 연출 ---------- */
 function chooseCardUI(i){
@@ -1525,7 +1528,7 @@ function renderResult(){
    <div class="kv"><span>칭호</span><b>${r.titles.map(t=>TITLES.find(x=>x[0]===t)[1]).join(', ')||'-'}</b></div>
    <div class="kv"><span>돌연변이</span><b>${S.muts}회</b></div><div class="kv"><span>겨울잠</span><b>${S.hib}회</b></div><div class="kv"><span>계절 평가 S</span><b>${S.sCount}회</b></div><div class="kv"><span>모은 도토리</span><b>${S.earned}</b></div>
    <div class="kv"><span>최종 능력</span><b>힘 ${S.stats.str} · 민첩 ${S.stats.agi} · 영리 ${S.stats.int} · 친화 ${S.stats.soc}</b></div></section>
-  <section class="card"><h3>진화 카드 기록</h3>${S.cards.filter(c=>c.key!=='first').map(c=>`<div class="kv"><span>${{baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화',final:'최종 진화',hist:'이력 사건'}[c.key]}</span><b>${c.key==='hist'?HIST[c.hid].t+' · '+HIST[c.hid].o[c.idx].l+(c.test?(c.ok?' (성공)':' (실패)'):''):({sure:'확정',up:c.key==='final'?'상위 등급 도전':'한 단계 위',up2:'두 단계 위',myth:'신수 도전'}[c.kind])+' → '+AN[c.to].n+(c.key==='final'?' '+gradeName(c.grade):' '+RAR[c.tier])+(c.crit?' (대성공)':c.ok?'':' (실패)')}</b></div>`).join('')}</section>`);
+  <section class="card"><h3>진화 카드 기록</h3>${S.cards.filter(c=>c.key!=='first').map(c=>`<div class="kv"><span>${{baby:'아기 진화',grow:'성장 진화',mature:'성숙 진화',final:'최종 진화',hist:'이력 사건'}[c.key]}</span><b>${c.key==='hist'?HIST[c.hid].t+' · '+HIST[c.hid].o[c.idx].l+(c.test?(c.ok?' (성공)':' (실패)'):''):({sure:'확정',up:c.key==='final'?'상위 등급 도전':'한 단계 위',up2:'두 단계 위',glow:'빛나는 길',myth:'신수 도전'}[c.kind])+' → '+AN[c.to].n+(c.key==='final'?' '+gradeName(c.grade):' '+RAR[c.tier])+(c.crit?' (대성공)':c.ok?'':' (실패)')}</b></div>`).join('')}</section>`);
 }
 function resultText(){const r=S.res,a=AN[r.animal];return`[동물키우기 테스트판] ${josa(S.name,'은')} ${r.path.map(id=>AN[id].n).join(' › ')}를 거쳐 ${a.n} (${gradeName(r.grade)}${r.myth?'':'등급'})이 됐어요. ${r.life}`}
 function resultImage(){
@@ -1593,7 +1596,7 @@ $('#zoobtn').addEventListener('click',()=>{ZOOV=!ZOOV;ZV.msg='';ZV.sel=null;ZV.p
 $('#reset').addEventListener('click',()=>{ZOOV=false;if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){const ov=$('#ov');(ov._skip&&ov.querySelector('[data-act=skip]')?ov._skip:ov._close)?.()}});
 
-let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.5) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
+let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='규칙이 바뀌어(v0.6) 진행 중이던 판은 새로 시작해요. 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 if(/github\.io$/.test(location.hostname)){try{for(const[r,h]of[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-180.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)}const mt=document.createElement('meta');mt.name='apple-mobile-web-app-capable';mt.content='yes';document.head.appendChild(mt);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 if(META.total>0||STANDALONE())askPersist();
