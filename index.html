@@ -405,13 +405,69 @@ const EV=[
 ['song','새 노랫소리','새벽마다 같은 새가 노래한다.',['따라 부르기',{soc:1}],['귀 기울이기',{int:1}]],
 ['ice','얼어붙은 개울','개울이 꽁꽁 얼었다.',['미끄럼 타기',{ki:1,cond:-5}],['조심조심 건너기',{int:1}]],
 ].map(e=>({id:e[0],t:e[1],x:e[2],o:[{l:e[3][0],f:e[3][1]},{l:e[4][0],f:e[4][1]}],w:e[5]||1}));
+const FEV={
+water:[
+['deep','깊은 물속','발밑이 까맣게 깊어진다.',['더 깊이 잠수하기',{str:1,cond:-8}],['수면 가까이 머물기',{cond:8}]],
+['current','센 물살','물살이 몸을 자꾸 밀어낸다.',['물살 거슬러 헤엄치기',{str:1,cond:-5}],['물살 타고 흘러가기',{agi:1}]],
+['shell','반짝이는 조개','모래 속에서 조개 하나가 반짝인다.',['열어 보기',{int:1}],['모아 두기',{acorn:2}]],
+['shadowbig','거대한 그림자','머리 위로 아주 큰 그림자가 천천히 지나간다.',['따라가 보기',{ki:1,cond:-5}],['바위틈에 숨기',{cond:6}]],
+['pressure','깊은 곳의 압력','깊이 내려갈수록 귀가 먹먹해진다.',['참고 버텨 보기',{ki:1,cond:-10}],['천천히 올라가기',{int:1}]],
+['school','물고기 떼','반짝이는 물고기 떼가 소용돌이친다.',['떼 사이로 돌진',{agi:1}],['같이 헤엄치기',{soc:1}]],
+['kelp','해초 숲','해초가 숲처럼 흔들린다.',['해초 사이 숨바꼭질',{agi:1}],['해초 침대에서 자기',{cond:10}]],
+['bubble','공기 방울','바닥에서 동그란 방울이 줄지어 올라간다.',['방울 쫓아가기',{agi:1}],['방울 세어 보기',{int:1}]],
+['diver','사람 잠수부','커다란 눈을 단 사람이 손을 흔든다.',['다가가 보기',{soc:1}],['멀리서 지켜보기',{int:1}]],
+['lantern','빛나는 심해 물고기','깊은 곳에서 작은 불빛이 깜빡인다.',['불빛 따라가기',{ki:1}],['눈 감고 지나가기',{cond:5}]],
+['tide','썰물','물이 빠지고 얕은 웅덩이가 남았다.',['웅덩이 탐험하기',{int:1}],['깊은 곳으로 피하기',{cond:6}]],
+],
+wing:[
+['updraft','상승 기류','따뜻한 바람이 아래에서 밀어 올린다.',['높이 올라타기',{agi:1,cond:-5}],['낮게 날기',{cond:6}]],
+['nest','둥지 짓기','엄마가 둥지를 넓히는 걸 돕고 싶다.',['나뭇가지 물어 나르기',{str:1}],['깃털 깔아 주기',{cond:8}]],
+['migrate','철새 무리','먼 곳으로 떠나는 무리가 하늘을 덮는다.',['따라서 멀리 날기',{ki:1,cond:-10}],['남아서 지켜보기',{int:1}]],
+['firstfly','첫 날갯짓','둥지 끝에서 내려다보니 아찔하다.',['뛰어내리기',{agi:1,cond:-5}],['날개만 힘껏 퍼덕이기',{str:1}]],
+['gale','비바람 속 비행','바람이 날개를 마구 흔든다.',['뚫고 날아가기',{str:1,cond:-8}],['처마 밑에서 쉬기',{cond:8}]],
+['worm','아침 벌레','풀잎 끝에 통통한 벌레가 꿈틀댄다.',['제일 먼저 잡기',{agi:1}],['형제에게 양보하기',{soc:1}]],
+['contest','노래 대회','숲의 새들이 돌아가며 노래한다.',['제일 크게 부르기',{soc:1}],['새 노래 지어 보기',{int:1}]],
+['shiny','반짝이는 것','땅에 반짝이는 무언가가 떨어져 있다.',['물어 오기',{acorn:2}],['구경만 하기',{int:1}]],
+['hawk','하늘의 매','높은 곳에서 매가 원을 그린다.',['재빨리 숨기',{agi:1}],['가만히 얼어붙기',{int:1}]],
+['cloud','구름 위','구름 위로 올라가면 무엇이 있을까.',['구름 뚫고 오르기',{ki:1}],['구름 그늘에서 쉬기',{cond:8}]],
+],
+fur:[
+['cuddle','품에 안기기','꼬마가 두 팔을 벌리고 다가온다.',['얌전히 안기기',{soc:1}],['버둥거리며 빠져나가기',{agi:1}]],
+['burrow','굴 넓히기','굴이 좀 좁아진 것 같다.',['더 깊게 파기',{str:1}],['푹신하게 꾸미기',{cond:8}]],
+['aegyo','애교 부리기','간식 봉지 소리가 들린다.',['배 보여 주기',{soc:1,acorn:1}],['점잖게 기다리기',{int:1}]],
+['stash','겨울 식량','곧 추워질 것 같은 냄새가 난다.',['볼이 터지게 모으기',{acorn:3}],['조금만 모으고 놀기',{cond:6}]],
+['pile','형제 더미','형제들이 한데 엉켜 잔다.',['맨 아래 깔리기',{str:1}],['맨 위로 기어오르기',{agi:1}]],
+['kid','꼬마 손님','동네 꼬마가 공을 들고 왔다.',['같이 공놀이',{soc:1,cond:-5}],['간식만 받아먹기',{cond:6}]],
+['callname','이름 부르는 소리','누가 다정하게 이름을 부른다.',['쪼르르 달려가기',{soc:1}],['귀만 쫑긋하기',{int:1}]],
+['hibern','겨울잠 연습','엄마가 겨울잠 자는 법을 알려 준다.',['꾹 참고 자 보기',{ki:1}],['몰래 깨서 놀기',{agi:1}]],
+],
+swift:[
+['hunt','첫 사냥','풀숲에서 무언가 바스락거린다.',['살금살금 다가가기',{int:1}],['전속력으로 돌진',{agi:1,cond:-5}]],
+['mark','영역 표시','우리 구역 끝이 어디까지인지 궁금하다.',['경계 넓히기',{str:1}],['좋은 자리만 지키기',{cond:6}]],
+['dash','들판 질주','바람이 등을 떠민다. 달리기 좋은 날이다.',['끝까지 달리기',{agi:1,cond:-8}],['숨 고르며 걷기',{cond:6}]],
+['howl','밤의 하울링','먼 언덕에서 길게 우는 소리가 들린다.',['같이 울기',{soc:1}],['조용히 귀 기울이기',{ki:1}]],
+['ambush','매복 놀이','형제가 수풀 뒤에 숨었다.',['끝까지 기다리기',{int:1}],['먼저 덮치기',{str:1}]],
+['scent','낯선 냄새','처음 맡아 보는 냄새가 땅에 남아 있다.',['냄새 추적하기',{int:1}],['멀찍이 피해 가기',{cond:5}]],
+['leadplay','대장 놀이','형제들이 누가 앞장설지 다툰다.',['앞장서기',{str:1}],['뒤에서 살피기',{int:1}]],
+['climb','나무 오르기','높은 가지에서 보면 멀리까지 보일 것 같다.',['꼭대기까지 오르기',{agi:1,cond:-5}],['낮은 가지에서 낮잠',{cond:8}]],
+]};
+const EVFAM={"rain": "B", "rival": "A", "human": "A", "pack": "A", "fruit": "A", "snow": "L", "acornpile": "B", "butterfly": "B", "puddle": "L", "sunny": "B", "lost": "A", "stick": "L", "echo": "L", "wind": "B", "berry": "B", "mud": "L", "owl": "L", "tail": "L", "mirror": "L", "leaf": "L", "bee": "B", "camera": "B", "rock": "L", "star": "A", "groom": "L", "nap": "L", "frog": "L", "flower": "B", "thunder": "B", "hill": "L", "shadow": "B", "nut": "B", "friend": "A", "dew": "B", "hole": "L", "moon": "A", "feather": "B", "acornthief": "B", "song": "B", "ice": "L"};
+for(const f in FEV)for(const x of FEV[f])EV.push({id:x[0],t:x[1],x:x[2],o:[{l:x[3][0],f:x[3][1]},{l:x[4][0],f:x[4][1]}],w:2,fam:f});
+// 연쇄 사건의 계열별 말투
+const EVTXT={rival:{water:['이웃 새끼와 다툼','옆 바위틈 새끼가 먹이를 넘본다.'],wing:['이웃 둥지와 다툼','옆 둥지 새끼가 벌레를 넘본다.']},
+ human:{water:['사람이 먹이를 던진다','배 위의 사람이 물고기를 던져 준다.'],wing:['사람이 모이를 내민다','공원의 사람이 손바닥에 모이를 올려 내민다.']},
+ pack:{water:['무리가 지나간다','또래 무리가 물살을 가르며 지나간다.'],wing:['무리가 날아간다','또래 무리가 줄지어 하늘을 지나간다.']},
+ fruit:{water:['빛나는 산호 열매','산호 사이에서 열매 하나가 희미하게 빛난다.'],wing:['빛나는 열매','높은 가지 끝에서 열매 하나가 희미하게 빛난다.']}};
+function evOk(e,fam){if(e.fam)return e.fam===fam;const t=EVFAM[e.id]||'L';if(!fam||t==='A')return true;if(t==='L')return fam==='fur'||fam==='swift';if(t==='B')return fam!=='water';return true}
+function evFor(s,id){const ev=EV.find(e=>e.id===id);const v=EVTXT[id]&&s&&EVTXT[id][s.fam];return v?{...ev,t:v[0],x:v[1]}:ev}
+
 
 const BASE={baby:[-20,-45],grow:[-30,-55],mature:[-40,-65]};
 const FOR=[25,3],FINB=[-60,-95];let KIUP=16;const TUNE={m:3.5,s:2,b:8,fail:-15,fail2:-20,finFail:1,mythFail:2,min2:8,minM:4,topUp:1};
 const floorAt=(r,mn)=>{r.rate=clamp(r.raw,mn,96);return r};
 const NEXT={proto:'baby',baby:'grow',grow:'mature',mature:'final'};
 const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',15:'final'};
-const PREVIEW=13,RULES=6;
+const PREVIEW=13,RULES=7;
 const LAST=15;
 
 function newRun(seed,name,alloc){
@@ -535,8 +591,8 @@ function doSeason(s,focus){
   // 소사건
   if(s.season<LAST&&e1<0.5){
     const early=s.season<=8;
-    const pool=EV.filter(e=>!s.usedEv[e.id]);
-    const ws=pool.map(e=>early?e.w:1),tot=ws.reduce((a,b)=>a+b,0);
+    const pool=EV.filter(e=>!s.usedEv[e.id]&&evOk(e,s.fam));
+    const ws=pool.map(e=>e.fam?(e.fam==='fur'||e.fam==='swift'?5:3):early?e.w:1),tot=ws.reduce((a,b)=>a+b,0);
     let x=e2*tot,ev=pool[pool.length-1];for(let j=0;j<pool.length;j++){x-=ws[j];if(x<0){ev=pool[j];break}}
     if(ev){s.usedEv[ev.id]=1;s.queue.push({type:'event',id:ev.id});res.event=ev.id}
   }
@@ -551,7 +607,7 @@ function current(s){return s.queue[0]||null}
 function cardFor(s){const q=current(s);if(!q||q.type!=='card')return null;if(!q.card)q.card=buildCard(s,q.key);return q.card}
 
 function chooseEvent(s,idx){
-  const q=s.queue[0];const ev=EV.find(e=>e.id===q.id);const o=ev.o[idx];
+  const q=s.queue[0];const ev=evFor(s,q.id);const o=ev.o[idx];
   const ch=applyFx(s,o.f);s.queue.shift();
   s.log.push({i:s.season-1,txt:ev.t+': '+o.l+(ch.length?' ('+ch.join(', ')+')':'')});
   s.lastEvent={id:ev.id,idx,ch};
@@ -1185,11 +1241,11 @@ function reactSeason(res){
   else if(S.cond<30)post(r,'town',pick(r,['요즘 '+n+' 좀 지쳐 보이던데 쉬어야 할 듯','컨디션 안 좋아 보여요. 쉬어 가기 한 번 시켜 주세요']),v);
 }
 function reactEvent(id,idx){
-  const r=prng(RUN.acts.length*3+2),n=S.name,ev=EV.find(e=>e.id===id),v={n};
+  const r=prng(RUN.acts.length*3+2),n=S.name,ev=evFor(S,id),v={n};
   const sp={human:idx===0?['편의점 앞에 똑똑한 녀석 하나 있음. 소시지 안 줌','산책길에 간식 받아먹는 애 봄. 눈빛이 이미 반려동물'] :null,
-    rival:idx===0?['옆 굴 새끼랑 '+n+' 또 붙었대. 둘 다 진지함']:null,
+    rival:idx===0?['옆집 새끼랑 '+n+' 또 붙었대. 둘 다 진지함']:null,
     pack:idx===0?['어제 무리 지나갈 때 '+n+' 따라가는 거 봤어요. 제일 작은 애']:null,
-    fruit:idx===0?['뒷산 덤불에서 뭐가 반짝였다는 사람 또 있음?','빛나는 열매 먹으면 뭐가 된다는 얘기 들었음… 그냥 소문임']:null}[id];
+    fruit:idx===0?['어제 뭐가 반짝였다는 사람 또 있음?','빛나는 열매 먹으면 뭐가 된다는 얘기 들었음… 그냥 소문임']:null}[id];
   if(sp)post(r,'town',pick(r,sp),v,true);
   else post(r,pick(r,['town','mag']),pick(r,['{t}! '+n+' 선택은 "{o}". 역시 우리 '+n,'오늘 '+n+' 근황: {t} → "{o}" ㅋㅋㅋ']),{t:ev.t,o:ev.o[idx].l});
 }
@@ -1287,7 +1343,7 @@ function renderHome(){
   let todo='';
   if(q&&q.type==='card')todo+=`<button class="todo" data-act="tab" data-t="season"><span class="ic" style="background:var(--neg);color:#fff">!</span><span><b>${cardFor(S).title}</b><br><span class="small muted">카드를 고르기 전에는 다음 계절로 못 넘어가요</span></span><span class="arr">›</span></button>`;
   if(unread>0)todo+=`<button class="todo" data-act="tab" data-t="feed"><span class="ic">${unread}</span><span><b>반응 새 글</b><br><span class="small muted">${esc(SRC[POSTS[POSTS.length-1].src][0])} 외</span></span><span class="arr">›</span></button>`;
-  const evq=q&&q.type==='event'?EV.find(e=>e.id===q.id):null;
+  const evq=q&&q.type==='event'?evFor(S,q.id):null;
   mount(`
   <section class="card hero" style="background:var(--leaf)"><div class="stagebox" style="${sceneBg()}"><div class="gnd" style="background:var(--g)"></div><span class="bob">${sprNow('me')}</span></div>
    <div class="hero-in"><div class="row between"><div><p class="small muted" style="margin:0">${seasonLabel(Math.min(S.season,14))} · ${STAGE[S.stage]}${S.fam?' · '+FAM[S.fam].n:''}</p><h2>${esc(S.name)}</h2><div class="row wrap" style="gap:6px;margin-top:4px"><b>${a.n}</b>${rarPill(a,S.tier,S.grade)}<span class="pill">성향 ${PROFN[profileOf(S.stats)]}</span></div></div>
