@@ -510,7 +510,7 @@ function evFor(s,id){const ev=EV.find(e=>e.id===id);const v=EVTXT[id]&&s&&EVTXT[
 
 
 const BASE={baby:[-20,-45],grow:[-30,-55],mature:[-40,-65]};
-const FOR=[25,3],FINB=[-60,-95];let KIUP=16;const TUNE={m:3.5,s:2,b:8,fail:-15,fail2:-20,finFail:1,mythFail:2,min2:8,minM:4,topUp:1,bigJump:15};
+const FOR=[25,3],FINB=[-70,-95];let KIUP=16;const TUNE={m:3.5,s:2,b:8,fail:-15,fail2:-20,finFail:2,mythFail:2,min2:8,minM:4,topUp:1,bigJump:15};
 const floorAt=(r,mn)=>{r.rate=clamp(r.raw,mn,96);return r};
 const NEXT={proto:'baby',baby:'grow',grow:'mature',mature:'final'};
 const DUE={1:'first',4:'baby',7:'grow',9:'hist',10:'mature',15:'final'};
@@ -565,7 +565,7 @@ function buildCard(s,key){
     // 동물마다 등급이 고정: 하위 B · 중간 A · 상위 S · 신수 SSS. 별(★1~3)은 같은 동물 안의 개체 차이
     const b0=bandOf(g0),star=b0>=2,g2=star?Math.min(8,g0+TUNE.topUp):Math.max((b0+1)*3,g0+2),up=speciesFor(s.fam,'final',prof,bandOf(g2));
     const ex=s.rivalWon?[['라이벌의 인정',6]]:[];if(s.glowFin)ex.push(['빛나는 길',s.glowFin]);
-    const gf=star?Math.max(b0*3,g0-TUNE.finFail):Math.max(0,g0-TUNE.finFail),fl=speciesFor(s.fam,'final',prof,bandOf(gf));
+    const gf=Math.max(0,g0-TUNE.finFail),fl=speciesFor(s.fam,'final',prof,bandOf(gf));
     const ex2=g2-g0>=3?[...ex,['별 차이가 커요',-TUNE.bigJump]]:ex;if(g2>g0)opts.push({kind:'up',to:up.id,grade:g2,label:star?'별 올리기 도전':'상위 동물 도전',star,fail:fl.id,failGrade:gf,...rateOf(s,up,FINB[0],ex2)});
     if(mythOpen(s)){const m=AN[MYTH[s.fam]],gm=Math.max(0,g0-TUNE.mythFail),ml=speciesFor(s.fam,'final',prof,bandOf(gm));opts.push({kind:'myth',to:m.id,grade:9,label:'신수 도전',fail:ml.id,failGrade:gm,...floorAt(rateOf(s,m,FINB[1],ex),TUNE.minM)})}
     return{key,prof,title:'최종 진화',sub:'지금 성향('+PROFN[prof]+')과 등급으로 마지막 모습이 정해져요.',opts};
