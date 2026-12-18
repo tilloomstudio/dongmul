@@ -21,6 +21,7 @@ canvas.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 .petmsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none}.petmsg.on{animation:petm 2.2s ease}@keyframes petm{0%{opacity:0;transform:translate(-50%,6px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}.bob.hop{animation:hop .45s ease}@keyframes hop{30%{transform:translateY(-10px)}60%{transform:translateY(0)}80%{transform:translateY(-3px)}}
 .dexc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.dxc{border-radius:8px;background:var(--bg);display:grid;place-items:center;aspect-ratio:1}.dxc canvas{width:100%!important;height:auto!important;image-rendering:pixelated}.dxc:not(.got){opacity:.5}
 .fbtn.fam{grid-column:1/-1;border-color:#e0b050;background:#fff8e6}.fbtn.fam.on{background:#f2b33a;color:#1a1408;border-color:#f2b33a}
+.stagebox canvas.scene{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:0;image-rendering:pixelated;filter:none}.stagebox .bob{animation:none;will-change:transform}.stagebox .zz{position:absolute;left:50%;top:50%;z-index:2;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 0 rgba(0,0,0,.25);pointer-events:none}.stagebox.sleepy canvas.scene{filter:brightness(.82) saturate(.9)}
 </style>
 </head>
 <body>
@@ -1273,6 +1274,106 @@ function zoAct(A,b){const z=ZOO();
 let FREEC=null;function confirmFree(u){if(FREEC===u){FREEC=null;return true}FREEC=u;toast('정말 보내려면 한 번 더 누르세요');setTimeout(()=>{if(FREEC===u)FREEC=null},2500);return false}
 let ZOOV=false;
 
+
+/* ================= 홈 무대: 계열별 배경 · 계절 · 날씨 · 움직임 ================= */
+const SC={raf:0,parts:[],x:0,vx:0,tx:0,flip:false,t0:0,state:'idle',stateT:0,lastSeason:-1};
+let SW=120;const SH=50; // 저해상도 픽셀 배경 (화면에서 확대, 가로는 무대 비율에 맞춤)
+function scPal(fam,se){
+  const P={
+    none:{sky:['#d4efe9','#b7e1da'],far:'#9fd0c8',gnd:'#8fc4bd',gnd2:'#7db5ae',acc:'#e8f7f3'},
+    fur:{sky:['#fde9cc','#f6d4a6'],far:'#d9b07a',gnd:'#b98a58',gnd2:'#a5784a',acc:'#7aa35a'},
+    swift:{sky:['#e2f3c8','#c8e6a0'],far:'#9cc977',gnd:'#79ad55',gnd2:'#6a9a49',acc:'#a5d27c'},
+    water:{sky:['#8fd0f2','#3f86c0'],far:'#2f6fa6',gnd:'#e5d29a',gnd2:'#cdb87e',acc:'#3fa36b'},
+    wing:{sky:['#d9efff','#b9dcfa'],far:'#a7cfe9',gnd:'#8fc27a',gnd2:'#7cb068',acc:'#ffffff'}}[fam||'none'];
+  const p={...P};
+  if(se===0&&fam!=='water'){p.acc2='#f6a8c4'}
+  if(se===2&&fam!=='water'){p.gnd=fam==='fur'?'#b6824c':'#c99a4a';p.gnd2='#b5853c';p.far=fam==='wing'?'#e0b98a':'#d39a55';p.acc2='#e8742f'}
+  if(se===3&&fam!=='water'){p.gnd='#eef4f8';p.gnd2='#dbe6ee';p.far='#c9d9e6';p.sky=['#e6eef6','#d2dfeb']}
+  if(se===1&&fam!=='water'){p.acc2='#ffe066'}
+  return p}
+function scDrawBg(x,fam,se,t){
+  const p=scPal(fam,se);x.imageSmoothingEnabled=false;
+  const g=x.createLinearGradient(0,0,0,SH);g.addColorStop(0,p.sky[0]);g.addColorStop(1,p.sky[1]);x.fillStyle=g;x.fillRect(0,0,SW,SH);
+  const px=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w||1,h||1)};
+  if(fam==='water'){
+    // 빛줄기
+    x.globalAlpha=.12;for(let i=0;i<4;i++){const ox=((i*37+(t/120|0))%150)-20;x.fillStyle='#ffffff';x.beginPath();x.moveTo(ox,0);x.lineTo(ox+8,0);x.lineTo(ox+22,SH);x.lineTo(ox+14,SH);x.fill()}x.globalAlpha=1;
+    // 먼 바위
+    for(let i=0;i<SW;i+=1){const h=6+Math.round(3*Math.sin(i*.15)+2*Math.sin(i*.41));px(p.far,i,SH-14-h,1,h)}
+    // 모래 바닥
+    px(p.gnd,0,SH-12,SW,12);for(let i=0;i<SW;i+=3)px(p.gnd2,i,SH-12+((i*7)%5),2,1);
+    // 해초(흔들림)
+    for(const [bx,hh,c] of [[6,16,p.acc],[12,11,'#2f8a58'],[SW-20,18,p.acc],[SW-13,12,'#2f8a58'],[SW*.62|0,9,'#e0607a']]){for(let k=0;k<hh;k++){const sw=Math.round(Math.sin(t/700+k*.35+bx)*1.6*(k/hh));px(c,bx+sw,SH-12-k,2,1)}}
+    // 조개
+    px('#f3c6d2',30,SH-11,3,2);px('#ffffff',31,SH-11,1,1);
+    return}
+  // 하늘 장식
+  if(fam==='wing'||fam==='swift'||!fam){for(const [cx,cy,w] of [[SW*.15|0,8,14],[SW*.58|0,5,18],[SW*.85|0,12,10]]){const ox=((cx+t/900)%(SW+30))-15;px('#ffffff',ox,cy,w,3);px('#ffffff',ox+3,cy-2,w-6,2)}}
+  if(se===1&&fam!=='water'){px('#fff3b0',SW-16,5,7,7);px('#ffe066',SW-15,6,5,5)}
+  // 먼 언덕/산
+  for(let i=0;i<SW;i++){const h=fam==='wing'?6+Math.round(4*Math.sin(i*.07)+2*Math.sin(i*.23)):fam==='fur'?9+Math.round(6*Math.sin(i*.05+1)):5+Math.round(3*Math.sin(i*.09)+2*Math.sin(i*.31));px(p.far,i,SH-16-h,1,h)}
+  // 먼 나무
+  if(fam==='swift'||fam==='wing'){for(const tx of [SW*.1|0,SW*.28|0,SW*.76|0,SW*.9|0]){px(se===3?'#9fb6c6':'#4f8a45',tx,SH-26,5,6);px('#6b4a30',tx+2,SH-20,1,3)}}
+  // 땅
+  px(p.gnd,0,SH-16,SW,16);for(let i=0;i<SW;i+=4)px(p.gnd2,i+((i*13)%3),SH-14+((i*5)%9),2,1);
+  if(fam==='fur'){// 굴 입구와 버섯
+    const hx=SW-26;px('#5a3b22',hx,SH-22,14,8);px('#3d2716',hx+2,SH-20,10,6);px(p.gnd2,hx-2,SH-23,18,2);
+    if(se!==3){px('#e8584a',20,SH-19,4,2);px('#fff',21,SH-19,1,1);px('#f1e4cf',21,SH-17,2,2)}}
+  if(fam==='swift'&&se!==3){for(let i=4;i<SW;i+=9){const sw=Math.round(Math.sin(t/500+i)*1);px(se===2?'#d6a64a':'#5f9a42',i+sw,SH-19,1,4);px(se===2?'#c4923a':'#6fae4e',i+2+sw,SH-18,1,3)}}
+  if(fam==='wing'){// 아래쪽 나뭇가지와 둥지
+    px('#7a5233',0,SH-6,40,3);px('#8f6440',22,SH-10,14,4);px('#a77b50',24,SH-11,10,2);if(se!==3){px('#5f9a42',36,SH-8,4,3);px('#5f9a42',2,SH-9,3,3)}}
+  if(!fam){px('#7cc0b6',0,SH-16,SW,3)}
+  // 계절 꽃·눈
+  if(se===0&&fam!=='water'){for(let i=6;i<SW;i+=13)px(p.acc2,i,SH-13+((i*3)%6),2,2)}
+  if(se===3&&fam!=='water'){for(let i=3;i<SW;i+=11)px('#ffffff',i,SH-15+((i*7)%10),2,1)}
+}
+function scWeather(fam,se,r){ // 새 입자 하나
+  if(fam==='water')return{k:'bub',x:r()*SW,y:SH-8,vx:0,vy:-(6+r()*6),s:1+(r()<.3?1:0)};
+  if(se===3)return{k:'snow',x:r()*SW,y:-2,vx:(r()-.5)*3,vy:5+r()*4,s:1};
+  if(se===2)return{k:'leaf',x:r()*SW,y:-2,vx:3+r()*4,vy:5+r()*3,s:1,c:r()<.5?'#e8742f':'#d9a53a'};
+  if(se===0)return{k:'petal',x:r()*SW,y:-2,vx:2+r()*3,vy:4+r()*3,s:1,c:r()<.5?'#f6a8c4':'#ffd3e2'};
+  return r()<.5?{k:'fly',x:r()*SW,y:SH-14-r()*18,vx:(r()-.5)*6,vy:(r()-.5)*4,s:1,life:3}:null}
+function scRainy(){return S&&S.last&&S.last.event==='rain'}
+function sceneMount(){
+  cancelAnimationFrame(SC.raf);const box=$('.stagebox');if(!box||!S)return;
+  let cv=box.querySelector('canvas.scene');if(!cv){cv=document.createElement('canvas');cv.className='scene';box.prepend(cv)}SW=Math.max(80,Math.round(SH*(box.clientWidth||360)/(box.clientHeight||200)));cv.width=SW;cv.height=SH;
+  const gnd=box.querySelector('.gnd');if(gnd)gnd.style.display='none';
+  const bob=box.querySelector('.bob'),fam=S.fam||null,se=S.season%4,x=cv.getContext('2d');
+  const sleepy=S.hibNext||S.cond<25,water=fam==='water',wing=fam==='wing';
+  let seed=S.season*97+1;const r=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  if(SC.lastSeason!==S.season){SC.parts=[];SC.lastSeason=S.season;SC.state=S.last&&S.last.eval==='S'?'happy':S.last&&S.season>0?'eat':'idle';SC.stateT=performance.now()}
+  SC.x=SC.x||0;let last=performance.now();
+  box.classList.toggle('sleepy',!!sleepy);
+  const zz=box.querySelector('.zz')||Object.assign(document.createElement('span'),{className:'zz',textContent:'z Z'});if(!zz.parentNode)box.appendChild(zz);zz.style.display=sleepy?'block':'none';
+  const loop=t=>{if(!document.body.contains(cv))return;const dt=Math.min(80,t-last);last=t;
+    scDrawBg(x,fam,se,t);
+    // 날씨
+    const rain=scRainy()&&!water;
+    if(SC.parts.length<(rain?40:water?10:se===1?6:18)&&Math.random()<(rain?.9:.25)){const p=rain?{k:'rain',x:Math.random()*SW,y:-2,vx:-6,vy:60,s:1}:scWeather(fam,se,Math.random);if(p)SC.parts.push(p)}
+    for(const p of SC.parts){p.x+=p.vx*dt/1000;p.y+=p.vy*dt/1000;
+      if(p.k==='leaf'||p.k==='petal')p.x+=Math.sin(t/300+p.y)*.08;
+      if(p.k==='fly'){p.life-=dt/1000;p.vx+=(Math.random()-.5)*.6;p.vy+=(Math.random()-.5)*.6;x.fillStyle=((t/200|0)+p.x|0)%3?'#fff7a8':'#ffe066';x.fillRect(p.x|0,p.y|0,1,1);continue}
+      x.fillStyle=p.k==='snow'?'#ffffff':p.k==='rain'?'#a9c9e8':p.k==='bub'?'rgba(255,255,255,.75)':p.c;
+      if(p.k==='rain')x.fillRect(p.x|0,p.y|0,1,3);else if(p.k==='bub'){x.fillRect(p.x|0,p.y|0,p.s,p.s);if(p.s>1){x.fillStyle='rgba(255,255,255,.3)';x.fillRect((p.x|0)-1,p.y|0,1,1)}}else x.fillRect(p.x|0,p.y|0,p.k==='leaf'?2:1,1)}
+    SC.parts=SC.parts.filter(p=>p.y<SH&&p.y>-4&&p.x>-4&&p.x<SW+4&&(p.k!=='fly'||p.life>0));
+    // 동물 움직임
+    if(bob){const W=box.clientWidth,lim=Math.max(0,W/2-90);let y=0,rot=0,sx=SC.flip?-1:1;const since=t-SC.stateT;
+      if(sleepy){SC.state='sleep'}
+      else if((SC.state==='eat'||SC.state==='happy')&&since>2600)SC.state='idle';
+      if(SC.state==='idle'&&Math.random()<dt/3500){SC.tx=(Math.random()*2-1)*lim;SC.state='walk'}
+      if(SC.state==='walk'){const d=SC.tx-SC.x;if(Math.abs(d)<2){SC.state='idle'}else{SC.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(water?.05:wing?.07:.045));SC.flip=d<0;sx=SC.flip?-1:1}}
+      if(SC.state==='walk')y=water?Math.sin(t/260)*5:wing?-14+Math.sin(t/140)*4:-Math.abs(Math.sin(t/120))*4;
+      else if(SC.state==='sleep'){y=8;rot=0}
+      else if(SC.state==='eat'){y=Math.sin(since/90)>0?2:0}
+      else if(SC.state==='happy'){y=-Math.abs(Math.sin(since/160))*14}
+      else y=water?Math.sin(t/500)*4:wing?-10+Math.sin(t/400)*3:0;
+      bob.style.transform=`translate(${SC.x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${sx})`;bob.style.transition='none';
+      if(SC.state==='eat'&&since<2400){const fx=Math.round((W/2+SC.x+(SC.flip?-44:44))/W*SW),fy=SH-17,P=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(fx+a,fy+b,w,h)};const bite=since>1600?1:0;
+        if(water){P('#f2b33a',0,0,4-bite,2);P('#e8742f',4-bite,0,1,2)}else if(wing){P('#9bd36a',0,1,4-bite,1);P('#6aa84f',1,0,2,1)}else if(fam==='fur'){P('#8a5a3a',0,0,3,3-bite);P('#5a3b22',0,0,3,1)}else{P('#e8584a',0,0,4-bite,2);P('#ffffff',3-bite,0,1,1)}}
+      zz.style.transform=`translate(${(SC.x+40).toFixed(0)}px,${(-50-((t/400|0)%3)*4)}px)`}
+    SC.raf=requestAnimationFrame(loop)};
+  SC.raf=requestAnimationFrame(loop)}
+
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='dongmulkiugi.v1';
@@ -1429,7 +1530,7 @@ function renderHome(){
   ${!evq&&!(q&&q.type==='card')?focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
-  `);
+  `);sceneMount();
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
 function finalPreview(){
@@ -1585,7 +1686,7 @@ function renderDex(){
 }
 
 const PETR={str:['가슴을 쫙 편다','앞발로 손을 툭 친다'],agi:['빙글빙글 돈다','손 밑을 빠져나가 한 바퀴 뛴다'],int:['손 냄새를 꼼꼼히 맡는다','고개를 갸웃한다'],soc:['손에 머리를 비빈다','눈을 감고 기대 온다'],cond:['그대로 드러눕는다','하품을 늘어지게 한다'],ki:['먼 하늘을 본다','눈을 반짝인다'],acorn:['숨겨 둔 간식을 꺼내 보여 준다','볼을 빵빵하게 부풀린다']};
-let PETN=0;function petReact(){const t=traitOf(S),k=t?t.k:'soc',m=$('#petmsg');if(!m)return;const l=PETR[k][(PETN++)%2];m.textContent=S.name+'가 '+l;m.classList.remove('on');void m.offsetWidth;m.classList.add('on');const b=$('.stagebox .bob');if(b){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}}
+let PETN=0;function petReact(){const t=traitOf(S),k=t?t.k:'soc',m=$('#petmsg');if(!m)return;const l=PETR[k][(PETN++)%2];m.textContent=S.name+'가 '+l;m.classList.remove('on');void m.offsetWidth;m.classList.add('on');SC.state='happy';SC.stateT=performance.now()}
 /* ---------- 기록 보관 ---------- */
 const B64=s=>btoa(String.fromCharCode(...s)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const UNB64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
