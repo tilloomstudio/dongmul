@@ -1146,20 +1146,37 @@ function zHappy(z,a){const fam=AN[a.id]?AN[a.id].fam:'fur',pref=ZSNOW.includes(a
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const X=a.x+i,Y=a.y+j,t=zTile(z,X,Y);if(!t)continue;if(pref.includes(t))tile++;const o=z.o[X+','+Y];if(o){if(ZNAT.includes(o.k))nat++;if(o.k==='feeder')feed=1}}
   for(const b of z.a)if(b!==a&&Math.abs(b.x-a.x)<=1&&Math.abs(b.y-a.y)<=1)crowd++;
   const loves=(a.habits||[]).includes('무리 좋아함');
-  let h=40+Math.min(25,tile*2)+Math.min(20,nat*5)+(feed?10:0)+(loves?crowd*5:-crowd*8)-(z.hungry?30:0);
+  const inPen=zPenOf(z,a.x,a.y)>=0;
+  let h=40+(inPen?8:0)+Math.min(25,tile*2)+Math.min(20,nat*5)+(feed?10:0)+(loves?crowd*5:-crowd*8)-(z.hungry?30:0);
   if(tile<6)why.push(pref.includes('snow')?'눈밭을 좋아해요':fam==='water'?'물이 더 넓었으면 해요':'좋아하는 바닥('+pref.map(k=>ZT[k].n).join('·')+')을 넓혀 주세요');
   if(nat<2)why.push(fam==='wing'?'나무나 횃대가 있으면 좋아해요':'나무·덤불·꽃이 있으면 좋아해요');
   if(!feed)why.push('근처에 먹이통이 있으면 좋아해요');
+  if(!inPen)why.push('울타리로 우리를 만들어 주면 편안해해요');
   if(crowd&&!loves)why.push('너무 붙어 있어 답답해요');
   if(z.hungry)why.push('배고파요');
   return{h:Math.max(0,Math.min(100,Math.round(h))),why}}
+// 울타리로 나뉜 구역. 열린 땅 가장자리에 닿지 않고 입구를 품지 않은 구역 = 우리
+let ZRG=null;
+function zRegions(z){const r=z.rect||[0,0,ZN-1,ZN-1];let fs='';for(const k in z.o)if(z.o[k].k==='fence')fs+=k+';';const sig=r.join()+'|'+fs;if(ZRG&&ZRG.sig===sig)return ZRG;
+  const id=new Int16Array(ZN*ZN).fill(-1),info=[],[gx,gy]=zGate(),isF=(x,y)=>{const o=z.o[x+','+y];return o&&o.k==='fence'};
+  for(let y=r[1];y<=r[3];y++)for(let x=r[0];x<=r[2];x++){if(id[y*ZN+x]>=0||isF(x,y))continue;const n=info.length,tiles=[],st=[[x,y]];id[y*ZN+x]=n;let edge=false;
+    while(st.length){const[a,b]=st.pop();tiles.push([a,b]);if(a===r[0]||a===r[2]||b===r[1]||b===r[3]||(a===gx&&b===gy))edge=true;
+      for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+dx,Y=b+dy;if(X<r[0]||X>r[2]||Y<r[1]||Y>r[3]||id[Y*ZN+X]>=0||isF(X,Y))continue;id[Y*ZN+X]=n;st.push([X,Y])}}
+    info.push({n:tiles.length,tiles,enc:!edge})}
+  return ZRG={sig,id,info}}
+function zPenOf(z,x,y){if(!zIn(z,x,y))return-1;const R=zRegions(z),i=R.id[y*ZN+x];return i>=0&&R.info[i].enc?i:-1}
+function zFenceLine(a,b){const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]),o=[];
+  for(let x=x0;x<=x1;x++){o.push([x,y0]);if(y1>y0)o.push([x,y1])}for(let y=y0+1;y<y1;y++){o.push([x0,y]);if(x1>x0)o.push([x1,y])}return o}
+function zFenceOk(z,X,Y){return zIn(z,X,Y)&&!z.o[X+','+Y]&&!z.a.some(a=>a.x===X&&a.y===Y)&&z.t[Y*ZN+X]!=='water'}
+function zFenceRect(z,a,b){const L=zFenceLine(a,b);let n=0,skip=0;for(const[X,Y]of L){if(!zFenceOk(z,X,Y)){skip++;continue}if(z.coins<ZO.fence.p)break;z.coins-=ZO.fence.p;z.o[X+','+Y]={k:'fence'};n++}
+  save();zRefreshTop();toast(n?`울타리 ${n}칸 · 🪙${n*ZO.fence.p}${skip?` · ${skip}칸은 막혀서 건너뜀`:''}`:'놓을 자리가 없어요')}
 function zGate(){return[ZN/2|0,ZN-1]}
 function zLinked(z){const[gx,gy]=zGate(),seen=new Set();if(zTile(z,gx,gy)!=='path')return seen;const st=[[gx,gy]];seen.add(gx+','+gy);
   while(st.length){const[x,y]=st.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,k=X+','+Y;if(!seen.has(k)&&zTile(z,X,Y)==='path'){seen.add(k);st.push([X,Y])}}}return seen}
 function zEcon(z){const LK=zLinked(z);
   let ap=0,shop=0,feed=0,path=0;const shops={snack:0,gift:0};
   let lonely=0;for(const k in z.o){const d=ZO[z.o[k].k];if(!d)continue;ap+=d.ap;if(d.shop){const[X,Y]=k.split(',').map(Number);const onPath=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>LK.has((X+a)+','+(Y+b)));if(!onPath)lonely++;else if(shops[z.o[k].k]<3){shop+=d.shop;shops[z.o[k].k]++}}if(z.o[k].k==='feeder')feed++}
-  ap=Math.min(ap,10+z.a.length*6);
+  ap=Math.min(ap,10+z.a.length*6);{const pens=new Set();for(const a of z.a){const p=zPenOf(z,a.x,a.y);if(p>=0)pens.add(p)}ap+=pens.size*2}
   let hsum=0;for(const a of z.a){const hp=zHappy(z,a).h;hsum+=hp;ap+=Math.round((AN[a.id]&&AN[a.id].st==='myth'?20:ZGRADE(a.grade))*(.5+hp/100));if(zHas(a,'사람 좋아함')||zHas(a,'애교쟁이')||zHas(a,'사진 모델'))ap+=2}
   const happy=z.a.length?Math.round(hsum/z.a.length):0;
   path=LK.size;let loose=0;for(let i=0;i<z.t.length;i++)if(z.t[i]==='path'&&zIn(z,i%ZN,i/ZN|0))loose++;loose-=path;
@@ -1255,7 +1272,7 @@ function zStep(z,dt,t){
     const fast=zHas(e.a,'달리기광')||(e.a.trait==='장난꾸러기')?1.8:1;e.sleep=zHas(e.a,'잠꾸러기')&&((t/9000+e.bob)%3)<1.3;if(e.sleep)continue;
     if(d>.02){const s=Math.min(d,dt*.0012*fast);e.fx+=dx/d*s;e.fy+=dy/d*s;const[sx]=zRot(dx,dy,z.rot||0);const sxp=sx-zRot(0,0,z.rot||0)[0];e.flip=((dx-dy)*(z.rot%2?-1:1))*(z.rot>=2?-1:1)<0}
     else if((e.t-=dt)<0){e.t=1500+Math.random()*3500;const opts=[];
-      const R=zHas(e.a,'방랑자')||zHas(e.a,'달리기광')?4:2;for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const X=e.a.x+i,Y=e.a.y+j;if(zBlocked(z,X,Y,fam))continue;opts.push([X,Y]);if((zHas(e.a,'사람 좋아함')||zHas(e.a,'인사쟁이')||zHas(e.a,'안기기 좋아함'))&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>zTile(z,X+a,Y+b)==='path'))opts.push([X,Y],[X,Y],[X,Y])}
+      const RG=zRegions(z),home=RG.id[e.a.y*ZN+e.a.x];const R=zHas(e.a,'방랑자')||zHas(e.a,'달리기광')?4:2;for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const X=e.a.x+i,Y=e.a.y+j;if(zBlocked(z,X,Y,fam))continue;if(zIn(z,X,Y)&&RG.id[Y*ZN+X]!==home)continue;{let bad=false;for(let s=1;s<6;s++){const q=s/6,px=Math.floor(e.fx+(X+.5-e.fx)*q),py=Math.floor(e.fy+(Y+.5-e.fy)*q);if(zBlocked(z,px,py,fam)){bad=true;break}}if(bad)continue}opts.push([X,Y]);if((zHas(e.a,'사람 좋아함')||zHas(e.a,'인사쟁이')||zHas(e.a,'안기기 좋아함'))&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>zTile(z,X+a,Y+b)==='path'))opts.push([X,Y],[X,Y],[X,Y])}
       if(opts.length){const[X,Y]=opts[Math.random()*opts.length|0];e.tx=X+.3+Math.random()*.4;e.ty=Y+.3+Math.random()*.4}}}
   // 손님
   const e=zEcon(z),want=Math.min(30,Math.ceil(e.vis/20)),LKp=zLinked(z),paths=[...LKp].map(k=>k.split(',').map(Number));
@@ -1283,7 +1300,7 @@ function renderZoo(){
   const z=ZOO();const got=zTick(z);if(got&&(got.gain||got.cost)){ZV.msg=`지난 ${got.hours?got.hours+'시간':'잠깐'} 동안 손님 ${got.v}명 · 수입 +${got.gain} · 사료비 −${got.cost}${got.hungry?' · 코인이 모자라 동물들이 배고파요':''}`}save();
   document.body.classList.add('zoo-mode');$('#nav').hidden=true;
   const ad=zAdoptable(),is3=z3Can(),sel=ZV.sel&&z.a.find(a=>a.u===ZV.sel);
-  const sheet=ZV.help?zHelpPanel(z):ZV.mode==='build'?zBuildPanel(z):ZV.mode==='animals'?zAnimalPanel(z,ad):sel?zLookPanel(z):'';
+  if(ZV.penAt&&zPenOf(z,...ZV.penAt)<0)ZV.penAt=null;const sheet=ZV.help?zHelpPanel(z):ZV.mode==='build'?zBuildPanel(z):ZV.mode==='animals'?zAnimalPanel(z,ad):sel?zLookPanel(z):ZV.penAt?zPenPanel(z):'';
   const cb=(a,l,t)=>`<button class="zb" data-act="${a}" aria-label="${l}">${t}</button>`;
   mount(`<div class="zw ${is3?'z3':'z2'}" id="zw">
     <canvas id="zc" class="${is3?'zc3':'zc2'}"></canvas>
@@ -1305,10 +1322,17 @@ function zLookPanel(z){const s=ZV.sel&&z.a.find(a=>a.u===ZV.sel);if(!s)return'';
    <div class="small" style="margin:8px 0 4px">만족도 <b>${hp.h}</b> ${hp.h>=75?'😊':hp.h>=50?'🙂':'😟'}${hp.why.length?`<span class="muted"> · ${hp.why.slice(0,2).join(' · ')}</span>`:''}</div>
    ${s.trait||(s.habits&&s.habits.length)?`<div class="small">${s.trait?`<b>${s.trait}</b> 성격`:''}${(s.habits||[]).map(h=>` · ${esc(h)}: ${esc(zHabitTxt(h))}`).join('')}</div>`:''}${s.life?`<div class="small muted">${esc(s.life)}</div>`:''}
    <div class="row" style="gap:8px;margin-top:10px"><button class="zchip" data-act="z-pet" data-u="${s.u}">🤚 쓰다듬기</button><button class="zchip" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="zchip" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`}
+function zPenPanel(z){const R=zRegions(z),i=zPenOf(z,...ZV.penAt);if(i<0)return'';const I=R.info[i],cnt={},obj={};for(const[x,y]of I.tiles){const t=z.t[y*ZN+x];cnt[t]=(cnt[t]||0)+1;const o=z.o[x+','+y];if(o)obj[o.k]=(obj[o.k]||0)+1}
+  const an=z.a.filter(a=>R.id[a.y*ZN+a.x]===i),fl=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`${ZT[k].n} ${Math.round(cnt[k]/I.n*100)}%`).join(' · ');
+  const tips=[];if((cnt.water||0)>=4)tips.push('🐟 물 동물이 살 수 있어요');if((cnt.snow||0)>=4)tips.push('❄️ 추운 곳 동물이 좋아해요');if((cnt.sand||0)>=4)tips.push('🏜️ 날렵한 동물이 좋아해요');if((obj.tree||0)+(obj.pine||0)+(obj.perch||0)>=2)tips.push('🌳 새가 앉을 곳이 있어요');if(!obj.feeder)tips.push('먹이통을 놓으면 더 좋아해요');if(I.n<9)tips.push('조금 좁아요. 9칸 이상이 좋아요');
+  return`<div class="zsh-h"><div><b style="font-size:17px">🏡 우리</b> <span class="small muted">${I.n}칸 · 동물 ${an.length}</span></div><button class="zx" data-act="z-unpen" aria-label="닫기">✕</button></div>
+   <div class="small" style="margin:6px 0 2px">바닥: ${fl}</div>${Object.keys(obj).length?`<div class="small muted">${Object.keys(obj).map(k=>ZO[k].n+' '+obj[k]).join(' · ')}</div>`:''}
+   ${tips.length?`<div class="small" style="margin-top:6px">${tips.join('<br>')}</div>`:''}
+   ${an.length?`<div style="margin-top:6px">${an.map(a=>{const hp=zHappy(z,a).h;return`<div class="run" style="margin:4px 0">${spr(a.id,'',null,a.grade)}<div style="flex:1"><b>${esc(a.name)}</b> · ${AN[a.id].n}<div class="small muted">만족도 ${hp} ${hp>=75?'😊':hp>=50?'🙂':'😟'}</div></div><button class="zchip" data-act="z-find" data-u="${a.u}">보기</button></div>`}).join('')}</div>`:'<p class="small muted" style="margin:6px 0 0">아직 사는 동물이 없어요. 동물 탭에서 데려와 이 우리 안을 누르세요.</p>'}`}
 function zBuildPanel(z){if(ZPTAB==='land')return zLandPanel(z);const items=ZPAL[ZPTAB];
   return`<div class="zcats">${Object.keys(ZPAL).map(k=>`<button class="zchip ${ZPTAB===k?'on':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}<button class="zchip ${ZV.tool==='erase'?'bad':''}" data-act="z-tool" data-k="erase">지우기</button></div>
    <div class="zitems">${items.map(k=>{const d=ZT[k]||ZO[k],on=ZV.tool===k;return`<button class="zit ${on?'on':''}" data-act="z-tool" data-k="${k}"><img src="${zic(k)}" alt="" width="56" height="48"><b>${d.n}</b><span>${d.p?'🪙'+d.p:'무료'}${d.ap?' · ✨'+d.ap:''}</span></button>`}).join('')}</div>
-   <p class="small muted" style="margin:6px 2px 0">${ZV.tool==='erase'?'지울 곳을 누르세요. 값의 절반을 돌려받아요.':ZV.tool?(ZT[ZV.tool]?'땅을 누르거나 끌면서 칠하세요.':'놓을 곳을 누르세요.'):'놓을 것을 고르세요. 가게는 종류마다 3개까지.'}</p>`}
+   <p class="small muted" style="margin:6px 2px 0">${ZV.tool==='erase'?'지울 곳을 누르거나 끌어서 지워요. 값의 절반을 돌려받아요.':ZV.tool==='fence'?'끌면 네모 울타리가 그려져요. 빙 둘러싸면 우리가 돼요.':ZV.tool?(ZT[ZV.tool]?'땅을 누르거나 끌면서 칠하세요.':'놓을 곳을 누르세요.'):'놓을 것을 고르세요. 가게는 종류마다 3개까지.'}</p>`}
 function zLandPanel(z){const I=zExpInfo(z);const cats=`<div class="zcats">${Object.keys(ZPALN).map(k=>`<button class="zchip ${ZPTAB===k?'on':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}</div>`;
   return cats+`<p class="small" style="margin:4px 2px 8px">지금 땅 <b>${I.w}×${I.h}칸</b> · 최대 ${ZN}×${ZN}칸</p><div class="zitems">${Object.keys(ZEXP).map(d=>{const o=I.o[d];return`<button class="zit" style="flex-basis:104px" data-act="z-expand" data-d="${d}" ${o?'':'disabled'}><span style="font-size:24px;color:#1f3326">${ZEXP[d][1]}</span><b>${ZEXP[d][0]} ${o?o.n+'줄':'끝'}</b><span>${o?'🪙'+o.cost:'더 못 넓혀요'}</span></button>`}).join('')}</div><p class="small muted" style="margin:6px 2px 0">넓힐수록 값이 올라요. 새 땅은 풀밭으로 열려요.</p>`}
 function zAnimalPanel(z,ad){
@@ -1362,6 +1386,7 @@ function zoAct(A,b){const z=ZOO();
   else if(A==='z-help'){ZV.help=!ZV.help;renderZoo()}
   else if(A==='z-msgx'){ZV.msg='';renderZoo()}
   else if(A==='z-unsel'){ZV.sel=null;renderZoo()}
+  else if(A==='z-unpen'){ZV.penAt=null;renderZoo()}
   else if(A==='z-pet'){zPet(z,b.dataset.u)}
   else if(A==='z-cancel'){ZV.place=null;ZV.hover=null;renderZoo()}
   else if(A==='z-adopt'){const r=zQueue().find(r=>zsig(r)===b.dataset.s);if(!r)return;ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,trait:r.trait,habits:r.habits,sig:zsig(r)};ZV.mode='look';ZV.sel=null;renderZoo();window.scrollTo(0,0)}
@@ -1504,8 +1529,7 @@ function z3Build(z){const m=[],w=[],r=z3Rng(20261219),B=Z3B,[gx,gy]=zGate();Z3LA
     else if(k==='snow'){z3Box(m,x0+.3+r()*.4,B,z0+.3+r()*.4,.4,.06,.34,[.97,.99,1]);}}
   // 둘레 울타리 + 입구 문
   const post=(x,z)=>{z3Box(m,x,B,z,.1,.62,.1,'#7b5a3c');z3Box(m,x,B+.62,z,.14,.05,.14,'#5f4430')};const rail=(x,z,lx,lz)=>{for(const h of[.2,.45])z3Box(m,x,B+h,z,lx,.06,lz,'#a17a52')};
-  for(let i=X0;i<=X1;i++){post(i,Y0-.1);if(i<gx||i>gx+1)post(i,Y1+.1)}for(let j=Y0;j<=Y1;j++){post(X0-.1,j);post(X1+.1,j)}
-  for(let i=X0;i<X1;i++){rail(i+.5,Y0-.1,1,.05);if(i!==gx)rail(i+.5,Y1+.1,1,.05)}for(let j=Y0;j<Y1;j++){rail(X0-.1,j+.5,.05,1);rail(X1+.1,j+.5,.05,1)}
+  // (둘레 울타리 없음: 사용자가 직접 울타리로 우리를 만듦)
   // 넓힐 수 있는 쪽에 팻말
   const sign=(x,zz)=>{z3Box(m,x,0,zz,.08,.7,.08,'#7b5a3c');z3Box(m,x,.5,zz,.6,.34,.06,'#e8c46a');z3Box(m,x,.62,zz+.035,.08,.12,.01,'#7b5a3c');z3Box(m,x,.62,zz+.035,.26,.04,.01,'#7b5a3c')};
   if(X0>0)sign(X0-1.4,(Y0+Y1)/2);if(X1<ZN)sign(X1+1.4,(Y0+Y1)/2);if(Y0>0)sign((X0+X1)/2,Y0-1.4);
@@ -1555,8 +1579,8 @@ function z3Person(c){if(Z3.ppl[c])return Z3.ppl[c];const m=[],hair=['#4a3326','#
 function z3Misc(){if(Z3.misc.ok)return Z3.misc;const sh=[];z3Disc(sh,0,0,1,1,0,[0,0,0],16);const cur=[],bad=[];
   for(const[mm,c]of[[cur,[1,1,1]],[bad,[.91,.35,.29]]]){z3Box(mm,.5,0,.04,1,.03,.08,c);z3Box(mm,.5,0,.96,1,.03,.08,c);z3Box(mm,.04,0,.5,.08,.03,1,c);z3Box(mm,.96,0,.5,.08,.03,1,c)}
   const mk=[];z3Box(mk,0,0,0,.12,.12,.12,'#ffd54a');z3Box(mk,0,.12,0,.06,.06,.06,'#ffd54a');const ht=[];[[-1,2],[1,2],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,0],[0,0],[1,0],[0,-1]].forEach(([a,b])=>z3Box(ht,a*.03,b*.03,0,.03,.03,.03,'#f06a8a'));
-  const gw=[];z3Disc(gw,0,0,1,1,0,[1,.82,.45],18);const zz=[];[[0,2],[1,2],[2,2],[1,1],[0,0],[1,0],[2,0]].forEach(([a,b])=>z3Box(zz,a*.03,b*.03,0,.03,.03,.03,'#ffffff'));
-  Z3.misc={ok:1,sh:z3Buf(sh),cur:z3Buf(cur),bad:z3Buf(bad),mk:z3Buf(mk),ht:z3Buf(ht),zz:z3Buf(zz),glow:z3Buf(gw)};return Z3.misc}
+  const fl=[];z3Top(fl,0,0,1,1,0,[1,.95,.55]);const gw=[];z3Disc(gw,0,0,1,1,0,[1,.82,.45],18);const zz=[];[[0,2],[1,2],[2,2],[1,1],[0,0],[1,0],[2,0]].forEach(([a,b])=>z3Box(zz,a*.03,b*.03,0,.03,.03,.03,'#ffffff'));
+  Z3.misc={ok:1,sh:z3Buf(sh),cur:z3Buf(cur),bad:z3Buf(bad),mk:z3Buf(mk),ht:z3Buf(ht),zz:z3Buf(zz),glow:z3Buf(gw),fill:z3Buf(fl)};return Z3.misc}
 
 /* ---- 그리기 ---- */
 function z3Frame(z,t){const gl=Z3.gl,cv=Z3.cv;if(!gl)return;const L=Z3.L;const dtF=Math.min(100,t-(Z3.lt||t));Z3.lt=t;
@@ -1599,10 +1623,13 @@ function z3Frame(z,t){const gl=Z3.gl,cv=Z3.cv;if(!gl)return;const L=Z3.L;const d
   // 손님
   for(const p of ZV.ppl){const vx=p.fx-(p.px??p.fx),vz=p.fy-(p.pz??p.fy);p.px=p.fx;p.pz=p.fy;if(Math.hypot(vx,vz)>.0003)p.yaw=Math.atan2(vx,vz);const mv=Math.hypot(vx,vz)>.0003;
     z3Draw(z3Person(p.c),z3Model(p.fx,Z3B+(mv?Math.abs(Math.sin(t/120+p.c.length))*.03:0),p.fy,p.yaw||0,1.15));sh.push([p.fx,p.fy,.13,Z3B+.004])}
+  // 울타리 미리보기·우리 강조
+  if(ZV.fprev)for(const[X,Y]of ZV.fprev)z3Draw(zFenceOk(z,X,Y)?ms.cur:ms.bad,z3Model(X,Z3B+.01,Y,0,1),{f:1});
   // 커서
   if(ZV.hover){const[X,Y]=ZV.hover;if(zTile(z,X,Y))z3Draw(ZV.hoverBad?ms.bad:ms.cur,z3Model(X,Z3B+.01,Y,0,1),{f:1})}
   // 그림자·물(반투명)
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  if(ZV.penAt){const RG=zRegions(z),pi=zPenOf(z,...ZV.penAt);if(pi>=0){const a=.16+.06*Math.sin(t/300);for(const[X,Y]of RG.info[pi].tiles)z3Draw(ms.fill,z3Model(X,Z3B+.012,Y,0,1),{f:1,a})}}
   for(const[x,y2,rr,yy]of sh){const M=z3Model(x,yy,y2,0,1);M[0]=rr;M[10]=rr*.6;z3Draw(ms.sh,M,{f:1,a:.2})}
   z3Draw(Z3.wat,null,{w:1,a:.84});
   if(Z3.night>.05){gl.blendFunc(gl.SRC_ALPHA,gl.ONE);for(const[x,y,zz]of Z3LAMP){const M=z3Model(x,(y>1.2?0:Z3B)+.006,zz,0,1);M[0]=1.5;M[10]=1.5;z3Draw(ms.glow,M,{f:1,a:.32*Z3.night})}}
@@ -1622,8 +1649,8 @@ function z3Mount(z){const cv=$('#zc');if(!cv)return false;if(!Z3.gl||Z3.cv!==cv)
     Z3.tx-=(Z3.r[0]*dx)*k;Z3.tz-=(Z3.r[2]*dx)*k;Z3.tx-=fx*dy*k*sp;Z3.tz-=fz*dy*k*sp};
   cv.oncontextmenu=e=>e.preventDefault();
   cv.onpointerdown=ev=>{cv.setPointerCapture(ev.pointerId);const[sx,sy]=pos(ev);Z3.ptr.set(ev.pointerId,{x:sx,y:sy,x0:sx,y0:sy});
-    if(Z3.ptr.size===2){const[a,b]=[...Z3.ptr.values()];Z3.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),dist:Z3.dist,yaw:Z3.yaw,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};ZV.drag=null;return}
-    ZV.drag={moved:false,rot:ev.button===2||ev.shiftKey,paint:!!(ZV.mode==='build'&&ZV.tool),t0:performance.now()};if(ZV.drag.paint)zApply(z,tile(ev),true)};
+    if(Z3.ptr.size===2){ZV.fprev=null;const[a,b]=[...Z3.ptr.values()];Z3.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),dist:Z3.dist,yaw:Z3.yaw,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};ZV.drag=null;return}
+    ZV.drag={moved:false,rot:ev.button===2||ev.shiftKey,paint:!!(ZV.mode==='build'&&ZV.tool),t0:performance.now()};if(ZV.drag.paint&&ZV.tool==='fence'){ZV.drag.fs=tile(ev);ZV.fprev=[ZV.drag.fs]}else if(ZV.drag.paint)zApply(z,tile(ev),true)};
   cv.onpointermove=ev=>{const p=Z3.ptr.get(ev.pointerId);const[sx,sy]=pos(ev);
     if(!p){if(ev.pointerType==='mouse'){const w=tile(ev);ZV.hover=(ZV.mode==='build'&&ZV.tool)||ZV.place?w:null;ZV.hoverBad=ZV.place?zBlocked(z,w[0],w[1],AN[ZV.place.id].fam):false}return}
     const dx=sx-p.x,dy=sy-p.y;p.x=sx;p.y=sy;
@@ -1631,18 +1658,18 @@ function z3Mount(z){const cv=$('#zc');if(!cv)return false;if(!Z3.gl||Z3.cv!==cv)
       Z3.gd=null;Z3.gy=null;Z3.dist=Math.max(5,Math.min(62,Z3.pinch.dist*Z3.pinch.d/Math.max(20,d)));Z3.yaw=Z3.pinch.yaw-(ang-Z3.pinch.ang);pan(mx-Z3.pinch.mx,my-Z3.pinch.my);Z3.pinch.mx=mx;Z3.pinch.my=my;return}
     const d=ZV.drag;if(!d)return;const w=tile(ev);ZV.hover=(ZV.mode==='build'&&ZV.tool)||ZV.place?w:null;ZV.hoverBad=ZV.place?zBlocked(z,w[0],w[1],AN[ZV.place.id].fam):false;
     if(Math.abs(sx-p.x0)+Math.abs(sy-p.y0)>7)d.moved=true;
-    if(d.paint&&ZT[ZV.tool]){zApply(z,w,false);return}if(d.paint)return;
+    if(d.fs){ZV.fprev=zFenceLine(d.fs,w);return}if(d.paint&&(ZT[ZV.tool]||ZV.tool==='erase')){zApply(z,w,false);return}if(d.paint)return;
     if(d.rot){Z3.gy=null;Z3.gp=null;Z3.yaw-=dx*.008;Z3.pitch=Math.max(.42,Math.min(1.35,Z3.pitch+dy*.006))}else if(d.moved)pan(dx,dy)};
   const up=ev=>{const p=Z3.ptr.get(ev.pointerId);Z3.ptr.delete(ev.pointerId);if(Z3.ptr.size<2)Z3.pinch=null;const d=ZV.drag;if(!p)return;
-    if(Z3.ptr.size){ZV.drag=null;return}ZV.drag=null;if(!d)return;if(d.paint){save();zRefreshTop();return}if(d.moved||d.rot)return;z3Tap(z,ev,tile(ev))};
+    if(Z3.ptr.size){ZV.drag=null;ZV.fprev=null;return}ZV.drag=null;if(!d)return;if(d.fs){const L=ZV.fprev||[d.fs];ZV.fprev=null;if(L.length<=1){zApply(z,d.fs,true);save();zRefreshTop()}else zFenceRect(z,d.fs,tile(ev));return}if(d.paint){save();zRefreshTop();return}if(d.moved||d.rot)return;z3Tap(z,ev,tile(ev))};
   cv.onpointerup=up;cv.onpointercancel=ev=>{Z3.ptr.delete(ev.pointerId);Z3.pinch=null;ZV.drag=null};
   cv.onpointerleave=ev=>{if(ev.pointerType==='mouse')ZV.hover=null};
   cv.onwheel=ev=>{ev.preventDefault();Z3.gd=Math.max(5,Math.min(62,(Z3.gd??Z3.dist)*(ev.deltaY>0?1.12:.89)))};
   return true}
-function z3Tap(z,ev,[X,Y]){if(ZV.place||(ZV.mode==='build'&&ZV.tool)){zTap(z,[X,Y],ev,Z3.cv);return}
+function z3Tap(z,ev,XY){const[X,Y]=XY;if(ZV.place||(ZV.mode==='build'&&ZV.tool)){zTap(z,XY,ev,Z3.cv);return}
   const b=Z3.cv.getBoundingClientRect(),sx=ev.clientX-b.left,sy=ev.clientY-b.top;let best=null,bd=46;
   for(const e of zEnts(z)){const o=Z3.anim[e.a.id];const p=z3Proj(e.fx,Z3B+(o?o.h*.5:.4),e.fy);if(!p)continue;const d=Math.hypot(p[0]-sx,p[1]-sy);if(d<bd){bd=d;best=e}}
-  ZV.tapped=true;if(best&&ZV.sel===best.a.u){zPet(z,best.a.u);return}ZV.sel=best?best.a.u:null;if(best){ZV.mode='look';if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
+  ZV.tapped=true;if(best&&ZV.sel===best.a.u){zPet(z,best.a.u);return}ZV.sel=best?best.a.u:null;ZV.penAt=!best&&ZV.mode==='look'&&zPenOf(z,X,Y)>=0?[X,Y]:null;if(best){ZV.mode='look';if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
   zRefreshLook()}
 function z3Focus(x,y,keep){Z3.gt=[x,y];if(!keep)Z3.gd=Math.min(Z3.dist,10)}
 function z3Photo(){if(!Z3.gl||!Z3.on)return null;const z=ZOO();z3Frame(z,performance.now());try{return Z3.cv.toDataURL('image/png')}catch(e){return null}}
