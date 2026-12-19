@@ -57,6 +57,49 @@ body.title-mode header{display:none}body.title-mode main{padding:0;gap:0}body.ti
 @media (prefers-reduced-motion:reduce){.startbtn .shine{animation:none;display:none}}
 @media (min-width:600px){body.title-mode{background:#4f9bbf}}
 
+
+/* ---- 동물원 전체 화면 ---- */
+body.zoo-mode header,body.zoo-mode #nav{display:none!important}
+body.zoo-mode main{padding:0;gap:0;max-width:none}
+body.zoo-mode{overflow:hidden;overscroll-behavior:none}
+.zw{position:fixed;inset:0;background:linear-gradient(#a9d6ef 0%,#d4ebf5 50%,#dfeee0 100%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.zc3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.zc2{display:block;width:min(100%,720px);height:auto;margin:calc(64px + env(safe-area-inset-top)) auto 0;image-rendering:pixelated;touch-action:none}
+.zhud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px 0;pointer-events:none}
+.zhud>*{pointer-events:auto}
+.zpills{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.zpill{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 11px;border-radius:17px;background:rgba(255,251,240,.94);color:#1f3326;font-size:14px;box-shadow:0 2px 0 rgba(31,51,38,.18);white-space:nowrap}
+.zpill b{font-size:15px}.zpill small{color:#6b7a70;font-size:11px}
+.zpill.zwarn{background:#fff0e6;color:#b6452c;font-size:12px}
+.zb{width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0;border-radius:14px;background:rgba(255,251,240,.94);color:#1f3326;font-size:18px;font-weight:700;box-shadow:0 3px 0 rgba(31,51,38,.2);cursor:pointer;display:grid;place-items:center}
+.zb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(31,51,38,.2)}
+.zback{font-size:26px;line-height:1}
+.zcam{position:absolute;right:10px;top:calc(62px + env(safe-area-inset-top));display:grid;gap:8px}
+.zmsg{position:absolute;left:10px;right:62px;top:calc(62px + env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;background:rgba(31,51,38,.88);color:#fff;border-radius:14px;padding:9px 10px 9px 12px;font-size:13px;line-height:1.45}
+.zmsg span{flex:1}
+.zx{border:0;background:transparent;color:inherit;font-size:16px;width:28px;height:28px;min-height:28px;margin:0;padding:0;cursor:pointer;opacity:.75}
+.zplace{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));background:rgba(31,51,38,.9);color:#fff;border-radius:14px;padding:10px 12px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zplace .zchip{background:rgba(255,255,255,.16);color:#fff;border-color:transparent}
+.zhint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:rgba(255,251,240,.92);color:#3d4a40;border-radius:16px;padding:7px 14px;font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 rgba(31,51,38,.15)}
+.ztabs{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;background:rgba(255,251,240,.96);border-radius:22px;padding:6px;box-shadow:0 4px 0 rgba(31,51,38,.2);max-width:520px;margin:0 auto}
+.ztabs button{position:relative;border:0;margin:0;min-height:52px;height:52px;border-radius:16px;background:transparent;color:#3d4a40;font:inherit;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0 4px}
+.ztabs button span{font-size:18px;line-height:1}
+.ztabs button.on{background:#1f4d2b;color:#fff}
+.zdot{position:absolute;top:6px;right:12px;width:8px;height:8px;border-radius:50%;background:#e8584a}
+.zsheet{position:absolute;left:8px;right:8px;bottom:calc(82px + env(safe-area-inset-bottom));max-height:min(46dvh,420px);overflow:auto;background:rgba(255,251,240,.98);border-radius:22px;padding:12px 14px;box-shadow:0 6px 24px rgba(20,40,30,.22);max-width:520px;margin:0 auto;-webkit-overflow-scrolling:touch;animation:zup .18s ease-out}
+@keyframes zup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.zsheet.zs-build{padding:10px 10px 8px}
+.zsh-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.zchip{border:1.5px solid #d8d2c2;background:#fff;color:#1f3326;border-radius:16px;min-height:34px;height:34px;padding:0 12px;margin:0;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.zchip.on{background:#1f4d2b;border-color:#1f4d2b;color:#fff}.zchip.bad{background:#e8584a;border-color:#e8584a;color:#fff}
+.zcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.zitems{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.zit{flex:0 0 78px;border:2px solid #e3ddcc;background:#fff;border-radius:14px;padding:4px 2px 6px;color:#1f3326;font:inherit;font-size:12px;cursor:pointer;scroll-snap-align:start;margin:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.zit.on{border-color:#1f4d2b;background:#eef6ea}
+.zit img{image-rendering:pixelated}.zit span{color:#6b7a70;font-size:11px}
+.zsheet .run{margin:6px 0}
+@media (min-width:700px){.zsheet{left:auto;right:16px;width:400px;bottom:calc(88px + env(safe-area-inset-bottom))}.ztabs{left:50%;right:auto;transform:translateX(-50%);width:480px}}
+body.zoo-mode #toast{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -1228,38 +1271,38 @@ function zQueue(){const q=META.zooQ||(META.zooQ=[]);if(!META.zooQmig){for(const 
 function zAdoptable(){const z=ZOO();return zQueue().filter(r=>AN[r.animal]&&!z.taken[zsig(r)])}
 function renderZoo(){
   const z=ZOO();const got=zTick(z);if(got&&(got.gain||got.cost)){ZV.msg=`지난 ${got.hours?got.hours+'시간':'잠깐'} 동안 손님 ${got.v}명 · 수입 +${got.gain} · 사료비 −${got.cost}${got.hungry?' · 코인이 모자라 동물들이 배고파요':''}`}save();
-  $('#nav').hidden=!RUN;$('#hdr-sub').textContent='내 동물원';
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
-  const e=zEcon(z),ad=zAdoptable();
-  mount(`<section class="card" style="padding:12px"><div id="ztop">${zTopHTML(z)}</div>
-    ${ZV.msg?`<p class="small" style="margin:8px 0 0;background:var(--bg);border-radius:10px;padding:8px 10px">${esc(ZV.msg)}</p>`:''}
-  </section>
-  <section class="card" style="padding:0;overflow:hidden;position:relative">
-    <canvas id="zc" style="${z3Can()?'display:block;width:100%;height:min(68dvh,660px);touch-action:none;background:linear-gradient(#b9def3 0%,#dceef6 55%,#e4f1e6 100%)':'display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;background:#cfe8f2'}"></canvas>
-    <div style="position:absolute;right:8px;top:8px;display:grid;gap:6px">
-      <button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-rot" aria-label="시점 돌리기">↻</button>
-      <button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-zoom" aria-label="확대 바꾸기">${z3Can()?'🔍':z.zoom===2?'－':'＋'}</button>${z3Can()?`<button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-top" aria-label="위에서 보기">⬇</button>`:''}
-      <button class="ghost" style="margin:0;width:40px;height:40px;min-height:40px;padding:0" data-act="z-photo" aria-label="사진 저장">📷</button></div>
-    ${ZV.place?`<div style="position:absolute;left:8px;right:56px;bottom:8px;background:rgba(20,32,26,.88);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px">${AN[ZV.place.id].n}를 풀어 둘 자리를 누르세요${AN[ZV.place.id].fam==='water'?' · 물 위에만':AN[ZV.place.id].fam==='wing'?'':' · 물 밖에'} <button class="ghost" style="margin:0 0 0 6px;min-height:30px;height:30px;padding:0 10px;color:#fff" data-act="z-cancel">취소</button></div>`:''}
-  </section>
-  <section class="card" style="padding:12px">
-    <div class="tabs-h">${[['look','둘러보기'],['build','꾸미기'],['animals','동물 '+z.a.length+(ad.length?' · 새 '+ad.length:'')]].map(([k,n])=>`<button class="${ZV.mode===k?'on':''}" data-act="z-mode" data-k="${k}">${n}</button>`).join('')}</div>
-    ${ZV.mode==='build'?zBuildPanel(z):ZV.mode==='animals'?zAnimalPanel(z,ad):zLookPanel(z)}
-  </section>
-  ${RUN?'':`<section class="card"><button class="ghost" data-act="z-exit">시작 화면으로</button></section>`}`);
+  document.body.classList.add('zoo-mode');$('#nav').hidden=true;
+  const ad=zAdoptable(),is3=z3Can(),sel=ZV.sel&&z.a.find(a=>a.u===ZV.sel);
+  const sheet=ZV.help?zHelpPanel(z):ZV.mode==='build'?zBuildPanel(z):ZV.mode==='animals'?zAnimalPanel(z,ad):sel?zLookPanel(z):'';
+  const cb=(a,l,t)=>`<button class="zb" data-act="${a}" aria-label="${l}">${t}</button>`;
+  mount(`<div class="zw ${is3?'z3':'z2'}" id="zw">
+    <canvas id="zc" class="${is3?'zc3':'zc2'}"></canvas>
+    <div class="zhud"><button class="zb zback" data-act="z-exit" aria-label="${RUN?'키우기로 돌아가기':'시작 화면으로'}">‹</button><div class="zpills" id="ztop">${zTopHTML(z)}</div>${cb('z-help','도움말','?')}</div>
+    <div class="zcam">${cb('z-rot','시점 돌리기','↻')}${cb('z-zoom','가까이/멀리',is3?'🔍':z.zoom===2?'－':'＋')}${is3?cb('z-top','위에서 보기','⬇')+cb('z-tod','시간 바꾸기',ZV.tod==null?'🕒':ZV.tod<12?'☀️':ZV.tod<20?'🌇':'🌙'):''}${cb('z-photo','사진 저장','📷')}</div>
+    ${ZV.msg?`<div class="zmsg"><span>${esc(ZV.msg)}</span><button class="zx" data-act="z-msgx" aria-label="닫기">✕</button></div>`:''}
+    ${ZV.place?`<div class="zplace">${AN[ZV.place.id].n}를 풀어 둘 자리를 누르세요${AN[ZV.place.id].fam==='water'?' · 물 위에만':AN[ZV.place.id].fam==='wing'?'':' · 물 밖에'} <button class="zchip" data-act="z-cancel">취소</button></div>`:''}
+    ${sheet?`<div class="zsheet ${ZV.mode==='build'&&!ZV.help?'zs-build':''}">${sheet}</div>`:(!ZV.place&&!ZV.tapped&&z.a.length?`<div class="zhint">동물을 눌러 보세요 · 끌어서 이동 · 두 손가락으로 확대</div>`:'')}
+    <div class="ztabs">${[['look','둘러보기','👀'],['build','꾸미기','🔨'],['animals','동물 '+z.a.length+(ad.length?' · 새 '+ad.length:''),'🐾']].map(([k,n,i])=>`<button class="${ZV.mode===k&&!ZV.help?'on':''}" data-act="z-mode" data-k="${k}"><span>${i}</span>${n}${k==='animals'&&ad.length?'<i class="zdot"></i>':''}</button>`).join('')}</div>
+  </div>`);
   zMount(z)}
-function zLookPanel(z){const s=ZV.sel&&z.a.find(a=>a.u===ZV.sel);
-  if(s)return`<div class="run" style="margin-top:10px">${spr(s.id,'',null,s.grade)}<div style="flex:1"><b>${esc(s.name)}</b> · ${AN[s.id].n} · <b>${gradeName(s.grade)}</b>${(()=>{const hp=zHappy(z,s);return`<div class="small" style="margin:4px 0">만족도 <b>${hp.h}</b> ${hp.h>=75?'😊':hp.h>=50?'🙂':'😟'}${hp.why.length?`<span class="muted"> · ${hp.why.slice(0,2).join(' · ')}</span>`:''}</div>`})()}<div class="small muted">${esc(s.life||'')}</div>${s.trait||(s.habits&&s.habits.length)?`<div class="small" style="margin-top:4px">${s.trait?`<b>${s.trait}</b> 성격`:''}${(s.habits||[]).map(h=>` · ${esc(h)}: ${esc(zHabitTxt(h))}`).join('')}</div>`:''}</div></div>
-    <div class="row" style="gap:8px;margin-top:8px"><button class="ghost" style="margin:0" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="ghost" style="margin:0" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`;
-  return`<p class="small muted" style="margin:10px 0 0">동물을 누르면 정보가 보여요. 화면을 끌어서 둘러보고, ↻로 시점을 돌릴 수 있어요. 손님은 길을 따라 걷고, 매력이 높을수록 많이 와요. 코인은 실제 시간으로 쌓이고(하루치까지), 동물마다 사료비가 나가요. 동물이 좋아하는 바닥·나무·먹이통을 근처에 놓아 주면 만족도가 올라 손님을 더 끌어요. 벤치가 있으면 손님이 오래 머물며 가게에서 더 써요.</p>`}
+function zTopHTML(z){const e=zEcon(z);const warn=!z.a.length?'동물이 없으면 손님이 안 와요':zTile(z,...zGate())!=='path'?'입구에 길을 놓아 주세요':!e.path?'길이 없으면 손님이 못 와요':e.lonely?`길에 안 닿은 가게 ${e.lonely}곳`:'';
+  return`<span class="zpill"><b>🪙 ${z.coins}</b></span><span class="zpill">👥 <b>${e.vis}</b><small>/일</small></span><span class="zpill">✨ <b>${e.ap}</b></span>${z.a.length?`<span class="zpill">${e.happy>=75?'😊':e.happy>=50?'🙂':'😟'} <b>${e.happy}</b></span>`:''}${warn?`<span class="zpill zwarn">${warn}</span>`:''}${z.hungry?'<span class="zpill zwarn">사료비 부족</span>':''}`}
+function zHelpPanel(z){const e=zEcon(z);return`<div class="zsh-h"><b>동물원 안내</b><button class="zx" data-act="z-help" aria-label="닫기">✕</button></div>
+  <p class="small" style="margin:6px 0">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b> · 매력 <b>${e.ap}</b>${z.a.length?' · 평균 만족도 <b>'+e.happy+'</b>':''}</p>
+  <p class="small muted" style="margin:0">🪙 코인은 실제 시간으로 쌓여요(하루치까지). 동물마다 사료비가 나가요.<br>👥 손님은 입구(아래 가운데) 길을 따라 걸어요. 매력(✨)이 높을수록 많이 와요.<br>😊 동물이 좋아하는 바닥·나무·먹이통을 근처에 두면 만족도가 올라 손님을 더 끌어요.<br>🪑 벤치가 있으면 손님이 오래 머물며 가게에서 더 써요. 가게는 길에 닿아야 팔아요.<br>📷 사진 버튼으로 동물원을 저장할 수 있어요.</p>`}
+function zLookPanel(z){const s=ZV.sel&&z.a.find(a=>a.u===ZV.sel);if(!s)return'';const hp=zHappy(z,s);
+  return`<div class="zsh-h"><div class="row" style="gap:10px;align-items:center">${spr(s.id,'',null,s.grade)}<div><b style="font-size:17px">${esc(s.name)}</b><div class="small muted">${AN[s.id].n} · <b>${gradeName(s.grade)}</b></div></div></div><button class="zx" data-act="z-unsel" aria-label="닫기">✕</button></div>
+   <div class="small" style="margin:8px 0 4px">만족도 <b>${hp.h}</b> ${hp.h>=75?'😊':hp.h>=50?'🙂':'😟'}${hp.why.length?`<span class="muted"> · ${hp.why.slice(0,2).join(' · ')}</span>`:''}</div>
+   ${s.trait||(s.habits&&s.habits.length)?`<div class="small">${s.trait?`<b>${s.trait}</b> 성격`:''}${(s.habits||[]).map(h=>` · ${esc(h)}: ${esc(zHabitTxt(h))}`).join('')}</div>`:''}${s.life?`<div class="small muted">${esc(s.life)}</div>`:''}
+   <div class="row" style="gap:8px;margin-top:10px"><button class="zchip" data-act="z-pet" data-u="${s.u}">🤚 쓰다듬기</button><button class="zchip" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="zchip" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`}
 function zBuildPanel(z){const items=ZPAL[ZPTAB];
-  return`<div class="row" style="gap:6px;margin:10px 0 8px;flex-wrap:wrap">${Object.keys(ZPAL).map(k=>`<button class="chip ${ZPTAB===k?'on':''}" style="${ZPTAB===k?'background:var(--ink);color:var(--card)':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}<button class="chip" style="${ZV.tool==='erase'?'background:#e8584a;color:#fff':''}" data-act="z-tool" data-k="erase">지우기</button></div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px">${items.map(k=>{const d=ZT[k]||ZO[k],on=ZV.tool===k;return`<button data-act="z-tool" data-k="${k}" style="border:2px solid ${on?'var(--ink)':'var(--line)'};background:var(--card);border-radius:12px;padding:4px 2px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer"><img src="${zic(k)}" alt="" width="56" height="48" style="image-rendering:pixelated;display:block;margin:0 auto"><b>${d.n}</b><br><span class="muted">${d.p?'🪙'+d.p:'무료'}${d.ap?' · 매력 '+d.ap:''}${d.shop?' · 가게':''}</span></button>`}).join('')}</div>
-   <p class="small muted" style="margin:8px 0 0">${ZV.tool?'땅을 누르면 놓여요. 끌면서 칠할 수도 있어요.':'놓을 것을 고르세요.'} 지우면 값의 절반을 돌려받아요. 가게는 손님 한 명당 코인을 더 벌어요(종류마다 3개까지).</p>`}
+  return`<div class="zcats">${Object.keys(ZPAL).map(k=>`<button class="zchip ${ZPTAB===k?'on':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}<button class="zchip ${ZV.tool==='erase'?'bad':''}" data-act="z-tool" data-k="erase">지우기</button></div>
+   <div class="zitems">${items.map(k=>{const d=ZT[k]||ZO[k],on=ZV.tool===k;return`<button class="zit ${on?'on':''}" data-act="z-tool" data-k="${k}"><img src="${zic(k)}" alt="" width="56" height="48"><b>${d.n}</b><span>${d.p?'🪙'+d.p:'무료'}${d.ap?' · ✨'+d.ap:''}</span></button>`}).join('')}</div>
+   <p class="small muted" style="margin:6px 2px 0">${ZV.tool==='erase'?'지울 곳을 누르세요. 값의 절반을 돌려받아요.':ZV.tool?(ZT[ZV.tool]?'땅을 누르거나 끌면서 칠하세요.':'놓을 곳을 누르세요.'):'놓을 것을 고르세요. 가게는 종류마다 3개까지.'}</p>`}
 function zAnimalPanel(z,ad){
-  return`${ad.length?`<h3 class="mt" style="margin-bottom:4px">데려올 수 있는 동물</h3><p class="small muted" style="margin:0 0 6px">새 세포로 키운 동물만 데려올 수 있어요. '같은 운' 연습 판은 도감만 채워요.</p>${ad.map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${FAM[AN[r.animal].fam]?FAM[AN[r.animal].fam].n:'신수'} · 하루 사료비 4</div></div><button class="cta" style="margin:0;width:auto;padding:0 14px;min-height:40px;height:40px" data-act="z-adopt" data-s="${esc(zsig(r))}">데려오기</button></div>`).join('')}`:`<p class="small muted" style="margin:10px 0 0">데려올 새 동물이 없어요. 한 판을 끝내면 여기서 데려올 수 있어요.</p>`}
-   ${z.a.length?`<h3 class="mt" style="margin-bottom:4px">동물원 식구 ${z.a.length}</h3>${z.a.map(a=>`<div class="run">${spr(a.id,'',null,a.grade)}<div style="flex:1"><b>${esc(a.name)}</b> · ${AN[a.id].n} · <b>${gradeName(a.grade)}</b></div><button class="ghost" style="margin:0;width:auto;padding:0 12px;min-height:36px;height:36px" data-act="z-find" data-u="${a.u}">보기</button></div>`).join('')}`:''}`}
-function zMount(z){let cv=$('#zc');if(!cv)return;if(z3Can()){if(Z3.cv&&Z3.cv!==cv&&Z3.gl){Z3.cv.style.cssText=cv.style.cssText;cv.replaceWith(Z3.cv);cv=Z3.cv}if(z3Mount(z))return}const w=cv.clientWidth||360;if(z.zoom===2){cv.width=Math.round(w/2);cv.height=Math.round(cv.width*1.05)}else{cv.width=ZN*TW+40;cv.height=ZN*TH+110}
+  return`${ad.length?`<div class="zsh-h"><b>데려올 수 있는 동물</b></div><p class="small muted" style="margin:2px 0 6px">새 세포로 키운 동물만 데려올 수 있어요. '같은 운' 연습 판은 도감만 채워요.</p>${ad.map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${FAM[AN[r.animal].fam]?FAM[AN[r.animal].fam].n:'신수'} · 하루 사료비 4</div></div><button class="cta" style="margin:0;width:auto;padding:0 14px;min-height:40px;height:40px" data-act="z-adopt" data-s="${esc(zsig(r))}">데려오기</button></div>`).join('')}`:`<p class="small muted" style="margin:4px 0">데려올 새 동물이 없어요. 한 판을 끝내면 여기서 데려올 수 있어요.</p>`}
+   ${z.a.length?`<div class="zsh-h" style="margin-top:8px"><b>동물원 식구 ${z.a.length}</b></div>${z.a.map(a=>`<div class="run">${spr(a.id,'',null,a.grade)}<div style="flex:1"><b>${esc(a.name)}</b> · ${AN[a.id].n} · <b>${gradeName(a.grade)}</b></div><button class="ghost" style="margin:0;width:auto;padding:0 12px;min-height:36px;height:36px" data-act="z-find" data-u="${a.u}">보기</button></div>`).join('')}`:''}`}
+function zMount(z){let cv=$('#zc');if(!cv)return;if(z3Can()){if(Z3.cv&&Z3.cv!==cv&&Z3.gl){Z3.cv.className=cv.className;Z3.cv.style.cssText='';cv.replaceWith(Z3.cv);cv=Z3.cv}if(z3Mount(z))return}const w=cv.clientWidth||360;if(z.zoom===2){cv.width=Math.round(w/2);cv.height=Math.round(cv.width*1.05)}else{cv.width=ZN*TW+40;cv.height=ZN*TH+110}
   cancelAnimationFrame(ZV.raf);let last=performance.now();
   const loop=t=>{if(!document.body.contains(cv))return;zStep(z,Math.min(100,t-last),t);last=t;zRender(cv,z,t,{hover:ZV.hover,hoverBad:ZV.hoverBad});ZV.raf=requestAnimationFrame(loop)};ZV.raf=requestAnimationFrame(loop);
   const toW=ev=>{const b=cv.getBoundingClientRect(),sx=(ev.clientX-b.left)/b.width*cv.width,sy=(ev.clientY-b.top)/b.height*cv.height;return zUnproj(sx-cv.width/2-ZV.camx,sy-zTop(cv.height)-ZV.camy,z.rot||0)};
@@ -1269,7 +1312,6 @@ function zMount(z){let cv=$('#zc');if(!cv)return;if(z3Can()){if(Z3.cv&&Z3.cv!==c
     const b=cv.getBoundingClientRect(),f=cv.width/b.width;if(Math.abs(ev.clientX-d.x)+Math.abs(ev.clientY-d.y)>6)d.moved=true;if(!d.paint){ZV.camx=d.cx+(ev.clientX-d.x)*f;ZV.camy=d.cy+(ev.clientY-d.y)*f}};
   cv.onpointerup=ev=>{const d=ZV.drag;ZV.drag=null;if(!d)return;if(d.paint){save();zRefreshTop();return}if(d.moved)return;zTap(z,toW(ev),ev,cv)};
   cv.onpointerleave=()=>{ZV.hover=null}}
-function zTopHTML(z){const e=zEcon(z);return`<div class="row between" style="gap:8px;flex-wrap:wrap"><div><b style="font-size:20px">🪙 ${z.coins}</b> <span class="small muted">코인</span></div><div class="small" style="text-align:right">하루 손님 <b>${e.vis}명</b> · 수입 <b>${e.inc}</b> · 사료비 <b>${e.up}</b><br><span class="muted">매력 ${e.ap}${z.a.length?' · 평균 만족도 '+e.happy:''}${!z.a.length?' · 동물이 없으면 손님이 안 와요':e.path?'':' · 길이 없으면 손님이 못 와요'}${e.lonely?` · 입구 길에 안 닿은 가게 ${e.lonely}곳은 매출 없음`:''}${e.loose?` · 입구와 안 이어진 길 ${e.loose}칸`:''}${zTile(z,...zGate())!=='path'?' · 입구(아래 가운데)에 길을 놓아 주세요':''}</span></div></div>`}
 function zRefreshTop(){const t=document.getElementById('ztop');if(t)t.innerHTML=zTopHTML(ZOO())}
 function zApply(z,[X,Y],first){if(!zTile(z,X,Y))return;const k=ZV.tool,key=X+','+Y;
   if(k==='erase'){const o=z.o[key];if(o){z.coins+=Math.floor((ZO[o.k].p||0)/2);delete z.o[key]}else if(z.t[Y*ZN+X]!=='grass'){const an=zAnimalAt(z,X,Y);if(an&&AN[an.id].fam==='water'&&z.t[Y*ZN+X]==='water'){if(first)toast(an.name+'가 사는 물이에요. 먼저 자리를 옮겨 주세요');return}z.coins+=Math.floor(ZT[z.t[Y*ZN+X]].p/2);z.t[Y*ZN+X]='grass';zEvict(z,X,Y)}return}
@@ -1294,7 +1336,7 @@ function zPhoto(){const z=ZOO();const u3=z3Photo();if(u3){const im=new Image();i
   zPhotoShow(cv.toDataURL('image/png'))}
 function zPhotoShow(u){const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="evo"><img src="${u}" alt="내 동물원 사진" style="max-height:70vh;max-width:100%;border-radius:12px;image-rendering:pixelated"><p>이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</p><button class="cta" data-act="close">닫기</button></div>`;ov._close=()=>{ov.hidden=true;ov.innerHTML=''}}
 function zoAct(A,b){const z=ZOO();
-  if(A==='z-mode'){ZV.mode=b.dataset.k;ZV.tool=null;ZV.hover=null;renderZoo()}
+  if(A==='z-mode'){const k=b.dataset.k;ZV.mode=(ZV.mode===k&&k!=='look'&&!ZV.help)?'look':k;ZV.help=false;ZV.tool=null;ZV.hover=null;renderZoo()}
   else if(A==='z-ptab'){ZPTAB=b.dataset.k;ZV.tool=null;renderZoo()}
   else if(A==='z-tool'){ZV.tool=ZV.tool===b.dataset.k?null:b.dataset.k;renderZoo()}
   else if(A==='z-rot'&&Z3.on){Z3.gy=(Z3.gy??Z3.yaw)-Math.PI/2}
@@ -1303,13 +1345,18 @@ function zoAct(A,b){const z=ZOO();
   else if(A==='z-rot'){z.rot=((z.rot||0)+1)%4;ZV.camx=0;ZV.camy=0;save()}
   else if(A==='z-zoom'){z.zoom=z.zoom===2?1:2;ZV.camx=0;ZV.camy=0;save();renderZoo()}
   else if(A==='z-photo')zPhoto();
+  else if(A==='z-tod'){const L=[null,12,18.4,22];ZV.tod=L[(L.indexOf(ZV.tod??null)+1)%L.length];toast(ZV.tod==null?'지금 시각대로 보여요':ZV.tod===12?'낮':ZV.tod<20?'노을':'밤');renderZoo()}
+  else if(A==='z-help'){ZV.help=!ZV.help;renderZoo()}
+  else if(A==='z-msgx'){ZV.msg='';renderZoo()}
+  else if(A==='z-unsel'){ZV.sel=null;renderZoo()}
+  else if(A==='z-pet'){zPet(z,b.dataset.u)}
   else if(A==='z-cancel'){ZV.place=null;ZV.hover=null;renderZoo()}
   else if(A==='z-adopt'){const r=zQueue().find(r=>zsig(r)===b.dataset.s);if(!r)return;ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,trait:r.trait,habits:r.habits,sig:zsig(r)};ZV.mode='look';ZV.sel=null;renderZoo();window.scrollTo(0,0)}
   else if(A==='z-move'){const a=z.a.find(a=>a.u===b.dataset.u);if(a){ZV.place={id:a.id,name:a.name,grade:a.grade,u:a.u};renderZoo();window.scrollTo(0,0)}}
   else if(A==='z-find'){ZV.sel=b.dataset.u;ZV.mode='look';const a=z.a.find(a=>a.u===b.dataset.u);if(a&&Z3.on){z3Focus(a.x+.5,a.y+.5)}else if(a){const p=zProj(a.x+.5,a.y+.5,0,z.rot||0);z.zoom=2;ZV.camx=-p[0];ZV.camy=-p[1]+ZN*TH/2}renderZoo();window.scrollTo(0,0)}
   else if(A==='z-free'){if(!confirmFree(b.dataset.u))return;const i=z.a.findIndex(a=>a.u===b.dataset.u);if(i>=0){const a=z.a[i];z.a.splice(i,1);z.coins+=20;ZV.sel=null;ZV.ents=null;save();toast(`${a.name}를 숲으로 보냈어요. 도감과 기록에는 남아요`);renderZoo()}}
   else if(A==='z-takeres'){const r0=META.runs[0],r=r0&&zQueue().find(q=>zsig(q)===zsig(r0));ZOOV=true;ZV.mode='look';ZV.msg='';ZV.sel=null;if(!r||z.taken[zsig(r0)]){toast((r0?r0.name:'이 동물')+'는 이미 동물원에 있어요')}else if(!r.practice&&!z.taken[zsig(r)])ZV.place={id:r.animal,name:r.name,grade:r.grade,life:r.life,trait:r.trait,habits:r.habits,sig:zsig(r)};render();window.scrollTo(0,0)}
-  else if(A==='z-exit'){ZOOV=false;cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)}
+  else if(A==='z-exit'){ZOOV=false;document.body.classList.remove('zoo-mode');cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)}
   else if(A==='z-open'){ZOOV=true;ZV.msg='';ZV.sel=null;render();window.scrollTo(0,0)}
   else return false;return true}
 let FREEC=null;function confirmFree(u){if(FREEC===u){FREEC=null;return true}FREEC=u;toast('정말 보내려면 한 번 더 누르세요');setTimeout(()=>{if(FREEC===u)FREEC=null},2500);return false}
@@ -1317,6 +1364,7 @@ let ZOOV=false;
 
 let Z3CAN=null;function z3Can(){if(Z3CAN==null){try{Z3CAN=!(META.settings&&META.settings.flat)&&!!document.createElement('canvas').getContext('webgl')}catch(e){Z3CAN=false}}return Z3CAN&&!Z3.fail}
 function zRefreshLook(){renderZoo()}
+function zPet(z,u){const e=zEnts(z).find(e=>e.a.u===u);if(e){e.pet=performance.now();e.tx=e.fx;e.ty=e.fy;e.t=2500}if(typeof z3PetFx==='function')z3PetFx(u);}
 
 /* ---------- 3D 동물원 (직접 만든 WebGL, 외부 라이브러리 없음) ----------
    월드: x=타일 x, z=타일 y, y=위. 타일 1칸 = 1. 동물원 바닥 높이 Z3B.
@@ -1342,17 +1390,17 @@ function z3Disc(m,x,z,rx,rz,y,col,seg){seg=seg||12;if(typeof col==='string')col=
 /* ---- GL ---- */
 function z3Init(cv){if(Z3.fail)return false;const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:false})||cv.getContext('experimental-webgl');
   if(!gl){Z3.fail=true;return false}
-  const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 VP,M;uniform vec3 L,E;uniform float T,W,F,FS;varying vec3 vc;varying float vf;
+  const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 VP,M;uniform vec3 L,E;uniform float T,W,F,FS;uniform vec3 SUN,SKY,GND;varying vec3 vc;varying float vf;
   void main(){vec4 w=M*vec4(p,1.);if(W>0.){w.y+=sin(w.x*2.1+T*1.7)*.018+cos(w.z*1.7+T*1.3)*.018;}
-  vec3 nw=normalize((M*vec4(n,0.)).xyz);float d=max(dot(nw,L),0.);vec3 amb=mix(vec3(.40,.38,.36),vec3(.55,.60,.70),nw.y*.5+.5);
-  vc=F>0.?c:c*(amb+vec3(1.,.93,.80)*d*.55);
+  vec3 nw=normalize((M*vec4(n,0.)).xyz);float d=max(dot(nw,L),0.);vec3 amb=mix(GND,SKY,nw.y*.5+.5);
+  vc=F>0.?c:c*(amb+SUN*d);
   if(W>0.){vc+=vec3(.95,.98,1.)*(.05+.05*sin(w.x*3.1+w.z*2.3+T*2.2));}
   float dist=length(E-w.xyz);vf=clamp((dist-FS)/34.,0.,.9);gl_Position=VP*w;}`;
   const fs=`precision mediump float;varying vec3 vc;varying float vf;uniform vec3 FOG;uniform float A;void main(){gl_FragColor=vec4(mix(vc,FOG,vf),A);}`;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   try{const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(pr,0,'p');gl.bindAttribLocation(pr,1,'n');gl.bindAttribLocation(pr,2,'c');gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));Z3.pr=pr;
-    for(const u of['VP','M','L','E','T','W','F','FOG','A','FS'])Z3.L[u]=gl.getUniformLocation(pr,u)}catch(e){console.warn('3D',e);Z3.fail=true;return false}
+    for(const u of['VP','M','L','E','T','W','F','FOG','A','FS','SUN','SKY','GND'])Z3.L[u]=gl.getUniformLocation(pr,u)}catch(e){console.warn('3D',e);Z3.fail=true;return false}
   Z3.gl=gl;Z3.cv=cv;Z3.stat=null;Z3.sig='';Z3.wat=null;Z3.anim={};Z3.ppl={};Z3.misc={};
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();Z3.gl=null},{once:true});return true}
 function z3Buf(arr){const gl=Z3.gl,b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{b,n:arr.length/9}}
@@ -1362,6 +1410,8 @@ function z3Draw(o,M,opt){if(!o||!o.n)return;const gl=Z3.gl,L=Z3.L;opt=opt||{};gl
   gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,3,gl.FLOAT,false,36,24);
   gl.uniformMatrix4fv(L.M,false,M||Z3I);gl.uniform1f(L.W,opt.w?1:0);gl.uniform1f(L.F,opt.f?1:0);gl.uniform1f(L.A,opt.a==null?1:opt.a);gl.drawArrays(gl.TRIANGLES,0,o.n)}
 function z3Model(x,y,z,yaw,s,sx){const c=Math.cos(yaw),n=Math.sin(yaw),k=s*(sx||1);return new Float32Array([c*k,0,-n*k,0, 0,s,0,0, n*s,0,c*s,0, x,y,z,1])}
+function z3Model2(x,y,z,yaw,tilt,sy,s,sx){const c=Math.cos(yaw),n=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt),a=s*(sx||1),b=s*sy;
+  return new Float32Array([c*a,0,-n*a,0, n*st*b,ct*b,c*st*b,0, n*ct*s,-st*s,c*ct*s,0, x,y,z,1])}
 function z3Mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
 function z3Cam(){const cp=Math.cos(Z3.pitch),e=[Z3.tx+Math.sin(Z3.yaw)*cp*Z3.dist,Math.sin(Z3.pitch)*Z3.dist,Z3.tz+Math.cos(Z3.yaw)*cp*Z3.dist],c=[Z3.tx,0,Z3.tz];
   let f=[c[0]-e[0],c[1]-e[1],c[2]-e[2]];const fl=Math.hypot(...f);f=f.map(v=>v/fl);let r=[f[1]*0-f[2]*1,f[2]*0-f[0]*0,f[0]*1-f[1]*0];r=[-f[2],0,f[0]];const rl=Math.hypot(...r);r=r.map(v=>v/rl);
@@ -1373,6 +1423,21 @@ function z3Ray(sx,sy,y){const nx=(sx/Z3.W)*2-1,ny=1-(sy/Z3.H)*2,a=Z3.W/Z3.H,k=Z3
   const d=[0,1,2].map(i=>Z3.f[i]+Z3.r[i]*nx*k*a+Z3.u[i]*ny*k);if(Math.abs(d[1])<1e-4)return null;const t=((y==null?Z3B:y)-Z3.eye[1])/d[1];if(t<0)return null;return[Z3.eye[0]+d[0]*t,Z3.eye[2]+d[2]*t]}
 function z3Proj(x,y,z){const M=Z3.VP,cx=M[0]*x+M[4]*y+M[8]*z+M[12],cy=M[1]*x+M[5]*y+M[9]*z+M[13],cw=M[3]*x+M[7]*y+M[11]*z+M[15];if(cw<=0)return null;return[(cx/cw*.5+.5)*Z3.W,(1-(cy/cw*.5+.5))*Z3.H]}
 
+/* ---- 낮·노을·밤 ---- */
+const Z3TOD=[ // 시각, 해빛, 하늘쪽 주변광, 땅쪽 주변광, 안개, 배경 위/아래, 밤 정도
+ [0,[.10,.12,.22],[.22,.27,.42],[.10,.11,.17],[.12,.16,.27],['#0f1a33','#26365a'],1],
+ [5,[.10,.12,.22],[.22,.27,.42],[.10,.11,.17],[.12,.16,.27],['#0f1a33','#26365a'],1],
+ [6.3,[.75,.55,.45],[.48,.48,.58],[.30,.27,.30],[.86,.74,.70],['#f0b9a0','#f6dcc8'],.25],
+ [8,[.55,.51,.44],[.55,.60,.70],[.40,.38,.36],[.80,.89,.94],['#a9d6ef','#dfeee0'],0],
+ [16.5,[.55,.51,.44],[.55,.60,.70],[.40,.38,.36],[.80,.89,.94],['#a9d6ef','#dfeee0'],0],
+ [18.2,[.78,.50,.30],[.62,.56,.62],[.44,.37,.34],[.98,.78,.62],['#f28f62','#fbd3a3'],.15],
+ [19.6,[.10,.12,.22],[.22,.27,.42],[.10,.11,.17],[.12,.16,.27],['#0f1a33','#26365a'],1],
+ [24,[.10,.12,.22],[.22,.27,.42],[.10,.11,.17],[.12,.16,.27],['#0f1a33','#26365a'],1]];
+function z3Hour(){if(ZV.tod!=null)return ZV.tod;const d=new Date();return d.getHours()+d.getMinutes()/60}
+function z3Sky(h){let i=0;while(i<Z3TOD.length-2&&Z3TOD[i+1][0]<=h)i++;const A=Z3TOD[i],B=Z3TOD[i+1],k=Math.max(0,Math.min(1,(h-A[0])/((B[0]-A[0])||1)));
+  const L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*k);const mixc=(a,b)=>{const p=z3Hex(a),q=z3Hex(b);return'rgb('+L(p,q).map(v=>Math.round(v*255)).join(',')+')'};
+  return{sun:L(A[1],B[1]),sky:L(A[2],B[2]),gnd:L(A[3],B[3]),fog:L(A[4],B[4]),bg:[mixc(A[5][0],B[5][0]),mixc(A[5][1],B[5][1])],night:A[6]+(B[6]-A[6])*k}}
+let Z3LAMP=[],Z3GLOW=null;
 /* ---- 고정 풍경 ---- */
 function z3Sig(z){let s=z.t.join('');for(const k in z.o)s+=k+z.o[k].k;return s}
 const Z3OUT=8; // 동물원 밖 길 길이
@@ -1391,7 +1456,7 @@ function z3Obj(m,X,Y,k,z,r){const cx=X+.5,cz=Y+.5,B=Z3B,P=Z3PX;
   case'flower':{const cols=['#f07aa0','#ffd54a','#ffffff','#b98af0','#ff8a5c'];for(let i=0;i<9;i++){const a=cx-.34+r()*.68,b=cz-.34+r()*.68,h=.1+r()*.1;z3Box(m,a,B,b,.03,h,.03,'#3f8a3a');z3Box(m,a,B+h,b,.09,.07,.09,cols[i%5])}z3Box(m,cx,B,cz,.7,.03,.7,[.40,.70,.34]);break}
   case'rock':z3Box(m,cx,B,cz,.6,.28,.48,z3Jit([.60,.62,.64],r));z3Box(m,cx-.06,B+.26,cz+.04,.36,.16,.3,[.70,.72,.74]);z3Box(m,cx+.26,B,cz+.2,.2,.14,.18,[.55,.57,.6]);break;
   case'bench':z3Box(m,cx-.28,B,cz,.06,.16,.22,'#4a4a4a');z3Box(m,cx+.28,B,cz,.06,.16,.22,'#4a4a4a');z3Box(m,cx,B+.16,cz,.74,.05,.26,'#b07840');z3Box(m,cx,B+.21,cz-.12,.74,.18,.05,'#9a6634');break;
-  case'lamp':z3Box(m,cx,B,cz,.16,.06,.16,'#3d4650');z3Box(m,cx,B,cz,.06,1.0,.06,'#3d4650');z3Box(m,cx,B+1.0,cz,.22,.18,.22,'#fff1b0');z3Box(m,cx,B+1.18,cz,.28,.05,.28,'#3d4650');break;
+  case'lamp':z3Box(m,cx,B,cz,.16,.06,.16,'#3d4650');z3Box(m,cx,B,cz,.06,1.0,.06,'#3d4650');Z3LAMP.push([cx,B+1.0,cz,.22,.18]);z3Box(m,cx,B+1.18,cz,.28,.05,.28,'#3d4650');break;
   case'perch':z3Box(m,cx-.25,B,cz,.06,.62,.06,'#8a5a3a');z3Box(m,cx+.25,B,cz,.06,.62,.06,'#8a5a3a');z3Box(m,cx,B+.6,cz,.62,.05,.06,'#a8703f');break;
   case'feeder':z3Box(m,cx,B,cz,.52,.18,.34,'#a8703f');z3Box(m,cx,B+.18,cz,.44,.03,.26,'#e6b85c');z3Box(m,cx-.1,B+.2,cz,.1,.04,.1,'#d9533f');break;
   case'slide':z3Box(m,cx-.25,B,cz,.3,.62,.3,'#f2b33a');for(let i=0;i<5;i++)z3Box(m,cx-.05+i*.11,B+.5-i*.11,cz,.12,.06,.26,'#e05b5b');z3Box(m,cx-.25,B+.62,cz,.36,.05,.36,'#4a7fd0');break;
@@ -1403,11 +1468,11 @@ function z3Obj(m,X,Y,k,z,r){const cx=X+.5,cz=Y+.5,B=Z3B,P=Z3PX;
     for(const h of[.14,.32])z3Box(m,cx+dx*.25,B+h,cz+dy*.25,dx?.5:.04,.05,dy?.5:.04,'#c08a55')}}break}
   }}
 function z3Water(w,z,t){const out=[];return out}
-function z3Build(z){const m=[],w=[],r=z3Rng(20261219),B=Z3B,[gx,gy]=zGate();
+function z3Build(z){const m=[],w=[],r=z3Rng(20261219),B=Z3B,[gx,gy]=zGate();Z3LAMP=[];
   // 바깥 들판 (2칸 단위, 얼룩덜룩)
   const E=30;for(let x=-E;x<ZN+E;x+=2)for(let y=-E;y<ZN+E+Z3OUT;y+=2){const inPlot=x>=0&&x+2<=ZN&&y>=0&&y+2<=ZN;if(inPlot)continue;const c=z3Jit([.40,.60,.29],r,.1);z3Top(m,x,y,x+2,y+2,0,c)}
   // 바깥 길 (입구 → 아래)
-  for(let y=ZN;y<ZN+E;y++){z3Top(m,gx-.1,y,gx+1.1,y+1,.012,z3Jit([.80,.76,.68],r,.05));if(y<ZN+Z3OUT&&y%2===0){z3Box(m,gx-.55,0,y+.5,.06,.9,.06,'#3d4650');z3Box(m,gx-.55,.9,y+.5,.18,.14,.18,'#fff1b0');z3Box(m,gx+1.55,0,y+.5,.06,.9,.06,'#3d4650');z3Box(m,gx+1.55,.9,y+.5,.18,.14,.18,'#fff1b0')}}
+  for(let y=ZN;y<ZN+E;y++){z3Top(m,gx-.1,y,gx+1.1,y+1,.012,z3Jit([.80,.76,.68],r,.05));if(y<ZN+Z3OUT&&y%2===0){z3Box(m,gx-.55,0,y+.5,.06,.9,.06,'#3d4650');Z3LAMP.push([gx-.55,.9,y+.5,.18,.14]);z3Box(m,gx+1.55,0,y+.5,.06,.9,.06,'#3d4650');Z3LAMP.push([gx+1.55,.9,y+.5,.18,.14])}}
   // 동물원 둘레 테두리(돌 턱)
   {const c='#b9ad97';z3Box(m,ZN/2,0,-.09,ZN+.36,B+.02,.18,c);z3Box(m,ZN/2,0,ZN+.09,ZN+.36,B+.02,.18,c);z3Box(m,-.09,0,ZN/2,.18,B+.02,ZN,c);z3Box(m,ZN+.09,0,ZN/2,.18,B+.02,ZN,c)}
   // 바닥 타일
@@ -1445,7 +1510,8 @@ function z3Build(z){const m=[],w=[],r=z3Rng(20261219),B=Z3B,[gx,gy]=zGate();
     for(let k=0;k<4;k++)z3Box(m,x,k*s*.18,y,s*(1-k*.22),s*.18,s*(1-k*.22),[g[0]*(1+k*.05),g[1]*(1+k*.05),g[2]*(1+k*.04)])}
   // 시설
   for(const k in z.o){const[X,Y]=k.split(',').map(Number);z3Obj(m,X,Y,z.o[k].k,z,r);if(z.o[k].k==='fountain')z3Top(w,X+.12,Y+.12,X+.88,Y+.88,B+.12,[.48,.78,.95])}
-  z3Free(Z3.stat);z3Free(Z3.wat);Z3.stat=z3Buf(m);Z3.wat=z3Buf(w)}
+  Z3LAMP.push([gx-.12,1.5,ZN+.1,.2,.12],[gx+1.12,1.5,ZN+.1,.2,.12]);const g=[];for(const[x,y,zz,s,h]of Z3LAMP)z3Box(g,x,y,zz,s,h,s,'#fff1b0');
+  z3Free(Z3.stat);z3Free(Z3.wat);z3Free(Z3GLOW);Z3.stat=z3Buf(m);Z3.wat=z3Buf(w);Z3GLOW=z3Buf(g)}
 
 /* ---- 도트 → 입체 블록 ---- */
 function z3Vox(id){if(Z3.anim[id])return Z3.anim[id];const src=zImg(id);const W=48,H=48,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,W,H);
@@ -1474,11 +1540,11 @@ function z3Person(c){if(Z3.ppl[c])return Z3.ppl[c];const m=[],hair=['#4a3326','#
 function z3Misc(){if(Z3.misc.ok)return Z3.misc;const sh=[];z3Disc(sh,0,0,1,1,0,[0,0,0],16);const cur=[],bad=[];
   for(const[mm,c]of[[cur,[1,1,1]],[bad,[.91,.35,.29]]]){z3Box(mm,.5,0,.04,1,.03,.08,c);z3Box(mm,.5,0,.96,1,.03,.08,c);z3Box(mm,.04,0,.5,.08,.03,1,c);z3Box(mm,.96,0,.5,.08,.03,1,c)}
   const mk=[];z3Box(mk,0,0,0,.12,.12,.12,'#ffd54a');z3Box(mk,0,.12,0,.06,.06,.06,'#ffd54a');const ht=[];[[-1,2],[1,2],[-2,1],[-1,1],[0,1],[1,1],[2,1],[-1,0],[0,0],[1,0],[0,-1]].forEach(([a,b])=>z3Box(ht,a*.03,b*.03,0,.03,.03,.03,'#f06a8a'));
-  const zz=[];[[0,2],[1,2],[2,2],[1,1],[0,0],[1,0],[2,0]].forEach(([a,b])=>z3Box(zz,a*.03,b*.03,0,.03,.03,.03,'#ffffff'));
-  Z3.misc={ok:1,sh:z3Buf(sh),cur:z3Buf(cur),bad:z3Buf(bad),mk:z3Buf(mk),ht:z3Buf(ht),zz:z3Buf(zz)};return Z3.misc}
+  const gw=[];z3Disc(gw,0,0,1,1,0,[1,.82,.45],18);const zz=[];[[0,2],[1,2],[2,2],[1,1],[0,0],[1,0],[2,0]].forEach(([a,b])=>z3Box(zz,a*.03,b*.03,0,.03,.03,.03,'#ffffff'));
+  Z3.misc={ok:1,sh:z3Buf(sh),cur:z3Buf(cur),bad:z3Buf(bad),mk:z3Buf(mk),ht:z3Buf(ht),zz:z3Buf(zz),glow:z3Buf(gw)};return Z3.misc}
 
 /* ---- 그리기 ---- */
-function z3Frame(z,t){const gl=Z3.gl,cv=Z3.cv;if(!gl)return;const L=Z3.L;
+function z3Frame(z,t){const gl=Z3.gl,cv=Z3.cv;if(!gl)return;const L=Z3.L;const dtF=Math.min(100,t-(Z3.lt||t));Z3.lt=t;
   const sig=z3Sig(z);if(sig!==Z3.sig||!Z3.stat){Z3.sig=sig;z3Build(z)}
   // 카메라 부드럽게
   const ease=(a,b)=>a+(b-a)*.16;if(Z3.gy!=null){Z3.yaw=ease(Z3.yaw,Z3.gy);if(Math.abs(Z3.yaw-Z3.gy)<.002){Z3.yaw=Z3.gy;Z3.gy=null}}if(Z3.gp!=null){Z3.pitch=ease(Z3.pitch,Z3.gp);if(Math.abs(Z3.pitch-Z3.gp)<.002){Z3.pitch=Z3.gp;Z3.gp=null}}
@@ -1486,21 +1552,35 @@ function z3Frame(z,t){const gl=Z3.gl,cv=Z3.cv;if(!gl)return;const L=Z3.L;
   Z3.tx=Math.max(-4,Math.min(ZN+4,Z3.tx));Z3.tz=Math.max(-4,Math.min(ZN+6,Z3.tz));
   z3Cam();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
   gl.useProgram(Z3.pr);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));
-  gl.uniformMatrix4fv(L.VP,false,Z3.VP);const sl=[.45,.8,.35],sn=Math.hypot(...sl);gl.uniform3f(L.L,sl[0]/sn,sl[1]/sn,sl[2]/sn);gl.uniform3f(L.E,...Z3.eye);gl.uniform1f(L.T,t/1000);gl.uniform3f(L.FOG,.80,.89,.94);gl.uniform1f(L.FS,Z3.dist+6);
-  gl.disable(gl.BLEND);z3Draw(Z3.stat);
+  gl.uniformMatrix4fv(L.VP,false,Z3.VP);const sl=[.45,.8,.35],sn=Math.hypot(...sl);gl.uniform3f(L.L,sl[0]/sn,sl[1]/sn,sl[2]/sn);gl.uniform3f(L.E,...Z3.eye);gl.uniform1f(L.T,t/1000);const sk=z3Sky(z3Hour());Z3.night=sk.night;gl.uniform3f(L.FOG,...sk.fog);gl.uniform3f(L.SUN,...sk.sun);gl.uniform3f(L.SKY,...sk.sky);gl.uniform3f(L.GND,...sk.gnd);gl.uniform1f(L.FS,Z3.dist+6);
+  const bgk=sk.bg.join();if(Z3.bgk!==bgk){Z3.bgk=bgk;const zw=document.getElementById('zw');if(zw)zw.style.background=`linear-gradient(${sk.bg[0]},${sk.bg[1]})`}
+  gl.disable(gl.BLEND);z3Draw(Z3.stat);z3Draw(Z3GLOW,null,{f:1});
   const ms=z3Misc(),ents=zEnts(z),sh=[];
-  // 동물
+  // 동물 (행동: 깡총·빙글·두리번·먹기·꼬물·자기·쓰다듬기)
+  const now=t,night=Z3.night>.6;
   for(const e of ents){const a=AN[e.a.id],fam=a&&a.fam;const vx=e.fx-(e.px??e.fx),vz=e.fy-(e.pz??e.fy);e.px=e.fx;e.pz=e.fy;
+    const owl=/owl/.test(e.a.id),nap=(night&&!owl)||e.sleep;if(nap){e.tx=e.fx;e.ty=e.fy}
     const sd=vx*Z3.r[0]+vz*Z3.r[2];if(Math.abs(sd)>.0004)e.f3=sd<0?-1:1;const mv=Math.hypot(vx,vz)>.0004;
+    if(!e.hpT||now-e.hpT>5000){e.hpT=now;try{e.hp=zHappy(z,e.a).h}catch(_){e.hp=60}}
+    if(e.pet){e.act={k:'pet',t0:now,d:1500};e.pet=0;e.hearts=(e.hearts||[]).concat([0,1,2,3,4].map(i=>({t0:now+i*120,dx:(Math.random()-.5)*.5})))}
+    if(e.act&&now-e.act.t0>e.act.d)e.act=null;
+    if(!e.act&&!mv&&!nap&&Math.random()<dtF/3200){const o=['look','wiggle'];if(e.hp>=60)o.push('hop','hop');if(e.hp>=80||e.a.trait==='장난꾸러기'||zHas(e.a,'달리기광'))o.push('spin');
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const q=z.o[((e.fx|0)+i)+','+((e.fy|0)+j)];if(q&&q.k==='feeder'){o.push('eat','eat','eat');i=j=9}}
+      const k=o[Math.random()*o.length|0];e.act={k,t0:now,d:{look:1800,wiggle:900,hop:1000,spin:800,eat:2400}[k]}}
     const o=z3Vox(e.a.id),obj=z.o[(e.fx|0)+','+(e.fy|0)],lift=fam==='wing'&&obj?(obj.k==='perch'?.62:obj.k==='tree'||obj.k==='pine'?1.1:.3):0;
-    const water=fam==='water',bob=mv?Math.abs(Math.sin(t/110+e.bob))*.05:Math.sin(t/420+e.bob)*.012,y=Z3B+lift+(water?-.2+Math.sin(t/500+e.bob)*.03:bob);
-    const turn=(e.f3||1)*(mv?.42:.22+Math.sin(t/1700+e.bob)*.12);const sx=e.f3||1;
-    const M=z3Model(e.fx,y,e.fy,Z3.yaw+turn*sx*-1*0+turn,1,sx);
-    if(!e.sleep||true)z3Draw(o,M);
-    sh.push([e.fx,e.fy,o.w*.42,Z3B+(water?-.09:lift?lift:0)+.004]);
-    if(ZV.sel===e.a.u)z3Draw(ms.mk,z3Model(e.fx,y+o.h+.18+Math.sin(t/250)*.05,e.fy,t/500,1));
-    if(e.sleep)z3Draw(ms.zz,z3Model(e.fx+.25,y+o.h+((t/600)%1)*.25,e.fy,Z3.yaw,1));
-    if(zHas(e.a,'무리 좋아함')&&ents.some(q=>q!==e&&Math.hypot(q.fx-e.fx,q.fy-e.fy)<1.2)&&((t/700+e.bob)%4)<1)z3Draw(ms.ht,z3Model(e.fx,y+o.h+.12,e.fy,Z3.yaw,1.4))}
+    const water=fam==='water';let y=Z3B+lift+(water?-.2+Math.sin(t/500+e.bob)*.03:mv?Math.abs(Math.sin(t/110+e.bob))*.05:Math.sin(t/420+e.bob)*.012);
+    let turn=(e.f3||1)*(mv?.42:.22+Math.sin(t/1700+e.bob)*.12),tilt=0,sy=1+(mv?0:Math.sin(t/650+e.bob)*.02);
+    const A=e.act,p=A?(now-A.t0)/A.d:0;
+    if(nap){sy=.8;tilt=.06;turn*=.4}
+    else if(A){if(A.k==='hop'||A.k==='pet'){const hp=Math.abs(Math.sin(p*Math.PI*(A.k==='pet'?3:2)));y+=hp*(A.k==='pet'?.18:.24);sy=1+(hp>.9?.06:hp<.15?-.1:0)}
+      else if(A.k==='spin')turn+=p*6.2832;else if(A.k==='look'){turn=Math.sin(p*Math.PI*2)*.45}else if(A.k==='wiggle')turn+=Math.sin(p*Math.PI*6)*.3;
+      else if(A.k==='eat'){tilt=.32*Math.max(0,Math.sin(p*Math.PI*6));y-=tilt*.08}}
+    const sx=e.f3||1;z3Draw(o,z3Model2(e.fx,y,e.fy,Z3.yaw+turn,tilt,sy,1,sx));
+    sh.push([e.fx,e.fy,o.w*.42*(nap?1.1:1)/(1+(y-Z3B-lift)*1.5),Z3B+(water?-.09:lift?lift:0)+.004]);
+    if(ZV.sel===e.a.u)z3Draw(ms.mk,z3Model(e.fx,y+o.h*sy+.18+Math.sin(t/250)*.05,e.fy,t/500,1));
+    if(nap)z3Draw(ms.zz,z3Model(e.fx+.25,y+o.h*.8+((t/700+e.bob)%1)*.3,e.fy,Z3.yaw,1+((t/700+e.bob)%1)*.4));
+    if(e.hearts&&e.hearts.length){e.hearts=e.hearts.filter(hh=>now-hh.t0<1400);for(const hh of e.hearts){const q=(now-hh.t0)/1400;if(q<0)continue;z3Draw(ms.ht,z3Model(e.fx+hh.dx,y+o.h+.1+q*.7,e.fy,Z3.yaw,1.6*(1-q*.5)))}}
+    else if(zHas(e.a,'무리 좋아함')&&ents.some(q=>q!==e&&Math.hypot(q.fx-e.fx,q.fy-e.fy)<1.2)&&((t/700+e.bob)%4)<1)z3Draw(ms.ht,z3Model(e.fx,y+o.h+.12,e.fy,Z3.yaw,1.4))}
   // 손님
   for(const p of ZV.ppl){const vx=p.fx-(p.px??p.fx),vz=p.fy-(p.pz??p.fy);p.px=p.fx;p.pz=p.fy;if(Math.hypot(vx,vz)>.0003)p.yaw=Math.atan2(vx,vz);const mv=Math.hypot(vx,vz)>.0003;
     z3Draw(z3Person(p.c),z3Model(p.fx,Z3B+(mv?Math.abs(Math.sin(t/120+p.c.length))*.03:0),p.fy,p.yaw||0,1.15));sh.push([p.fx,p.fy,.13,Z3B+.004])}
@@ -1509,13 +1589,15 @@ function z3Frame(z,t){const gl=Z3.gl,cv=Z3.cv;if(!gl)return;const L=Z3.L;
   // 그림자·물(반투명)
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   for(const[x,y2,rr,yy]of sh){const M=z3Model(x,yy,y2,0,1);M[0]=rr;M[10]=rr*.6;z3Draw(ms.sh,M,{f:1,a:.2})}
-  z3Draw(Z3.wat,null,{w:1,a:.84});gl.depthMask(true);gl.disable(gl.BLEND)}
+  z3Draw(Z3.wat,null,{w:1,a:.84});
+  if(Z3.night>.05){gl.blendFunc(gl.SRC_ALPHA,gl.ONE);for(const[x,y,zz]of Z3LAMP){const M=z3Model(x,(y>1.2?0:Z3B)+.006,zz,0,1);M[0]=1.5;M[10]=1.5;z3Draw(ms.glow,M,{f:1,a:.32*Z3.night})}}
+  gl.depthMask(true);gl.disable(gl.BLEND)}
 
 /* ---- 화면 붙이기·조작 ---- */
 function z3Size(){const cv=Z3.cv;const w=cv.clientWidth||360,h=cv.clientHeight||480;const dpr=Math.min(window.devicePixelRatio||1,Z3.low?1:1.5);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}Z3.W=w;Z3.H=h}
 function z3Mount(z){const cv=$('#zc');if(!cv)return false;if(!Z3.gl||Z3.cv!==cv){if(!z3Init(cv))return false}Z3.on=true;
-  if(Z3.first==null){Z3.first=1;Z3.yaw=Math.PI/4+(z.rot||0)*Math.PI/2}
+  if(Z3.first==null){Z3.first=1;Z3.yaw=Math.PI/4+(z.rot||0)*Math.PI/2;const a=(cv.clientWidth||360)/(cv.clientHeight||700);Z3.dist=a<.8?35:25}
   cancelAnimationFrame(ZV.raf);let last=performance.now(),acc=0,nf=0;
   const loop=t=>{if(!document.body.contains(cv)){Z3.on=false;return}const dt=Math.min(100,t-last);last=t;
     if(!document.hidden){z3Size();zStep(z,dt,t);z3Frame(z,t);acc+=dt;nf++;if(nf===90){if(acc/nf>26&&!Z3.low){Z3.low=true}acc=0;nf=0}}ZV.raf=requestAnimationFrame(loop)};ZV.raf=requestAnimationFrame(loop);
@@ -1545,7 +1627,7 @@ function z3Mount(z){const cv=$('#zc');if(!cv)return false;if(!Z3.gl||Z3.cv!==cv)
 function z3Tap(z,ev,[X,Y]){if(ZV.place||(ZV.mode==='build'&&ZV.tool)){zTap(z,[X,Y],ev,Z3.cv);return}
   const b=Z3.cv.getBoundingClientRect(),sx=ev.clientX-b.left,sy=ev.clientY-b.top;let best=null,bd=46;
   for(const e of zEnts(z)){const o=Z3.anim[e.a.id];const p=z3Proj(e.fx,Z3B+(o?o.h*.5:.4),e.fy);if(!p)continue;const d=Math.hypot(p[0]-sx,p[1]-sy);if(d<bd){bd=d;best=e}}
-  ZV.sel=best?best.a.u:null;if(best){ZV.mode='look';if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
+  ZV.tapped=true;if(best&&ZV.sel===best.a.u){zPet(z,best.a.u);return}ZV.sel=best?best.a.u:null;if(best){ZV.mode='look';if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}
   zRefreshLook()}
 function z3Focus(x,y){Z3.gt=[x,y];Z3.gd=Math.min(Z3.dist,10)}
 function z3Photo(){if(!Z3.gl||!Z3.on)return null;const z=ZOO();z3Frame(z,performance.now());try{return Z3.cv.toDataURL('image/png')}catch(e){return null}}
@@ -2345,7 +2427,7 @@ function resultImage(){
 
 /* ---------- 그리기 ---------- */
 function render(){
-  document.body.classList.remove('title-mode');const ttlv=$('#ttl');if(ttlv&&typeof tStop==='function')tStop();
+  document.body.classList.remove('title-mode','zoo-mode');const ttlv=$('#ttl');if(ttlv&&typeof tStop==='function')tStop();
   const zb=document.getElementById('zoobtn');if(zb){zb.textContent=ZOOV?'돌아가기':'동물원';zb.classList.toggle('on',ZOOV)}
   if(ZOOV){renderZoo();return}
   if(!RUN){renderStart();return}
