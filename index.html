@@ -136,7 +136,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.0</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.1</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -275,6 +275,8 @@ nav .nd{position:absolute;top:9px;left:calc(50% + 8px);width:8px;height:8px;bord
 .evo-txt{flex:1;min-width:0;font-size:13px;line-height:1.3;word-break:keep-all}.evo-row>b{flex:none;font-size:15px}.evo-row>b.muted{font-size:12px;font-weight:600}
 .gtab{width:100%;border-collapse:collapse;font-size:13px}.gtab th,.gtab td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}.gtab th{color:var(--mute);font-weight:600}.gtab tr.on td{font-weight:800;background:var(--soft)}
 .resc .pathrow{justify-content:flex-start;gap:0;flex-wrap:nowrap}.resc .pathrow canvas{width:min(10%,42px)}.resc .pathrow i{font-size:11px;flex:none}
+#newver{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:60;max-width:460px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--pos);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#newver p{margin:2px 0 10px;font-size:14px;line-height:1.45;color:var(--mute)}#newver div{display:flex;gap:8px}#newver button{margin:0;flex:1;min-height:44px}
 </style>
 <div id="ov" class="ov" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" role="status"></div>
@@ -503,7 +505,8 @@ const RARE=[
 for(const r of RARE){const a={id:r[0],n:r[1],fam:r[2],st:r[3],p:r[4],band:null,m:r[4],s:r[5]||null,cm:r[6],look:r[7],pet:!!r[8],rare:1};AN[a.id]=a;LIST.push(a)}
 
 const MYTH={fur:'gumiho',swift:'baekho',water:'cheongryong',wing:'bonghwang'};
-const PROTO={str:'tardi',agi:'para',int:'plank',soc:'amoeba'};
+const PROTO={str:'tardi',agi:'para',int:'plank',soc:'amoeba'}; // 예전 판(revision 3 이하) 재생용
+const PROTOF={fur:'tardi',swift:'para',water:'plank',wing:'amoeba'};
 const DEX=LIST.filter(a=>a.id!=='cell');
 // 계통 정리(12/17): 날렵형 친화 줄을 고양잇과로, 균형 줄을 개 줄로 (그림 볼터치 색도 같이 바뀜)
 const LINEAGE_SWAP=[['shiba','lynx'],['jindo','leopardcat'],['husky','leopard'],['malamute','cloudedleopard'],['meerkat','ocelot'],['golden','serval']];
@@ -820,7 +823,7 @@ const LAST=15;
 
 function newRun(seed,name,alloc){
   // 기존 저장은 같은 행동을 재생해도 결과가 바뀌지 않도록 이전 판정을 유지한다.
-  return{v:RULES,revision:3,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
+  return{v:RULES,revision:4,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
 }
 function initState(run){
   const s={revision:run.revision||0,seed:run.seed,name:run.name,stats:{...run.alloc},cond:80,ki:0,acorn:0,earned:0,boughtAt:-1,season:0,stage:'cell',fam:null,firstFam:null,
@@ -855,8 +858,8 @@ function evoRoutes(s,fin,stats=s.stats){
 }
 function buildCard(s,key){
   if(key==='first'){
-    const to=PROTO[topStat(s.stats)];
-    return{key,title:'첫 움직임',sub:'어디로 갈지 고르면 계열이 정해져요. 처음 모습은 가장 높은 능력('+STN[topStat(s.stats)]+')으로 정해져요.',opts:FAMS.map(f=>({kind:'fam',fam:f,to,rate:100,label:FAM[f].home+FAM[f].go,note:FAM[f].n+' · '+josa(AN[to].n,'로')+' 시작'}))};
+    const old=s.revision<4?PROTO[topStat(s.stats)]:null;
+    return{key,title:'첫 움직임',sub:'어디로 갈지 고르면 계열과 첫 모습이 정해져요.',opts:FAMS.map(f=>{const to=old||PROTOF[f];return{kind:'fam',fam:f,to,rate:100,label:FAM[f].home+FAM[f].go,note:FAM[f].n+' · '+josa(AN[to].n,'로')+' 시작'}})};
   }
   if(key==='hist')return buildHist(s);
   if(key==='baby'){
@@ -2864,7 +2867,7 @@ function tAllocSheet(){const top=$('#ov .sheetp')?.scrollTop||0,d=DRAFT,sum=ST.r
   if(top)$('#ov .sheetp').scrollTop=top}
 function tSetSheet(){const s=META.settings||(META.settings={});
   tSheet('설정',`<div class="setlist">
-   <div class="setrow"><span>버전</span><b>테스트판 v1.0</b></div>
+   <div class="setrow"><span>버전</span><b>테스트판 v1.1</b></div>
    <label class="setrow"><span>시작 연출 생략</span><input type="checkbox" data-act="t-opt" data-k="skipIntro" ${s.skipIntro?'checked':''}></label>
    <label class="setrow"><span>움직임 줄이기</span><input type="checkbox" data-act="t-opt" data-k="calm" ${s.calm?'checked':''}></label>
    <label class="setrow"><span>동물원 평면(2D)으로 보기</span><input type="checkbox" data-act="t-opt" data-k="flat" ${s.flat?'checked':''}></label>
@@ -3042,7 +3045,7 @@ let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){renderTitle()}
 function renderStartOld(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.0';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.1';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
@@ -3085,7 +3088,7 @@ function renderHome(){
   ${!evq&&!(q&&q.type==='card')?evoPreview()+focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
-  <p class="foot">동물키우기 v1.0</p>
+  <p class="foot">동물키우기 v1.1</p>
   `);sceneMount();
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -3230,7 +3233,7 @@ function nextTable(){
 /* ---------- 도감 ---------- */
 let DEXF=null;
 function hint(a){
-  if(a.st==='proto')return'첫 움직임 때 '+josa(STN[a.m],'이')+' 가장 높으면';
+  if(a.st==='proto')return'첫 움직임에서 '+josa(FAM[FAMS.find(f=>PROTOF[f]===a.id)].n,'을')+' 고르면';
   if(a.st==='myth')return FAM[a.fam].n+'에서 빛나는 열매, 기운 8, 그리고 무언가가 더 필요해요';
   const who=STO[a.p]+' 키운 ';
   return a.g===0?who+FAM[a.fam].n+'의 첫 아기':GL[a.g-1]+'급에서 '+STN[a.p]+' '+NEED[a.g]+' 이상이면';
@@ -3578,6 +3581,19 @@ document.addEventListener('keydown',e=>{if($('#sync-dialog'))return;if(e.key==='
 
 let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 지난 기록은 새 등급으로 옮겼어요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
+// 열어 둔 창에 새 버전을 알린다. version.json만 받아 보고, 새로고침은 직접 누를 때만 한다.
+const VER='1.1';let verLater='',verAt=0;
+async function checkVer(){
+  if(document.hidden||$('#newver')||Date.now()-verAt<6e4)return;verAt=Date.now();
+  let d;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(_){return}
+  if(!d||typeof d.v!=='string'||d.v===VER||d.v===verLater||$('#newver'))return;
+  const playing=RUN&&S&&!S.done,box=document.createElement('section');box.id='newver';box.setAttribute('role','status');
+  box.innerHTML='<b>새 버전이 나왔어요</b><p></p><div><button class="cta" type="button">새로고침</button><button class="ghost" type="button">나중에</button></div>';
+  box.querySelector('p').textContent=!playing?'새로고침하면 바로 적용돼요. 기록은 그대로예요.':d.rules===RULES?'새로고침해도 키우던 판을 이어서 할 수 있어요.':'진화 규칙이 바뀌어, 새로고침하면 키우던 판은 새로 시작돼요. 끝낸 뒤에 해도 괜찮아요.';
+  const [go,later]=box.querySelectorAll('button');go.onclick=()=>{save();location.reload()};later.onclick=()=>{verLater=d.v;box.remove()};
+  document.body.appendChild(box)
+}
+if(/github\.io$|^localhost$/.test(location.hostname)){document.addEventListener('visibilitychange',checkVer);setInterval(checkVer,6e5);setTimeout(checkVer,4000)}
 if(/github\.io$/.test(location.hostname)){try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=096';document.head.appendChild(l);const mt=document.createElement('meta');mt.name='apple-mobile-web-app-capable';mt.content='yes';document.head.appendChild(mt);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}}
 if(META.total>0||STANDALONE())askPersist();
 // 진화 카드와 현재 동물이 임시 도트로 먼저 그려지지 않게 한다.
