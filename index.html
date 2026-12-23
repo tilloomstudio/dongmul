@@ -6,7 +6,7 @@
 <title>동물키우기</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=096">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=096">
-<meta name="claude:search" content="동물키우기(가제)는 세포 한 알을 15계절, 약 6~8분 동안 키워 털뭉치·날렵·물속·날개 네 계열의 실존 동물 180여 종 중 하나로, 운이 좋으면 구미호·백호·청룡·봉황 같은 신수로 진화시키는 모바일 육성 웹게임 테스트판입니다. 계절마다 돌볼 것 두 가지를 고르고, 성공률이 숫자로 적힌 진화 카드를 골라 B·A·S급과 SSS급 신수로 나뉜 성장 카드를 받습니다. 도트 동물, 가상 동물 커뮤니티 반응 탭, 도감과 칭호, 같은 운으로 다시 키우기가 있는 진화 시뮬레이션입니다.">
+<meta name="claude:search" content="동물키우기(가제)는 세포 한 알을 15계절, 약 6~8분 동안 키워 털뭉치·날렵·물속·날개 네 계열의 실존 동물 180여 종 중 하나로, 운이 좋으면 구미호·백호·청룡·봉황 같은 신수로 진화시키는 모바일 육성 웹게임 테스트판입니다. 계절마다 돌볼 것 두 가지를 고르고, 성공률이 숫자로 적힌 진화 카드를 골라 B·A·S급과 SSS급 신수로 나뉜 성장 카드를 받습니다. 도트 동물, 가상 동물 커뮤니티 반응 탭, 도감과 칭호가 있는 진화 시뮬레이션입니다.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9f0e4,#0e1410);--card:light-dark(#ffffff,#18201a);--ink:light-dark(#14201a,#edf3ee);--mute:light-dark(#64705f,#9aa69c);--line:light-dark(#dfe6da,#29322b);--leaf:#c6ec9c;--leaf-ink:#1b3610;--pos:light-dark(#2f7d1f,#9be27a);--neg:light-dark(#d23f2c,#ff8c78);--blue:#3a6df0;--gold:#f2c14e;--soft:light-dark(#f2f5ef,#222b24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -136,7 +136,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.9.7</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v0.9.8</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -1697,7 +1697,7 @@ function zBuildPanel(z){if(ZPTAB==='land')return zLandPanel(z);const items=ZPAL[
 function zLandPanel(z){const I=zExpInfo(z);const cats=`<div class="zcats">${Object.keys(ZPALN).map(k=>`<button class="zchip ${ZPTAB===k?'on':''}" data-act="z-ptab" data-k="${k}">${ZPALN[k]}</button>`).join('')}</div>`;
   return cats+`<p class="small" style="margin:4px 2px 8px">지금 땅 <b>${I.w}×${I.h}칸</b> · 최대 ${ZN}×${ZN}칸</p><div class="zitems">${Object.keys(ZEXP).map(d=>{const o=I.o[d];return`<button class="zit" style="flex-basis:104px" data-act="z-expand" data-d="${d}" ${o?'':'disabled'}><span style="font-size:24px;color:#1f3326">${ZEXP[d][1]}</span><b>${ZEXP[d][0]} ${o?o.n+'줄':'끝'}</b><span>${o?'🪙'+o.cost:'더 못 넓혀요'}</span></button>`}).join('')}</div><p class="small muted" style="margin:6px 2px 0">넓힐수록 값이 올라요. 새 땅은 풀밭으로 열려요.</p>`}
 function zAnimalPanel(z,ad){
-  return`${ad.length?`<div class="zsh-h"><b>데려올 수 있는 동물</b></div><p class="small muted" style="margin:2px 0 6px">새 세포로 키운 동물만 데려올 수 있어요. '같은 운' 연습 판은 도감만 채워요.</p>${ad.map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${FAM[AN[r.animal].fam]?FAM[AN[r.animal].fam].n:'신수'} · 하루 사료비 4</div></div><button class="cta" style="margin:0;width:auto;padding:0 14px;min-height:40px;height:40px" data-act="z-adopt" data-s="${esc(zsig(r))}">데려오기</button></div>`).join('')}`:`<p class="small muted" style="margin:4px 0">데려올 새 동물이 없어요. 한 판을 끝내면 여기서 데려올 수 있어요.</p>`}
+  return`${ad.length?`<div class="zsh-h"><b>데려올 수 있는 동물</b></div><p class="small muted" style="margin:2px 0 6px">다 키운 동물을 데려와 함께 지내요.</p>${ad.map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${FAM[AN[r.animal].fam]?FAM[AN[r.animal].fam].n:'신수'} · 하루 사료비 4</div></div><button class="cta" style="margin:0;width:auto;padding:0 14px;min-height:40px;height:40px" data-act="z-adopt" data-s="${esc(zsig(r))}">데려오기</button></div>`).join('')}`:`<p class="small muted" style="margin:4px 0">데려올 새 동물이 없어요. 한 판을 끝내면 여기서 데려올 수 있어요.</p>`}
    ${z.a.length?`<div class="zsh-h" style="margin-top:8px"><b>동물원 식구 ${z.a.length}</b></div>${z.a.map(a=>`<div class="run">${spr(a.id,'',null,a.grade)}<div style="flex:1"><b>${esc(a.name)}</b> · ${AN[a.id].n} · <b>${gradeName(a.grade)}</b></div><button class="ghost" style="margin:0;width:auto;padding:0 12px;min-height:36px;height:36px" data-act="z-find" data-u="${a.u}">보기</button></div>`).join('')}`:''}`}
 function zPainting(){return !ZV.help&&ZV.mode==='build'&&ZV.tool}
 function zHover(z,w){
@@ -2644,7 +2644,6 @@ function renderTitle(){
       <label class="ttl-name"><input id="nm" maxlength="8" value="${esc(d.name)}" aria-label="이름" spellcheck="false"><i class="pencil" aria-hidden="true"></i></label>
       <button class="startbtn" id="gobtn" data-act="t-go"><span class="tri" aria-hidden="true">▶</span> <span id="golbl">${esc(nm)} 키우기</span><i class="shine" aria-hidden="true"></i></button>
       <button class="ttl-row" data-act="t-alloc"><i class="sliders" aria-hidden="true"></i><span>시작 능력</span><b>${presetName(d.alloc)}</b><i class="chev" aria-hidden="true">›</i></button>
-      ${d.seed!=null?`<p class="ttl-note">같은 운으로 키우는 연습 판 · 동물원에는 못 데려가요</p>`:''}
     </div>
     <div id="tfade" class="ttl-fade"></div>
   </div>`);
@@ -2658,7 +2657,7 @@ function renderTitle(){
   const go=$('#gobtn');go.addEventListener('pointerdown',()=>go.classList.add('down'));['pointerup','pointerleave','pointercancel'].forEach(k=>go.addEventListener(k,()=>go.classList.remove('down')));
   if(!TT.onResize){TT.onResize=()=>{if(TT.cv&&document.body.contains(TT.cv))tSize()};addEventListener('resize',TT.onResize)}}
 function tGo(){if(TT.starting)return;const d=DRAFT;if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12){tAllocSheet();return}
-  const box=$('#ttl');box.inert=true;TT.starting=true;$('#gobtn').classList.add('down');const fire=()=>{if(!box.isConnected)return;TT.starting=false;tStop();document.body.classList.remove('title-mode');const seed=d.seed??Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc,d.seed!=null,d.revision);DRAFT=null;render();window.scrollTo(0,0)};
+  const box=$('#ttl');box.inert=true;TT.starting=true;$('#gobtn').classList.add('down');const fire=()=>{if(!box.isConnected)return;TT.starting=false;tStop();document.body.classList.remove('title-mode');const seed=Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null;render();window.scrollTo(0,0)};
   if((META.settings&&META.settings.skipIntro)||TREDUCE()){fire();return}
   const t=performance.now();TT.startT=t;TT.cell.act='start';TT.cell.actT=t;const Ly=tLayout();for(let i=0;i<4;i++)TT.rings.push({x:Ly.lilyX,y:Ly.lilyY+6,t0:t+i*160});
   const cy=(Ly.lilyY-20)*TT.k;box.style.setProperty('--zo',`50% ${cy}px`);box.classList.add('zooming');
@@ -2676,14 +2675,13 @@ function tAllocSheet(){const top=$('#ov .sheetp')?.scrollTop||0,d=DRAFT,sum=ST.r
   if(top)$('#ov .sheetp').scrollTop=top}
 function tSetSheet(){const s=META.settings||(META.settings={});
   tSheet('설정',`<div class="setlist">
-   <div class="setrow"><span>버전</span><b>테스트판 v0.9.7</b></div>
+   <div class="setrow"><span>버전</span><b>테스트판 v0.9.8</b></div>
    <label class="setrow"><span>시작 연출 생략</span><input type="checkbox" data-act="t-opt" data-k="skipIntro" ${s.skipIntro?'checked':''}></label>
    <label class="setrow"><span>움직임 줄이기</span><input type="checkbox" data-act="t-opt" data-k="calm" ${s.calm?'checked':''}></label>
    <label class="setrow"><span>동물원 평면(2D)으로 보기</span><input type="checkbox" data-act="t-opt" data-k="flat" ${s.flat?'checked':''}></label>
   </div>
   ${META.runs.length?growthList():''}
   ${keepCard()}
-  ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.filter(r=>AN[r.animal]).slice(0,5).map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:26px;min-width:26px;font-size:13px">${gradeName(r.grade)}</span></div><button class="ghost" style="margin:0;width:auto;min-height:36px;height:36px;padding:0 10px" data-act="t-same" data-run="${META.runs.indexOf(r)}">같은 운</button></div>`).join('')}</section>`:''}
   <p class="small muted">광고 없음 · 기록은 이 기기에 저장되고, 백업 코드로 옮길 수 있어요</p>`);
   const ov=$('#ov');ov.querySelectorAll('[data-act=t-opt]').forEach(cb=>cb.addEventListener('change',()=>{s[cb.dataset.k]=cb.checked;if(cb.dataset.k==='calm')document.body.classList.toggle('calm',cb.checked);if(cb.dataset.k==='flat')Z3CAN=null;save()}))}
 function tAct(A,b){const d=DRAFT;
@@ -2692,7 +2690,6 @@ function tAct(A,b){const d=DRAFT;
   if(A==='t-set'){tSetSheet();return true}
   if(A==='t-preset'){d.alloc={...PRESETS[b.dataset.i][1]};tAllocSheet();return true}
   if(A==='t-al'){const k=b.dataset.k,v=d.alloc[k]+(+b.dataset.d);if(v<1||v>6||(v>d.alloc[k]&&ST.reduce((t,x)=>t+d.alloc[x],0)>=12))return true;d.alloc[k]=v;tAllocSheet();return true}
-  if(A==='t-same'){const r=META.runs[b.dataset.run];if(r){DRAFT=practiceDraft(r,d.alloc)}$('#ov')._close();render();return true}
   if(A==='t-opt')return true;
   return false}
 
@@ -2812,11 +2809,6 @@ function apply(a,live){
   if(a[0]==='b'){return buy(S,a[1])}
 }
 function act(a){RUN.acts.push(a);const r=apply(a,true);if(S.done)record();save();return r}
-function practiceDraft(r,fallback){
-  // 0.9 기록에는 배분이 없고 0.9.1부터는 배분을 저장한다.
-  const revision=r.revision??(r.acts?0:r.alloc?1:0);
-  return{name:r.name,alloc:{...(r.alloc||fallback)},seed:r.seed,revision};
-}
 function startRun(seed,name,alloc,practice=false,revision){RUN=newRun(seed,name,alloc);if(practice){RUN.practice=1;if(revision!=null)RUN.revision=revision}S=initState(RUN);POSTS=[];SEEN=0;FOCUS=topTwo(alloc);TAB='home';SHOWRES=null;save();render()}
 function resume(run,picks=META.focusNow){RUN=run;S=initState(RUN);POSTS=[];const acts=RUN.acts;RUN.acts=[];for(const a of acts){RUN.acts.push(a);apply(a,false)}
   if(S.done&&['첫 기록','새 최고 등급'].includes(RUN.badge))S.res.badge=RUN.badge;
@@ -2861,13 +2853,12 @@ let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){renderTitle()}
 function renderStartOld(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.9.7';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v0.9.8';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
   <section class="card hero"><div class="stagebox" style="background:#cdeae6"><div class="gnd" style="background:#8fc4bd"></div><span class="bob">${spr('cell')}</span></div>
-  <div class="hero-in"><h2>세포 한 알이 어디까지 자랄까요?</h2><p class="muted">계절마다 돌봐 주고, 진화할 때 카드를 고르면 돼요. 한 판 6~8분.</p>
-  ${d.seed!=null?`<p class="small" style="background:#1b3610;color:var(--leaf);border-radius:10px;padding:8px 12px">같은 운(시드 ${d.seed})으로 다시 키워요. 판정값은 지난 판과 같아요.</p>`:''}</div></section>
+  <div class="hero-in"><h2>세포 한 알이 어디까지 자랄까요?</h2><p class="muted">계절마다 돌봐 주고, 진화할 때 카드를 고르면 돼요. 한 판 6~8분.</p></div></section>
   <section class="card"><label class="small muted" for="nm">이름</label><input id="nm" maxlength="8" value="${esc(d.name)}" placeholder="콩이" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);margin-top:4px">
   <button class="cta" id="gobtn" data-act="go" ${sum!==12?'disabled':''}>${esc(nm)} 키우기</button>
   <p class="small muted" style="margin-top:10px">시작 능력: <b>${presetName(d.alloc)}</b> (힘 ${d.alloc.str} · 민첩 ${d.alloc.agi} · 영리함 ${d.alloc.int} · 친화력 ${d.alloc.soc})</p>
@@ -2880,7 +2871,6 @@ function renderStartOld(){
   ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.filter(r=>AN[r.animal]).slice(0,3).map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:28px;min-width:28px;font-size:14px">${gradeName(r.grade)}</span><div class="small muted">${esc(r.life)}</div></div></div>`).join('')}</section>`:''}
   <section class="card"><div class="row between" style="gap:10px"><div><h3 style="margin:0">내 동물원</h3><p class="small muted" style="margin:2px 0 0">${META.zoo?`식구 ${META.zoo.a.length} · 🪙 ${META.zoo.coins}${zAdoptable().length?` · 데려올 동물 ${zAdoptable().length}`:''}`:'키운 동물을 데려와 마음대로 꾸며요'}</p></div><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="z-open">열기</button></div></section>
   ${META.total?keepCard():`<section class="card">${STANDALONE()?'':`<div class="row between" style="margin-bottom:10px"><span class="small muted">앱처럼 홈 화면에서 바로 열기</span><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="install">홈 화면에 설치</button></div>`}<div class="row between"><span class="small muted">다른 폰에서 키우던 기록이 있나요?</span><button class="ghost" style="margin:0" data-act="bk-load">백업 코드 넣기</button></div></section>`}
-  ${d.seed!=null?`<p class="small muted" style="margin:0 4px 10px">같은 운으로 키우는 연습 판이에요. 도감은 채워지지만 동물원에는 데려갈 수 없어요.</p>`:''}
   <p class="foot">테스트판 · 광고 없음 · 기록은 이 기기에 저장되고, 백업 코드로 옮길 수 있어요</p>`);
   $('#nm').addEventListener('input',e=>{d.name=e.target.value;$('#gobtn').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
 }
@@ -2907,7 +2897,7 @@ function renderHome(){
   ${!evq&&!(q&&q.type==='card')?focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
-  <p class="foot">동물키우기 v0.9.7</p>
+  <p class="foot">동물키우기 v0.9.8</p>
   `);sceneMount();
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -3103,7 +3093,7 @@ function renderDex(){
   <section class="card"><div class="tabs-h">${[['fur','털뭉치'],['swift','날렵'],['water','물속'],['wing','날개'],['all','전체']].map(([k,n])=>`<button class="${DEXF===k?'on':''}" data-act="dexf" data-k="${k}">${n}</button>`).join('')}</div>
    ${['proto','baby','grow','mature','final','myth'].map(st=>{const L=list.filter(a=>a.st===st);if(!L.length)return'';if(compact)return`<h3 class="mt">${STAGE[st]} <span class="small muted">${L.filter(a=>META.dex[a.id]).length}/${L.length}</span></h3><div class="dexc">${L.map(a=>{const g=META.dex[a.id];return tile(a,'dxc',spr(a.id,g?'':'sil',g&&a.st!=='final'?META.dexT[a.id]:null))}).join('')}</div>`;return`<h3 class="mt">${STAGE[st]} <span class="small muted">${L.filter(a=>META.dex[a.id]).length}/${L.length}</span></h3><div class="dex">${L.map(a=>{const g=META.dex[a.id];return tile(a,'dx',`${spr(a.id,g?'':'sil',g&&META.dexT[a.id]!=null&&a.st!=='final'?META.dexT[a.id]:null)}<b>${g?a.n:'???'}</b><span class="small muted">${a.st==='myth'?'SSS급 신수':a.st==='proto'?PROFN[a.p]:PROFN[a.p]+(a.st==='final'?' · '+SG[a.band]+'급':a.rare?' · 귀한 종':'')}${g&&META.dexT[a.id]===2?' · 황금 만남':''}</span>${g?'':`<span class="small muted">${esc(hint(a))}</span>`}`)}).join('')}</div>`}).join('')}</section>
   <section class="card"><h3>칭호</h3><div class="tgrid">${TITLES.map(([id,n,c])=>`<div class="tt ${META.titles[id]?'got':''}"><b>${META.titles[id]?n:'???'}</b>${c}</div>`).join('')}</div></section>
-  <section class="card"><h3>지난 판</h3>${META.runs.length?META.runs.filter(r=>AN[r.animal]).map((r,i)=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${esc(r.life)}</div></div><button class="ghost" style="width:auto;margin:0;padding:0 12px" data-act="again" data-run="${META.runs.indexOf(r)}">같은 운</button></div>`).join(''):'<p class="muted">완주한 판이 여기에 쌓여요.</p>'}</section>${keepCard()}`);
+  <section class="card"><h3>지난 판</h3>${META.runs.length?META.runs.filter(r=>AN[r.animal]).map((r,i)=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} · <b>${gradeName(r.grade)}</b><div class="small muted">${esc(r.life)}</div></div></div>`).join(''):'<p class="muted">완주한 판이 여기에 쌓여요.</p>'}</section>${keepCard()}`);
 }
 
 const PETR={str:['가슴을 쫙 편다','앞발로 손을 툭 친다'],agi:['빙글빙글 돈다','손 밑을 빠져나가 한 바퀴 뛴다'],int:['손 냄새를 꼼꼼히 맡는다','고개를 갸웃한다'],soc:['손에 머리를 비빈다','눈을 감고 기대 온다'],cond:['그대로 드러눕는다','하품을 늘어지게 한다'],ki:['먼 하늘을 본다','눈을 반짝인다'],acorn:['숨겨 둔 간식을 꺼내 보여 준다','볼을 빵빵하게 부풀린다']};
@@ -3306,8 +3296,7 @@ function renderResult(){
   mount(`${growthCard(currentGrowth())}
   <div class="record-links"><button class="ghost" data-act="tab" data-t="dex">도감에서 보기</button><button class="ghost" data-act="img">카드 이미지</button></div>
   ${RUN.practice?`<section class="card"><p class="small muted" style="margin:0">같은 운으로 키운 연습 판이라 동물원에는 데려갈 수 없어요. 도감은 채워졌어요.</p></section>`:adopted?`<section class="card"><button class="cta" data-act="z-open">동물원 둘러보기</button></section>`:`<section class="card"><button class="cta" data-act="z-takeres">${esc(josa(S.name,'을'))} 동물원으로 데려가기</button><p class="small muted" style="margin:6px 0 0">지금 안 데려가도 동물원의 '동물' 탭에서 나중에 데려올 수 있어요.</p></section>`}
-  <section class="card"><button class="cta" data-act="again">같은 운으로 다르게 키우기</button><p class="small muted" style="margin:6px 0 0">판정값은 그대로, 돌봄과 카드만 바꿔 볼 수 있어요.</p>
-   <button class="ghost" data-act="new">새 세포</button><div class="row" style="gap:8px"><button class="ghost" data-act="copy">결과 글 복사</button></div></section>
+  <section class="card"><button class="cta" data-act="new">새 세포 키우기</button><div class="row" style="gap:8px"><button class="ghost" data-act="copy">결과 글 복사</button></div></section>
   <section class="card"><h3>이번 판</h3>
    <div class="kv"><span>칭호</span><b>${r.titles.map(t=>TITLES.find(x=>x[0]===t)[1]).join(', ')||'-'}</b></div>
    <div class="kv"><span>돌연변이</span><b>${S.muts}회</b></div><div class="kv"><span>겨울잠</span><b>${S.hib}회</b></div><div class="kv"><span>계절 평가 S</span><b>${S.sCount}회</b></div><div class="kv"><span>모은 도토리</span><b>${S.earned}</b></div>
@@ -3370,7 +3359,7 @@ document.addEventListener('click',e=>{
   if(A==='al'){const k=b.dataset.k,v=d.alloc[k]+ +b.dataset.d,sum=ST.reduce((t,x)=>t+d.alloc[x],0);if(v<1||v>6||(+b.dataset.d>0&&sum>=12))return;d.alloc[k]=v;renderStart()}
   else if(A==='preset'){d.alloc={...PRESETS[b.dataset.i][1]};renderStart()}
   else if(A==='alloc'){ALLOC_OPEN=!ALLOC_OPEN;renderStart()}
-  else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=d.seed??Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc,d.seed!=null,d.revision);DRAFT=null}
+  else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
   else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}save();renderHome()}
   else if(A==='season'){if(BUSY||current(S)||S.done)return;if(S.hibNext&&FOCUS.length!==2)FOCUS=S.focusLog.at(-1)?.slice()||topTwo(RUN.alloc);if(FOCUS.length!==2)return;act(['s',FOCUS.slice()]);render();if(S.done)window.scrollTo(0,0);const q=current(S);if(q&&q.type==='card'&&!q.card)cardFor(S)}
   else if(A==='pet'){petReact();return}
@@ -3388,7 +3377,6 @@ document.addEventListener('click',e=>{
     if(!buy(S,p))return;RUN.acts.push(['b',p]);META.items.push(id);META.equip=id;save();toast('샀어요! 바로 착용했어요');render()}
   else if(A==='dex-zoom'){dexZoom(b.dataset.id,b)}
   else if(A==='dexf'){DEXF=b.dataset.k;renderDex()}
-  else if(A==='again'){if(RUN&&!S.done&&!confirmLeave('again:'+b.dataset.run))return;const r=META.runs[b.dataset.run]||RUN;DRAFT=practiceDraft(r,RUN.alloc);RUN=null;S=null;save();render();window.scrollTo(0,0)}
   else if(A==='new'){DRAFT={name:S.name,alloc:{...RUN.alloc},seed:null};RUN=null;S=null;save();render();window.scrollTo(0,0)}
   else if(A==='copy'){const t=resultText();try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),()=>showText(t))}catch(e){showText(t)}}
   else if(A==='open-record'){openGrowth(b)}
