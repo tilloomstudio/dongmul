@@ -136,7 +136,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.1</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.2</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -277,6 +277,9 @@ nav .nd{position:absolute;top:9px;left:calc(50% + 8px);width:8px;height:8px;bord
 .resc .pathrow{justify-content:flex-start;gap:0;flex-wrap:nowrap}.resc .pathrow canvas{width:min(10%,42px)}.resc .pathrow i{font-size:11px;flex:none}
 #newver{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:60;max-width:460px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--pos);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 #newver p{margin:2px 0 10px;font-size:14px;line-height:1.45;color:var(--mute)}#newver div{display:flex;gap:8px}#newver button{margin:0;flex:1;min-height:44px}
+.renm{border:0;background:none;padding:0;margin:0 0 0 2px;width:40px;height:36px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;cursor:pointer}
+.evo:has(#rn){margin-bottom:34vh;margin-bottom:34dvh}
+#rn{width:100%;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border:2px solid rgba(255,255,255,.5);border-radius:12px;background:#fff;color:#14201a}
 </style>
 <div id="ov" class="ov" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" role="status"></div>
@@ -291,8 +294,8 @@ const FOCUSN={str:'사냥 놀이',agi:'달리기',int:'장난감 퍼즐',soc:'�
 // 계열 특기: 계열이 정해진 뒤 고를 수 있는 여섯 번째 돌봄. 능력 +1 대신 고유 보상과 위험.
 const FAMACT={fur:{n:'애교 부리기',d:'50%로 친화력 +1, 간식 도토리 +2, 사람의 사랑이 쌓여 반려 품종 카드 +1%p(최대 +3). 실패하면 컨디션 −5'},
  swift:{n:'모험 사냥',d:'50%로 힘·민첩 +1, 도토리 +3. 실패하면 컨디션 −15'},
- water:{n:'깊이 잠수',d:'계절 소모와 휴식 후 컨디션이 성공률(%)이에요. 성공하면 영리함 +1, 기운 +1, 20%로 보물 도토리 +4. 실패하면 컨디션 −12'},
- wing:{n:'먼 비행',d:'민첩 +1, 컨디션 −8. 55%로 새 땅을 발견해 기운 +2, 영리함 +1'}};
+ water:{n:'깊이 잠수',d:'계절 소모와 휴식 후 컨디션이 0.75배가 성공률(%)이에요(최대 70%). 성공하면 영리함 +1, 기운 +1, 20%로 보물 도토리 +4. 실패하면 컨디션 −12'},
+ wing:{n:'먼 비행',d:'50%로 새 땅을 발견해 민첩 +1, 영리함 +1, 기운 +1(컨디션 −8). 실패하면 컨디션 −12'}};
 const FAM={fur:{n:'털뭉치형',pair:'swift',home:'따뜻한 굴',go:'로 굴러간다'},swift:{n:'날렵형',pair:'fur',home:'풀숲',go:'으로 꿈틀댄다'},water:{n:'물속형',pair:'wing',home:'깊은 물',go:'로 가라앉는다'},wing:{n:'날개형',pair:'water',home:'하늘',go:'로 떠오른다'}};
 const FAMS=['fur','swift','water','wing'];
 const PROF=['str','agi','int','soc','bal'];
@@ -814,11 +817,11 @@ const LINK=`햄스터:친칠라,우는토끼,두더지|작은 설치류, 굴 생
 const BYN={};for(const a of LIST){BYN[a.n]=a;a.next=[];a.prev=[]}
 GMEM.forEach((l,g)=>l.split(',').forEach(n=>{const a=BYN[n];a.g=g;if(g<6){a.p=a.m=PNEW[n]||a.p;a.st='final'}}));
 for(const l of LINK.split('\n')){const [x,why]=l.split('|'),[n,c]=x.split(':');BYN[n].why=why;for(const m of c.split(',')){BYN[n].next.push(BYN[m].id);BYN[m].prev.push(BYN[n].id)}}
-// 등급별 규칙. 번호는 목표 등급(D0 C1 B2 A3 S4 SS5), HOLD는 지금 등급에서 실패했을 때 유지 확률
-const NEED=[0,6,8,10,12,14],EBASE=[0,65,50,40,30,20],HOLD=[100,80,70,60,50],MISS=15,MYTHP=3;
+// 등급별 규칙. 번호는 목표 등급(D0 C1 B2 A3 S4 SS5), HOLD는 중간 진화에 실패했을 때 유지 확률, FINF는 최종 실패 때 [유지, 1단계 하락, 2단계 하락]
+const NEED=[0,6,8,10,12,14],EBASE=[0,65,50,40,30,20],HOLD=[100,65,55,45,40],FINF=[30,50,20],MYTHP=3;
 const FOR=[25,3];
 const DUE={1:'first',3:'baby',5:'evo',7:'evo',8:'hist',9:'evo',11:'evo',13:'evo',15:'final'};
-const RULES=11;
+const RULES=12;
 const LAST=15;
 
 function newRun(seed,name,alloc){
@@ -841,9 +844,9 @@ function mythOpen(s){return !!(s.mk.fruit&&s.ki>=8&&(s.crits>=1||s.mk.fruit2))}
 function evoRoutes(s,fin,stats=s.stats){
   const cur=AN[s.animal],T=cur.g+1,need=NEED[T],by={};
   for(const id of cur.next)(by[AN[id].p]=by[AN[id].p]||[]).push(id);
-  const make=(k,pool,miss)=>{
+  const make=(k,pool)=>{
     const over=Math.min(5,Math.max(0,stats[k]-need)),p=[['기본 ('+GL[cur.g]+' → '+GL[T]+')',EBASE[T]]];
-    if(miss)p.push(['능력 조건 미달',-MISS]);else if(over)p.push([STN[k]+' '+stats[k]+' (필요 '+need+')',over*4]);
+    if(over)p.push([STN[k]+' '+stats[k]+' (필요 '+need+')',over*4]);
     if(s.ki>0)p.push(['기운 '+s.ki+' 보정',kiB(s.ki)]);
     if(s.packBonus)p.push(['우두머리의 자신감',s.packBonus]);
     if(fin&&s.rivalWon)p.push(['라이벌의 인정',6]);
@@ -852,9 +855,8 @@ function evoRoutes(s,fin,stats=s.stats){
     const raw=p.reduce((t,x)=>t+x[1],0);return{raw,rate:clamp(raw,5,95),parts:p}};
   const list=ST.filter(k=>by[k]).map(k=>({stat:k,pool:by[k],have:stats[k],need,met:stats[k]>=need}));
   const met=list.filter(r=>r.met);
-  if(met.length)for(const r of met)Object.assign(r,make(r.stat,r.pool,false));
-  const any=met.length?null:{stat:null,pool:cur.next.slice(),need,...make(list[0].stat,cur.next,true)};
-  return{T,need,list,opts:met.length?met:[any]}
+  if(met.length)for(const r of met)Object.assign(r,make(r.stat,r.pool));
+  return{T,need,list,opts:met} // 조건을 채운 방향만. 비어 있으면 이번에는 진화할 수 없다.
 }
 function buildCard(s,key){
   if(key==='first'){
@@ -868,12 +870,13 @@ function buildCard(s,key){
   }
   const cur=AN[s.animal],fin=key==='final',opts=[];
   const hold=fin?0:HOLD[cur.g];
-  if(cur.g<5)for(const r of evoRoutes(s,fin).opts)opts.push({kind:'route',...r});
+  if(cur.g<5){const e=evoRoutes(s,fin);for(const r of e.opts)opts.push({kind:'route',...r});
+    if(!e.opts.length)opts.push({kind:fin?'fall':'short',need:e.need,list:e.list.map(x=>({stat:x.stat,have:x.have})),rate:0})}
   else opts.push({kind:'keep',to:cur.id,rate:100});
   if(fin&&cur.g>=4&&mythOpen(s))opts.push({kind:'myth',to:MYTH[cur.fam],rate:MYTHP,raw:MYTHP,parts:[['신수의 벽',MYTHP]]});
   return{key,fin,from:cur.id,hold,title:fin?'최종 진화':'진화',
     sub:cur.g>=5?'이미 SS급이에요. 이대로 마칠지, 신수에 도전할지 고르세요.':
-      (opts.filter(o=>o.kind==='route').length>1?'어느 쪽으로 자랄지 고르세요. ':'')+'성공하면 후보 중 하나로 진화해요.',opts};
+      (opts.filter(o=>o.kind==='route').length>1?'어느 쪽으로 자랄지 고르세요. ':'')+(opts[0].kind==='short'?'능력이 모자라 이번에는 진화할 수 없어요.':opts[0].kind==='fall'?'능력이 모자라 더 올라갈 수 없어요.':'성공하면 후보 중 하나로 진화해요.'),opts};
 }
 
 const HIST={
@@ -888,9 +891,9 @@ function careRange(s,focus){
   if(s.hibNext)return [80,80];
   const rest=focus.includes('rest')?30:0;
   const fam=focus.includes('fam')?s.fam:null;
-  const cost={fur:5,swift:15,water:12,wing:8}[fam]||0;
+  const cost={fur:5,swift:15,water:12,wing:12}[fam]||0;
   const min=clamp(s.cond+rest-20,0,100),max=clamp(s.cond+rest-10,0,100);
-  return [Math.max(0,min-(fam==='water'&&min===100?0:cost)),Math.max(0,max-(fam==='wing'?cost:0))];
+  return [Math.max(0,min-cost),Math.max(0,max-(fam==='wing'?8:0))];
 }
 function buildHist(s){
   const c=[];if(s.mk.human)c.push('rescue');if(s.mk.rival)c.push('duel');if(s.mk.pack)c.push('leader');if(s.mk.fruit)c.push('moon');
@@ -946,8 +949,8 @@ function doSeason(s,focus){
     if(focus.includes('fam')&&s.fam){const sp=sp1??R.forage(),treasureRoll=sp2??R.forage();const sx={fam:s.fam,ok:false};
       if(s.fam==='fur'){if(sp<.5){sx.ok=true;s.stats.soc++;s.acorn+=2;s.earned+=2;s.love=Math.min(3,(s.love||0)+1)}else s.cond=clamp(s.cond-5,0,100)}
       else if(s.fam==='swift'){if(sp<.5){sx.ok=true;s.stats.str++;s.stats.agi++;s.acorn+=3;s.earned+=3}else s.cond=clamp(s.cond-15,0,100)}
-      else if(s.fam==='water'){sx.rate=s.cond;if(sp*100<sx.rate){sx.ok=true;s.stats.int++;s.ki+=1;if(treasureRoll<.2){sx.treasure=true;s.acorn+=4;s.earned+=4}}else s.cond=clamp(s.cond-12,0,100)}
-      else if(s.fam==='wing'){s.stats.agi++;s.cond=clamp(s.cond-8,0,100);if(sp<.55){sx.ok=true;s.ki+=2;s.stats.int++}}
+      else if(s.fam==='water'){sx.rate=Math.min(70,Math.round(s.cond*.75));if(sp*100<sx.rate){sx.ok=true;s.stats.int++;s.ki+=1;if(treasureRoll<.2){sx.treasure=true;s.acorn+=4;s.earned+=4}}else s.cond=clamp(s.cond-12,0,100)}
+      else if(s.fam==='wing'){if(sp<.5){sx.ok=true;s.stats.agi++;s.stats.int++;s.ki+=1;s.cond=clamp(s.cond-8,0,100)}else s.cond=clamp(s.cond-12,0,100)}
       res.special=sx}
     if(s.cond===0){s.hibNext=true}
   }
@@ -1029,23 +1032,25 @@ function chooseCard(s,idx){
     const p1=s.rng.pick(),p2=s.rng.pick(),h=s.rng.hold()*100,pick=(l,x)=>l[Math.floor(x*l.length)];
     const from=AN[s.animal],fin=card.key==='final',fam0=s.fam;let to=from.id,res='stay',ok=true,crit=false;
     if(o.kind==='born'){to=pick(o.pool,p1);res='born'}
+    else if(o.kind==='short'){ok=false;s.shorts=(s.shorts||0)+1}
     else if(o.kind!=='keep'){
-      s.packBonus=0;s.tries=(s.tries||0)+1;ok=roll<=o.rate;
+      s.packBonus=0;s.tries=(s.tries||0)+1;ok=o.kind!=='fall'&&roll<=o.rate;
       if(ok){
         s.ki+=1;res='up';to=o.kind==='myth'?o.to:pick(o.pool,p1);
         crit=o.kind==='route'&&roll<=Math.floor(o.rate/10)&&AN[to].g<5;
         if(crit){s.crits++;res='crit';out.via=to;to=pick(AN[to].next,p2)}
       }else{
         s.fails=(s.fails||0)+1;s.cond=clamp(s.cond-10,0,100);
-        if(from.g>0&&(fin||h>=HOLD[from.g])){res='drop';to=pick(from.prev,p1);s.drops=(s.drops||0)+1}
+        const keep=fin?FINF[0]:HOLD[from.g];
+        if(from.g>0&&h>=keep){res='drop';to=pick(from.prev,p1);s.drops=(s.drops||0)+1;if(fin&&h>=keep+FINF[1]&&AN[to].g>0)to=pick(AN[to].prev,p2)}
       }
     }
     if(to!==from.id)evolve(s,to);
     s.stage=fin?'final':'evo';s.grade=AN[to].g;
     const n0=AN[to].n,moved=res!=='born'&&fam0!==s.fam;if(moved)s.muts++;
-    Object.assign(out,{ok,crit,to,res,from:from.id,moved,grade:AN[to].g});
-    s.cards.push({key:card.key,kind:o.kind,stat:o.stat||null,ok,crit,res,from:from.id,to,rate:o.rate});
-    s.log.push({i:s.season-1,txt:res==='born'?josa(n0,'로')+' 태어났다':res==='drop'?'진화 실패: '+from.n+' → '+n0+' ('+GL[AN[to].g]+'급)':res==='stay'?(o.kind==='keep'?'SS급으로 마쳤다':'진화 실패: '+GL[from.g]+'급을 지켰다'):(crit?'대성공: ':'진화: ')+from.n+' → '+n0+' ('+GL[AN[to].g]+'급)'});
+    Object.assign(out,{ok,crit,to,res,from:from.id,moved,fell:from.g-AN[to].g,grade:AN[to].g});
+    s.cards.push({key:card.key,kind:o.kind,stat:o.stat||null,ok,crit,res,fell:res==='drop'?from.g-AN[to].g:0,from:from.id,to,rate:o.rate});
+    s.log.push({i:s.season-1,txt:res==='born'?josa(n0,'로')+' 태어났다':res==='drop'?'진화 실패: '+from.n+' → '+n0+' ('+GL[AN[to].g]+'급)':res==='stay'?(o.kind==='keep'?'SS급으로 마쳤다':o.kind==='short'?'능력이 모자라 진화하지 못했다':'진화 실패: '+GL[from.g]+'급을 지켰다'):(crit?'대성공: ':'진화: ')+from.n+' → '+n0+' ('+GL[AN[to].g]+'급)'});
     if(o.kind==='myth'&&ok)s.lifeMoments.push({w:6,txt:when+'에 신수에 도전해'});
     else if(crit)s.lifeMoments.push({w:5,txt:when+'에 대성공을 거둬'});
     else if(res==='drop'&&!fin)s.lifeMoments.push({w:1.5,txt:when+'에 한 번 주저앉았지만'});
@@ -1874,7 +1879,7 @@ function zLookPanel(z){const s=ZV.sel&&z.a.find(a=>a.u===ZV.sel);if(!s)return'';
   return`<div class="zsh-h"><div class="row" style="gap:10px;align-items:center">${spr(s.id,'',null,s.grade)}<div><b style="font-size:17px">${esc(s.name)}</b><div class="small muted">${AN[s.id].n} · <b>${gradeName(s.grade)}</b></div></div></div><button class="zx" data-act="z-unsel" aria-label="닫기">✕</button></div>
    <div class="small" style="margin:8px 0 4px">만족도 <b>${hp.h}</b> ${hp.h>=75?'😊':hp.h>=50?'🙂':'😟'}${hp.why.length?`<span class="muted"> · ${hp.why.slice(0,2).join(' · ')}</span>`:''}</div>
    ${s.trait||(s.habits&&s.habits.length)?`<div class="small">${s.trait?`<b>${s.trait}</b> 성격`:''}${(s.habits||[]).map(h=>` · ${esc(h)}: ${esc(zHabitTxt(h))}`).join('')}</div>`:''}${s.life?`<div class="small muted">${esc(s.life)}</div>`:''}
-   <div class="row" style="gap:8px;margin-top:10px"><button class="zchip" data-act="z-pet" data-u="${s.u}">🤚 쓰다듬기</button><button class="zchip" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="zchip" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`}
+   <div class="row wrap" style="gap:8px;margin-top:10px"><button class="zchip" data-act="z-pet" data-u="${s.u}">🤚 쓰다듬기</button><button class="zchip" data-act="z-move" data-u="${s.u}">자리 옮기기</button><button class="zchip" data-act="rename" data-u="${s.u}">이름 바꾸기</button><button class="zchip" data-act="z-free" data-u="${s.u}">숲으로 보내기 (+20)</button></div>`}
 function zPenPanel(z){const R=zRegions(z),i=zPenOf(z,...ZV.penAt);if(i<0)return'';const I=R.info[i],cnt={},obj={};for(const[x,y]of I.tiles){const t=z.t[y*ZN+x];cnt[t]=(cnt[t]||0)+1;const o=z.o[x+','+y];if(o)obj[o.k]=(obj[o.k]||0)+1}
   const an=z.a.filter(a=>R.id[a.y*ZN+a.x]===i),fl=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`${ZT[k].n} ${Math.round(cnt[k]/I.n*100)}%`).join(' · ');
   const tips=[];if((cnt.water||0)>=4)tips.push('🐟 물 동물이 살 수 있어요');if((cnt.snow||0)>=4)tips.push('❄️ 추운 곳 동물이 좋아해요');if((cnt.sand||0)>=4)tips.push('🏜️ 날렵한 동물이 좋아해요');if((obj.tree||0)+(obj.pine||0)+(obj.perch||0)>=2)tips.push('🌳 새가 앉을 곳이 있어요');if(!obj.feeder)tips.push('먹이통을 놓으면 더 좋아해요');if(I.n<9)tips.push('조금 좁아요. 9칸 이상이 좋아요');
@@ -2867,7 +2872,7 @@ function tAllocSheet(){const top=$('#ov .sheetp')?.scrollTop||0,d=DRAFT,sum=ST.r
   if(top)$('#ov .sheetp').scrollTop=top}
 function tSetSheet(){const s=META.settings||(META.settings={});
   tSheet('설정',`<div class="setlist">
-   <div class="setrow"><span>버전</span><b>테스트판 v1.1</b></div>
+   <div class="setrow"><span>버전</span><b>테스트판 v1.2</b></div>
    <label class="setrow"><span>시작 연출 생략</span><input type="checkbox" data-act="t-opt" data-k="skipIntro" ${s.skipIntro?'checked':''}></label>
    <label class="setrow"><span>움직임 줄이기</span><input type="checkbox" data-act="t-opt" data-k="calm" ${s.calm?'checked':''}></label>
    <label class="setrow"><span>동물원 평면(2D)으로 보기</span><input type="checkbox" data-act="t-opt" data-k="flat" ${s.flat?'checked':''}></label>
@@ -2980,7 +2985,8 @@ function reactCard(out){
   if(a.st==='myth'){post(r,'town','님들 우리 뒷산에 '+a.n+' 나옴 실화냐',v,true);post(r,'town','사진 흔들렸음 서두르다 방금 사라짐',v,true);post(r,'doc','전설은 가끔, 아주 가끔 산책을 나온다.',v,true);return}
   if(out.res==='stay'&&out.ok){post(r,'mag',n+' 이미 '+a.n+'인데 뭘 더 바라 ㅋㅋ',v,true);return}
   if(out.crit){post(r,'doc','자연은 때로 우리의 예상을 벗어난다. 주로 '+prev.n+'에게서.',v,true);post(r,'mag','??? '+josa(prev.n,'이')+' 단숨에 '+josa(a.n,'이')+' 됐다고??? 대성공 실화냐',v,true);post(r,'town','반응 탭 터졌네 ㅋㅋㅋ 다들 '+n+' 얘기만 함',v,true);return}
-  if(!out.ok){post(r,'mag',out.res==='drop'?pick(r,['{pct}%였는데 '+josa(a.n,'로')+' 내려왔대 ㅠㅠ','괜찮아 '+n+'아 다시 올라가면 돼']):pick(r,['아깝다 {pct}%였는데 ㅠㅠ','그래도 '+gradeLetter(out.grade)+'급은 지켰다']),v);post(r,'mag','그래도 '+a.n+' 얼굴 보면 다 용서됨',v);return}
+  if(out.o.kind==='short'){post(r,'mag',n+' 아직 더 클 준비 중이래. 급할 거 없지',v);return}
+  if(!out.ok){post(r,'mag',out.o.kind==='fall'?(out.res==='drop'?josa(a.n,'로')+' 내려왔대 ㅠㅠ 그래도 고생했어':'마지막까지 '+gradeLetter(out.grade)+'급은 지켰다'):out.res==='drop'?pick(r,['{pct}%였는데 '+josa(a.n,'로')+' 내려왔대 ㅠㅠ','괜찮아 '+n+'아 다시 올라가면 돼']):pick(r,['아깝다 {pct}%였는데 ㅠㅠ','그래도 '+gradeLetter(out.grade)+'급은 지켰다']),v);post(r,'mag','그래도 '+a.n+' 얼굴 보면 다 용서됨',v);return}
   if(c.key==='final'&&out.o.kind==='route'&&c.opts.length>1)post(r,'town',josa(n,'이')+' 마지막 진화에서 '+STN[out.o.stat]+' 쪽을 골랐대요. 여러분이라면?',v,true,{poll:['나도 그쪽',Math.round(35+out.o.rate*.5),'다른 쪽이지']});
   if(c.key==='final'){
     if(out.grade<=1)post(r,'mag',pick(r,['그래도 여기까지 무사히 컸잖아요',a.n+' 최고야 등급이 뭐가 중요해']),v);
@@ -3045,7 +3051,7 @@ let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){renderTitle()}
 function renderStartOld(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.1';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.2';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
@@ -3078,7 +3084,7 @@ function renderHome(){
   const evq=q&&q.type==='event'?evFor(S,q.id):null;
   mount(`
   <section class="card hero" style="background:var(--leaf)"><div class="stagebox" style="${sceneBg()}"><div class="gnd" style="background:var(--g)"></div><span class="bob" data-act="pet" role="button" aria-label="쓰다듬기" style="cursor:pointer">${sprNow('me')}</span><span id="petmsg" class="petmsg"></span></div>
-   <div class="hero-in"><div class="row between"><div><p class="small muted" style="margin:0">${seasonLabel(shownSeason())}${a.g==null?' · '+STAGE[a.st]:''}${S.fam?' · '+FAM[S.fam].n:''}</p><h2>${esc(S.name)}</h2><div class="row wrap" style="gap:6px;margin-top:4px"><b>${a.n}</b>${rarPill(a)}${(()=>{const t=traitOf(S);return t?`<span class="pill" title="${t.d}">${t.n} 성격</span>`:''})()}${(S.habits||[]).map(h=>`<span class="pill" style="background:#fff3d6" title="${esc(h[1])}">버릇 · ${esc(h[0])}</span>`).join('')}</div></div>
+   <div class="hero-in"><div class="row between"><div><p class="small muted" style="margin:0">${seasonLabel(shownSeason())}${a.g==null?' · '+STAGE[a.st]:''}${S.fam?' · '+FAM[S.fam].n:''}</p><h2>${esc(S.name)}<button class="renm" data-act="rename" aria-label="이름 바꾸기"><i class="pencil" aria-hidden="true"></i></button></h2><div class="row wrap" style="gap:6px;margin-top:4px"><b>${a.n}</b>${rarPill(a)}${(()=>{const t=traitOf(S);return t?`<span class="pill" title="${t.d}">${t.n} 성격</span>`:''})()}${(S.habits||[]).map(h=>`<span class="pill" style="background:#fff3d6" title="${esc(h[1])}">버릇 · ${esc(h[0])}</span>`).join('')}</div></div>
    <div style="text-align:end"><span class="small muted">종합 성장</span><div class="big">${Math.round(tot*2.5)}</div>${g?`<span class="small" style="color:#2f6b1c;font-weight:700">+${Math.round(tot*2.5)-Math.round((tot-g)*2.5)}</span>`:''}</div></div>
    <div class="trio"><div><span>몸길이</span><b>${sz.len}</b></div><div><span>몸무게</span><b>${sz.w}</b></div>${nd.left===0?`<div><span>${DUEN[nd.key]||'진화'}</span><b>${q&&q.type==='card'?'지금 고르기':'이번 계절'}</b></div>`:`<div><span>다음: ${DUEN[nd.key]}</span><b>${nd.left}계절 뒤</b></div>`}</div></div></section>
   ${evq?`<section class="card evt"><p class="small muted" style="margin:0">소사건 · ${seasonLabel(S.season-1)}</p><h3 style="font-size:20px;margin:4px 0">${evq.t}</h3><p>${evq.x}</p>
@@ -3088,7 +3094,7 @@ function renderHome(){
   ${!evq&&!(q&&q.type==='card')?evoPreview()+focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
-  <p class="foot">동물키우기 v1.1</p>
+  <p class="foot">동물키우기 v1.2</p>
   `);sceneMount();
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -3100,9 +3106,10 @@ function evoPreview(){
   const r=evoRoutes(S,fin);
   return`<section class="card"><div class="row between"><h3 style="margin:0">${fin?'최종 진화':'다음 진화'} · ${when}</h3><b class="small">${GL[a.g]}급 → ${GL[r.T]}급</b></div>
    ${r.list.map(x=>{const ok=x.met,rate=ok?r.opts.find(o=>o.stat===x.stat).rate:null;return`<div class="evo-row"><div class="evo-need ${ok?'ok':''}"><b>${STN[x.stat]}</b><span class="num">${x.have}/${x.need}</span></div>${poolSpr(x.pool)}<div class="evo-txt"><span>${poolName(x.pool)}</span></div><b class="num ${ok?'':'muted'}">${ok?rate+'%':x.need-x.have+' 부족'}</b></div>`}).join('')}
-   <p class="small muted" style="margin:8px 0 0">${r.opts[0].stat?'지금 진화하면의 성공률이에요. 능력을 더 키우면 올라가요.':'조건을 못 채우면 모든 후보 중 무작위로, 성공률 '+r.opts[0].rate+'%로 도전해요.'} ${failText(a.g,fin)}</p></section>`;
+   <p class="small muted" style="margin:8px 0 0">${r.opts.length?'지금 진화하면의 성공률이에요. 능력을 더 키우면 올라가요.':'<b>필요한 능력을 하나라도 채워야 진화할 수 있어요.</b> '+(fin?'못 채우면 최종 진화는 실패로 판정해요.':'못 채우면 '+GL[a.g]+'급에 머물러요.')} ${failText(a.g,fin)}</p></section>`;
 }
-function failText(g,fin){return g===0?'실패해도 D급은 그대로예요.':fin?'최종 진화에 실패하면 반드시 한 등급 내려가요.':'실패하면 '+HOLD[g]+'%로 '+GL[g]+'급을 지키고, 아니면 한 등급 내려가요.'}
+function failText(g,fin){if(g===0)return'실패해도 D급은 그대로예요.';const [k,a,b]=FINF;
+  return!fin?'실패하면 '+HOLD[g]+'%로 '+GL[g]+'급을 지키고, '+(100-HOLD[g])+'%로 한 등급 내려가요.':g===1?`실패하면 ${k}%로 C급을 지키고, ${a+b}%로 D급이 돼요.`:`실패하면 ${k}%로 ${GL[g]}급을 지키고, ${a}%로 ${GL[g-1]}급, ${b}%로 ${GL[g-2]}급까지 내려가요.`}
 function focusPicker(){
   const cond=S.cond;
   if(S.hibNext)return `<section class="card"><h3>이번 계절은 겨울잠을 자요</h3><p class="small muted">돌봄과 먹이 찾기를 쉬고 컨디션을 80까지 회복해요.</p><button class="cta" data-act="season">겨울잠 자기</button></section>`;
@@ -3152,7 +3159,7 @@ function renderSeason(){
     mount(`<section class="card"><p class="small muted" style="margin:0">${seasonLabel(S.season-1)} 끝 · ${esc(S.name)} (${AN[S.animal].n})</p><h2>${c.title}</h2><p class="muted">${esc(c.sub)}</p>
      ${c.key!=='first'&&c.key!=='hist'?`<p class="small muted">힘 ${S.stats.str} · 민첩 ${S.stats.agi} · 영리함 ${S.stats.int} · 친화력 ${S.stats.soc} · 기운 ${S.ki} · 컨디션 ${S.cond}</p>`:''}</section>
      ${c.opts.map((o,i)=>optCard(c,o,i)).join('')}
-     ${c.from&&AN[c.from].g<5?'<p class="foot">'+failText(AN[c.from].g,c.fin)+' 실패하면 컨디션도 10 줄어요. 판정값(1~100)이 성공률의 1/10 이하면 대성공으로 두 등급 올라가요.</p>':''}`);
+     ${c.from&&c.opts.some(o=>o.kind==='route')?'<p class="foot">'+failText(AN[c.from].g,c.fin)+' 실패하면 컨디션도 10 줄어요. 판정값(1~100)이 성공률의 1/10 이하면 대성공으로 두 등급 올라가요.</p>':''}`);
     return;
   }
   const nd=nextDue();
@@ -3172,11 +3179,29 @@ function optCard(c,o,i){
   if(c.key==='first')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}"><span class="fbg fb-${o.fam}">${spr(o.to)}</span><div class="t"><span class="xt">${o.label}</span><span class="ln">${o.note}</span></div><span class="pct sure">확정</span></button></section>`;
   if(o.kind==='born')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}"><div class="t">${poolSpr(o.pool)}<span class="xt">아기로 태어나기</span><span class="ln">${poolName(o.pool)} 중 하나</span></div>${gradePill(0)}</button></section>`;
   if(o.kind==='keep')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to)}<div class="t"><span class="xt">${a.n}로 마치기</span><span class="ln">SS급 그대로 남아요</span></div><span class="pct sure">확정</span></button></section>`;
-  if(o.kind==='myth')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to,known(o.to)?'':'sil')}<div class="t"><span class="xt">신수 도전 ${gradePill(6)}</span><span class="ln">${known(o.to)?a.n:'???'}</span><span class="ln" style="color:var(--neg)">실패하면 ${GL[AN[c.from].g-1]}급으로 내려가요</span></div><span class="pct">${o.rate}%</span></button></section>`;
+  if(o.kind==='myth')return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(o.to,known(o.to)?'':'sil')}<div class="t"><span class="xt">신수 도전 ${gradePill(6)}</span><span class="ln">${known(o.to)?a.n:'???'}</span><span class="ln" style="color:var(--neg)">${failText(AN[c.from].g,true)}</span></div><span class="pct">${o.rate}%</span></button></section>`;
+  if(o.kind==='short'||o.kind==='fall'){const G=AN[c.from].g,fall=o.kind==='fall';return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}">${spr(c.from)}<div class="t"><span class="xt">${fall?'이대로 마지막 판정':GL[G]+'급에 머물기'}</span><span class="ln">${GL[G+1]}급에는 ${o.need} 이상이 필요해요 · ${o.list.map(x=>STN[x.stat]+' '+x.have).join(' · ')}</span><span class="ln" ${fall&&G?'style="color:var(--neg)"':''}>${fall?failText(G,true).replace('실패하면 ',''):'등급은 내려가지 않아요. 다음 진화까지 능력을 키워 주세요'}</span></div></button></section>`}
   const g=AN[c.from].g+1;
-  return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}"><div class="t">${poolSpr(o.pool)}<span class="xt">${o.stat?STN[o.stat]+' 쪽으로':'운에 맡기기'} ${gradePill(g)}</span><span class="ln">${poolName(o.pool)}${o.pool.length>1?' 중 하나':''}</span><span class="ln">${o.stat?`${STN[o.stat]} ${o.have} · 필요 ${o.need} 충족`:`필요 능력 ${o.need}을 채우지 못해 성공률이 ${MISS}%p 낮아요`}</span></div><span class="pct">${o.rate}%</span></button>${why(o)}</section>`;
+  return`<section class="card xcard"><button class="xbody" data-act="card" data-i="${i}"><div class="t">${poolSpr(o.pool)}<span class="xt">${STN[o.stat]} 쪽으로 ${gradePill(g)}</span><span class="ln">${poolName(o.pool)}${o.pool.length>1?' 중 하나':''}</span><span class="ln">${STN[o.stat]} ${o.have} · 필요 ${o.need} 충족</span></div><span class="pct">${o.rate}%</span></button>${why(o)}</section>`;
 }
 function why(o){return`<details><summary>확률 근거</summary><table class="why">${o.parts.map(p=>`<tr><td>${esc(p[0])}</td><td class="num">${p[1]>0?'+':''}${p[1]}</td></tr>`).join('')}<tr><td><b>합계${o.raw!==o.rate?' (최저·최고 확률로 묶음)':''}</b></td><td class="num"><b>${o.rate}%</b></td></tr></table></details>`}
+
+/* ---------- 이름 바꾸기 ---------- */
+// 기록의 식별자(zsig)에는 처음 이름이 들어 있다. 먼저 고정해 두어야 입양 여부와 백업 합치기가 어긋나지 않는다.
+function renameAll(sig,name){
+  for(const r of [...META.runs,...zQueue()])if(r&&!r.practice&&zsig(r)===sig){r.originSig=sig;r.name=name}
+  for(const a of META.zoo?.a||[])if(a.sig===sig)a.name=name;
+  if(RUN&&S?.done&&RUN.zooSig===sig)RUN.name=S.name=name}
+function renameTo(u,name){
+  if(u){const z=ZOO(),a=z.a.find(a=>a.u===u);if(!a)return;const sig=zImportedSig(z,a);if(sig){a.sig=sig;renameAll(sig,name)}a.name=name;return}
+  if(S.done&&RUN.zooSig){renameAll(RUN.zooSig,name);RUN.name=S.name=name;return}
+  RUN.name=name;const f=FOCUS,seen=SEEN;resume(RUN,null);FOCUS=f;SEEN=Math.min(seen,POSTS.length)}
+function renameUI(u){
+  const cur=u?ZOO().a.find(a=>a.u===u)?.name:S?.name;if(cur==null||BUSY)return;
+  const ov=ovShow(`<h2 style="margin:0">이름 바꾸기</h2><input id="rn" autofocus maxlength="8" value="${esc(cur)}" aria-label="새 이름" autocomplete="off" spellcheck="false"><p class="small" id="rn-msg" role="status" style="margin:0">여덟 글자까지 쓸 수 있어요.</p><div class="row" style="gap:8px;width:100%"><button class="ghost" data-act="close">취소</button><button class="cta" id="rn-ok">바꾸기</button></div>`);
+  const inp=$('#rn'),ok=()=>{const v=inp.value.trim().slice(0,8);if(!v){$('#rn-msg').textContent='이름을 한 글자 이상 적어 주세요.';inp.focus();return}
+    ov._close();if(v===cur)return;renameTo(u,v);save();render();toast('이제 이름은 '+v+'!')};
+  $('#rn-ok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ok()}};inp.focus();inp.select()}
 
 /* ---------- 카드 고르기 연출 ---------- */
 function chooseCardUI(i){
@@ -3189,8 +3214,8 @@ function chooseCardUI(i){
   const evoHTML=()=>{
     if(c.key==='hist'){ov.innerHTML=`<div class="evo"><h2>${out.ok?'성공':'실패'}</h2><p>${esc(out.msg||'')}</p><button class="cta" data-act="close">확인</button></div>`;ov.querySelector('button').focus();return}
     const a=AN[S.animal],R=out.res,fam=S.fam&&FAM[S.fam]?FAM[S.fam].n:'';
-    const head={born:'아기가 태어났어요',crit:'대성공! 두 등급 진화',up:o.kind==='myth'?'신수가 나타났어요':'성공!',drop:'아쉽게 실패',stay:o.kind==='keep'?'성장 완료':'아쉽게 실패'}[R]||'진화';
-    const line=R==='drop'?josa(a.n,'로')+' 내려갔어요':R==='stay'?(o.kind==='keep'?a.n+'로 남았어요':gradeLetter(a.g)+'급을 지켰어요'):R==='born'?a.n:josa(a.n,'로')+' 진화했어요';
+    const head={born:'아기가 태어났어요',crit:'대성공! 두 등급 진화',up:o.kind==='myth'?'신수가 나타났어요':'성공!',drop:out.fell>1?'크게 실패':'아쉽게 실패',stay:o.kind==='keep'?'성장 완료':o.kind==='short'?'아직 능력이 모자라요':'아쉽게 실패'}[R]||'진화';
+    const line=R==='drop'?josa(a.n,'로')+(out.fell>1?' 두 등급 내려갔어요':' 내려갔어요'):R==='stay'?(o.kind==='keep'?josa(a.n,'로')+' 남았어요':gradeLetter(a.g)+(o.kind==='short'?'급에 머물렀어요':'급을 지켰어요')):R==='born'?a.n:josa(a.n,'로')+' 진화했어요';
     const sub=[a.g!=null?gradeName(a.g):STAGE[a.st],fam,R==='stay'?'':out.moved?'계열이 바뀌었어요':''].filter(Boolean).join(' · ');
     const why2=R==='crit'?AN[prev].n+' → '+AN[out.via].n+' → '+a.n:'';
     ov.innerHTML=`<div class="evo"><div class="stg"><span class="glow"></span></div><p>${head}</p><h2>${line}</h2><p>${sub}</p>${why2?`<p class="small">${why2}</p>`:''}<button class="cta" data-act="close">확인</button></div>`;
@@ -3212,7 +3237,7 @@ function chooseCardUI(i){
 /* ---------- 내 동물 ---------- */
 function renderMe(){
   const mx=Math.max(12,...ST.map(k=>S.stats[k]));const f=S.focusLog.length&&!S.last?.hib?S.focusLog[S.focusLog.length-1]:[];
-  mount(`<section class="card"><div class="row me-top">${sprNow('me')}<div><h2 style="margin:0">${esc(S.name)}</h2><span class="muted">${AN[S.animal].n} · ${AN[S.animal].g!=null?gradeName(AN[S.animal].g):STAGE[AN[S.animal].st]}${S.fam?' · '+FAM[S.fam].n:''}</span></div></div></section>
+  mount(`<section class="card"><div class="row me-top">${sprNow('me')}<div><h2 style="margin:0">${esc(S.name)}<button class="renm" data-act="rename" aria-label="이름 바꾸기"><i class="pencil" aria-hidden="true"></i></button></h2><span class="muted">${AN[S.animal].n} · ${AN[S.animal].g!=null?gradeName(AN[S.animal].g):STAGE[AN[S.animal].st]}${S.fam?' · '+FAM[S.fam].n:''}</span></div></div></section>
   ${nextTable()}
   <section class="card"><h3>능력</h3>${ST.map(k=>`<div class="sbar"><span>${STN[k]}</span><div class="bar"><i class="${f.includes(k)?'f':''}" style="width:${S.stats[k]/mx*100}%"></i></div><b>${S.stats[k]}${S.last&&S.last.gains[k]?` <span class="pos small">+${S.last.gains[k]}</span>`:''}</b></div>`).join('')}
    <div class="sbar"><span>컨디션</span><div class="bar"><i class="${S.cond<30?'low':''}" style="width:${S.cond}%"></i></div><b>${S.cond}</b></div>
@@ -3227,7 +3252,7 @@ function renderMe(){
 
 function nextTable(){
   if(!S.fam||S.done)return'';
-  return evoPreview()+`<section class="card"><h3>등급별 진화 조건</h3><table class="gtab"><tr><th>진화</th><th>필요 능력</th><th>기본 성공률</th><th>실패 시 유지</th></tr>${[1,2,3,4,5].map(g=>`<tr class="${AN[S.animal].g===g-1?'on':''}"><td>${GL[g-1]} → ${GL[g]}</td><td>${NEED[g]} 이상</td><td>${EBASE[g]}%</td><td>${HOLD[g-1]}%</td></tr>`).join('')}</table><p class="small muted">필요 능력보다 1 높을 때마다 +4%p(최대 +20), 기운 1마다 +2%p(최대 +10)예요. 5계절부터 2계절마다 진화하고, 15계절 최종 진화에 실패하면 반드시 한 등급 내려가요.</p></section>`;
+  return evoPreview()+`<section class="card"><h3>등급별 진화 조건</h3><table class="gtab"><tr><th>진화</th><th>필요 능력</th><th>기본 성공률</th><th>실패 시 하락</th></tr>${[1,2,3,4,5].map(g=>`<tr class="${AN[S.animal].g===g-1?'on':''}"><td>${GL[g-1]} → ${GL[g]}</td><td>${NEED[g]} 이상</td><td>${EBASE[g]}%</td><td>${g===1?'없음':100-HOLD[g-1]+'%'}</td></tr>`).join('')}</table><p class="small muted">필요 능력보다 1 높을 때마다 +4%p(최대 +20), 기운 1마다 +2%p(최대 +10)예요. 필요 능력을 못 채우면 진화할 수 없어요. 5계절부터 2계절마다 진화하고, 15계절 최종 진화에 실패하면 ${FINF[0]}%로 유지, ${FINF[1]}%로 한 등급, ${FINF[2]}%로 두 등급 내려가요.</p></section>`;
 }
 
 /* ---------- 도감 ---------- */
@@ -3482,12 +3507,12 @@ function renderResult(){
   mount(`${growthCard(currentGrowth())}
   <div class="record-links"><button class="ghost" data-act="tab" data-t="dex">도감에서 보기</button><button class="ghost" data-act="img">카드 이미지</button></div>
   ${RUN.practice?`<section class="card"><p class="small muted" style="margin:0">같은 운으로 키운 연습 판이라 동물원에는 데려갈 수 없어요. 도감은 채워졌어요.</p></section>`:adopted?`<section class="card"><button class="cta" data-act="z-open">동물원 둘러보기</button></section>`:`<section class="card"><button class="cta" data-act="z-takeres">${esc(josa(S.name,'을'))} 동물원으로 데려가기</button><p class="small muted" style="margin:6px 0 0">지금 안 데려가도 동물원의 '동물' 탭에서 나중에 데려올 수 있어요.</p></section>`}
-  <section class="card"><button class="cta" data-act="new">새 세포 키우기</button><div class="row" style="gap:8px"><button class="ghost" data-act="copy">결과 글 복사</button></div></section>
+  <section class="card"><button class="cta" data-act="new">새 세포 키우기</button><div class="row" style="gap:8px"><button class="ghost" data-act="rename">이름 바꾸기</button><button class="ghost" data-act="copy">결과 글 복사</button></div></section>
   <section class="card"><h3>이번 판</h3>
    <div class="kv"><span>칭호</span><b>${r.titles.map(t=>TITLES.find(x=>x[0]===t)[1]).join(', ')||'-'}</b></div>
    <div class="kv"><span>대성공</span><b>${S.crits}회</b></div><div class="kv"><span>겨울잠</span><b>${S.hib}회</b></div><div class="kv"><span>계절 평가 S</span><b>${S.sCount}회</b></div><div class="kv"><span>모은 도토리</span><b>${S.earned}</b></div>
    <div class="kv"><span>최종 능력</span><b>힘 ${S.stats.str} · 민첩 ${S.stats.agi} · 영리 ${S.stats.int} · 친화 ${S.stats.soc}</b></div></section>
-  <section class="card"><h3>진화 기록</h3>${S.cards.filter(c=>c.key!=='first').map(c=>c.key==='hist'?`<div class="kv"><span>특별한 사건</span><b>${(c.title||HIST[c.hid].t)+' · '+(c.label||HIST[c.hid].o[c.idx].l)+(c.test?(c.ok?' (성공)':' (실패)'):'')}</b></div>`:`<div class="kv"><span>${c.key==='baby'?'아기':c.key==='final'?'최종 진화':'진화'}${c.stat&&c.key!=='baby'?' · '+STN[c.stat]:''}${c.rate<100?' · '+c.rate+'%':''}</span><b>${({born:'',up:'성공 → ',crit:'대성공 → ',drop:'실패 → ',stay:c.kind==='keep'?'유지 ':'실패, 유지 '}[c.res])+AN[c.to].n+' '+gradeName(AN[c.to].g)}</b></div>`).join('')}</section>`);
+  <section class="card"><h3>진화 기록</h3>${S.cards.filter(c=>c.key!=='first').map(c=>c.key==='hist'?`<div class="kv"><span>특별한 사건</span><b>${(c.title||HIST[c.hid].t)+' · '+(c.label||HIST[c.hid].o[c.idx].l)+(c.test?(c.ok?' (성공)':' (실패)'):'')}</b></div>`:`<div class="kv"><span>${c.key==='baby'?'아기':c.key==='final'?'최종 진화':'진화'}${c.stat&&c.key!=='baby'?' · '+STN[c.stat]:''}${c.rate>0&&c.rate<100?' · '+c.rate+'%':''}</span><b>${({born:'',up:'성공 → ',crit:'대성공 → ',drop:c.fell>1?'실패(2단계) → ':'실패 → ',stay:c.kind==='keep'?'유지 ':c.kind==='short'?'능력 부족, 유지 ':'실패, 유지 '}[c.res])+AN[c.to].n+' '+gradeName(AN[c.to].g)}</b></div>`).join('')}</section>`);
 }
 function resultText(){const r=S.res,a=AN[r.animal];return`[동물키우기 테스트판] ${josa(S.name,'은')} ${josa(r.path.slice(0,-1).map(id=>AN[id].n).join(' › '),'을')} 거쳐 ${josa(a.n,'이')} 됐어요. (${gradeName(r.grade)}) ${r.life}`}
 function resultImage(r=currentGrowth()){
@@ -3548,6 +3573,7 @@ document.addEventListener('click',e=>{
   else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
   else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}save();renderHome()}
   else if(A==='season'){if(BUSY||current(S)||S.done)return;if(S.hibNext&&FOCUS.length!==2)FOCUS=S.focusLog.at(-1)?.slice()||topTwo(RUN.alloc);if(FOCUS.length!==2)return;act(['s',FOCUS.slice()]);render();if(S.done)window.scrollTo(0,0);const q=current(S);if(q&&q.type==='card'&&!q.card)cardFor(S)}
+  else if(A==='rename'){renameUI(b.dataset.u);return}
   else if(A==='pet'){petReact();return}
   else if(A==='ev'){if(BUSY)return;act(['e',+b.dataset.i]);const ch=S.lastEvent.ch;if(ch.length)toast(ch.join(' · '));render();if(S.done)window.scrollTo(0,0)}
   else if(A==='card'){chooseCardUI(+b.dataset.i)}
@@ -3579,10 +3605,10 @@ $('#zoobtn').addEventListener('click',()=>zoAct(ZOOV?'z-exit':'z-open'));
 $('#reset').addEventListener('click',()=>{ZOOV=false;if(RUN&&!S.done&&!confirmLeave())return;DRAFT=null;RUN=null;S=null;save();render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if($('#sync-dialog'))return;if(e.key==='Escape'&&!$('#ov').hidden){const ov=$('#ov');(ov._skip&&ov.querySelector('[data-act=skip]')?ov._skip:ov._close)?.()}});
 
-let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 지난 기록은 새 등급으로 옮겼어요.'}
+let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 도감과 동물원, 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 // 열어 둔 창에 새 버전을 알린다. version.json만 받아 보고, 새로고침은 직접 누를 때만 한다.
-const VER='1.1';let verLater='',verAt=0;
+const VER='1.2';let verLater='',verAt=0;
 async function checkVer(){
   if(document.hidden||$('#newver')||Date.now()-verAt<6e4)return;verAt=Date.now();
   let d;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(_){return}
