@@ -49,8 +49,14 @@ body.title-mode header{display:none}body.title-mode main{padding:0;gap:0}body.ti
 .startbtn{position:relative;overflow:hidden;width:88%;min-height:64px;border:3px solid #1f4d2b;border-radius:18px;background:linear-gradient(#ffe270,#ffcc33);color:#1f4d2b;font:inherit;font-weight:900;font-size:clamp(16px,5.3vw,22px);letter-spacing:-.5px;box-shadow:0 7px 0 #d39613,0 9px 0 #1f4d2b;transform:translateY(0);transition:transform .07s,box-shadow .07s;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .startbtn.down{transform:translateY(6px);box-shadow:0 1px 0 #d39613,0 3px 0 #1f4d2b}.startbtn .tri{font-size:18px;margin-right:2px}
 .startbtn .shine{position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:shine 8s ease-in-out infinite;pointer-events:none}@keyframes shine{0%,82%{left:-40%}95%,100%{left:120%}}
-.ttl-row{width:88%;display:flex;align-items:center;gap:8px;border:0;background:transparent;border-top:1px solid #eadfc8;padding:12px 4px 2px;font:inherit;font-size:15px;color:#1f4d2b;cursor:pointer}.ttl-row span{flex:1;text-align:left;font-weight:700}.ttl-row b{font-weight:800;color:#3d7a3a}.ttl-row .chev{font-style:normal;font-size:20px;color:#9b8f72}
-.sliders{width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%206%206%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%270%27%20y%3D%270%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%270%27%20y%3D%271%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%272%27%20y%3D%271%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%273%27%20y%3D%271%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%275%27%20y%3D%271%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%270%27%20y%3D%272%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%275%27%20y%3D%273%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%270%27%20y%3D%274%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%272%27%20y%3D%274%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%274%27%20y%3D%274%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%275%27%20y%3D%274%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3Crect%20x%3D%275%27%20y%3D%275%27%20width%3D%271%27%20height%3D%271%27%20fill%3D%27%231f4d2b%27/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated;display:inline-block}
+.dice{width:88%;display:flex;align-items:center;gap:10px}.dset{flex:1;display:flex;justify-content:space-between;gap:4px}
+.die{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#1f4d2b;white-space:nowrap}.die b{display:inline-block;min-width:.7em;font-weight:900;font-size:15px}
+.die svg{width:44px;height:44px;display:block}.die .de{fill:#1f4d2b}.die .df{fill:#fffdf6}.die .ds{fill:#e6d9ba}.die .dp{fill:#3d7a3a}
+.die.roll svg{animation:dieroll .2s linear infinite}@keyframes dieroll{0%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-6px) rotate(9deg)}100%{transform:translateY(0) rotate(-9deg)}}
+.dset.lucky .df{fill:#ffe270}.dset.lucky .ds{fill:#f2b33a}.dset.lucky .dp{fill:#1f4d2b}.dset.lucky .die svg{animation:diepop .45s ease-out}@keyframes diepop{40%{transform:translateY(-8px) scale(1.12)}}
+.rollbtn{flex:none;min-width:64px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:2px solid #1f4d2b;border-radius:14px;background:#fff;color:#1f4d2b;font:inherit;font-size:12px;font-weight:800;line-height:1.15;box-shadow:0 3px 0 #1f4d2b;cursor:pointer;touch-action:manipulation}.rollbtn i{font-style:normal;font-size:20px;line-height:1}.rollbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1f4d2b}
+body.title-mode #toast{bottom:auto;top:calc(200px + env(safe-area-inset-top));width:max-content;max-width:86vw}
+.dmsg{margin:0;min-height:1.4em;font-size:13px;line-height:1.4;color:#4d6b45;text-align:center}.dmsg b{color:#1f4d2b}
 .ttl-note{margin:0;font-size:12px;color:#7a5a20;background:#fff0c8;border-radius:999px;padding:4px 12px}
 .ttl-fade{position:absolute;inset:0;z-index:9;background:#fffdf3;opacity:0;pointer-events:none;transition:opacity .5s}.ttl-fade.on{opacity:1}
 #ov.sheet{place-items:end center;padding:0;background:rgba(16,30,20,.45);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -59,10 +65,12 @@ body.title-mode header{display:none}body.title-mode main{padding:0;gap:0}body.ti
 .setlist{margin:10px 0}.setrow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}.setrow input{width:22px;height:22px}
 @media (prefers-reduced-motion:reduce){.startbtn .shine{animation:none;display:none}}
 @media (min-width:600px){body.title-mode{background:#4f9bbf}}
+@media (max-height:700px),(max-width:350px){.ttl-panel{padding:8px 14px 12px;gap:7px}.dice{width:94%;gap:8px}.die{font-size:12px;gap:2px}.die svg{width:36px;height:36px}.rollbtn{min-width:56px;min-height:48px;font-size:11px}.startbtn{min-height:54px}.ttl-name input{padding:0}}
+@media (max-width:350px){.dice{width:100%}.die{letter-spacing:-.5px}.die svg{width:32px;height:32px}.startbtn{min-height:48px}}
 @media (max-height:500px){
-  #ttl{min-height:384px}#ttl:has(.ttl-note){min-height:508px}
+  #ttl{min-height:440px}#ttl:has(.ttl-note){min-height:530px}.dmsg{display:none}
   .ttl-head{display:none}.ttl-panel{padding:6px 14px;gap:6px}
-  .ttl-name input{font-size:18px}.startbtn{min-height:48px}.ttl-row{padding-top:6px}
+  .ttl-name input{font-size:18px}.startbtn{min-height:48px}.die svg{width:32px;height:32px}.rollbtn{min-height:44px}
 }
 
 
@@ -136,7 +144,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.3</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.4</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -826,7 +834,7 @@ const LAST=15;
 
 function newRun(seed,name,alloc){
   // 기존 저장은 같은 행동을 재생해도 결과가 바뀌지 않도록 이전 판정을 유지한다.
-  return{v:RULES,revision:4,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
+  return{v:RULES,revision:5,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
 }
 function initState(run){
   const s={revision:run.revision||0,seed:run.seed,name:run.name,stats:{...run.alloc},cond:80,ki:0,acorn:0,earned:0,boughtAt:-1,season:0,stage:'cell',fam:null,firstFam:null,
@@ -838,6 +846,10 @@ function initState(run){
 function seasonName(i){return SEAS[i%4]}
 function yearOf(i){return Math.floor(i/4)+1}
 function topStat(st){let b=ST[0];for(const k of ST)if(st[k]>st[b])b=k;return b}
+// 가장 높은 능력이 여럿이면 가장 최근에 돌본 쪽을 고른다.
+function babyStat(s){const m=Math.max(...ST.map(k=>s.stats[k])),tie=ST.filter(k=>s.stats[k]===m);
+  if(s.revision>=5)for(let i=s.focusLog.length-1;i>=0;i--){const k=s.focusLog[i].find(k=>tie.includes(k));if(k)return k}
+  return tie[0]}
 function profileOf(st){return topStat(st)}
 function mythOpen(s){return !!(s.mk.fruit&&s.ki>=8&&(s.crits>=1||s.mk.fruit2))}
 // 지금 동물에서 갈 수 있는 방향(능력별 후보)과 성공률. 미리보기와 실제 카드가 같은 계산을 쓴다.
@@ -865,7 +877,7 @@ function buildCard(s,key){
   }
   if(key==='hist')return buildHist(s);
   if(key==='baby'){
-    const k=topStat(s.stats),all=LIST.filter(a=>a.g===0&&a.fam===s.fam),own=all.filter(a=>a.p===k),pool=(own.length?own:all).map(a=>a.id);
+    const k=babyStat(s),all=LIST.filter(a=>a.g===0&&a.fam===s.fam),own=all.filter(a=>a.p===k),pool=(own.length?own:all).map(a=>a.id);
     return{key,title:'아기 진화',sub:'가장 높은 '+josa(STN[k],'을')+' 닮은 아기 중 하나로 태어나요.',opts:[{kind:'born',stat:k,pool,rate:100}]};
   }
   const cur=AN[s.animal],fin=key==='final',opts=[];
@@ -2828,9 +2840,31 @@ function tSize(){const box=$('#ttl');if(!box||!TT.cv)return;const w=box.clientWi
   const hd=$('#ttl .ttl-head');if(hd){hd.style.top=Math.max(54,Math.round(Ly.mountB*TT.k*.30))+'px'}
   const pn=$('#ttl .ttl-panel');if(pn)pn.style.top=Math.round(Ly.sceneH*TT.k)+'px';
   TT.ents=tMakeEnts()}
+/* ---------- 시작 능력 주사위 ---------- */
+// 네 능력에 1~6점씩, 합계 12점. 가능한 125가지 조합이 모두 같은 확률로 나온다.
+function rollStats(){for(;;){const v=ST.map(()=>1+Math.floor(Math.random()*6));if(v.reduce((a,b)=>a+b)===12)return Object.fromEntries(ST.map((k,i)=>[k,v[i]]))}}
+const newDraft=name=>({name,alloc:rollStats(),fresh:true});
+const isLucky=al=>{const v=ST.map(k=>al[k]).sort((a,b)=>b-a);return v[0]+v[1]>=10};
+const PIPS={1:[[3,3]],2:[[1,1],[5,5]],3:[[1,1],[3,3],[5,5]],4:[[1,1],[5,1],[1,5],[5,5]],5:[[1,1],[5,1],[3,3],[1,5],[5,5]],6:[[1,1],[5,1],[1,3],[5,3],[1,5],[5,5]]};
+const dieFace=n=>`<svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path class="de" d="M1 0h12v1h1v12h-1v1H1v-1H0V1h1z"/><path class="df" d="M1 1h12v12H1z"/><path class="ds" d="M1 12h12v1H1z"/>${PIPS[n].map(([x,y])=>`<path class="dp" d="M${x*1.5+1.5} ${y*1.5+1.5}h2v2h-2z"/>`).join('')}</svg>`;
+function dieText(al){const v=ST.slice().sort((a,b)=>al[b]-al[a]),m=al[v[0]],top=v.filter(k=>al[k]===m);
+  if(isLucky(al))return`<b>타고난 세포예요!</b> ${STN[v[0]]}·${STN[v[1]]}에 몰렸어요`;
+  if(top.length>2)return'<b>고른 세포예요.</b> 어느 쪽으로든 키울 수 있어요';
+  if(top.length===2)return`<b>${STN[top[0]]}·${STN[top[1]]}이 나란히 높아요.</b>`;
+  return{str:'<b>튼튼한 세포예요.</b> 힘센 아기가 되기 쉬워요',agi:'<b>날쌘 세포예요.</b> 재빠른 아기가 되기 쉬워요',int:'<b>똘똘한 세포예요.</b> 영리한 아기가 되기 쉬워요',soc:'<b>다정한 세포예요.</b> 붙임성 좋은 아기가 되기 쉬워요'}[v[0]]}
+let ROLLT=0;
+// 결과는 굴리는 순간 이미 정해져 있다. 움직임은 보여 주기만 하므로 도중에 시작해도 같은 값으로 시작한다.
+function tRollShow(tap){
+  const al=DRAFT.alloc,set=$('#dset'),msg=$('#dmsg');if(!set)return;clearInterval(ROLLT);set.classList.remove('lucky');
+  const put=(el,n,done)=>{el.querySelector('svg').outerHTML=dieFace(n);el.querySelector('b').textContent=done?n:'?';el.classList.toggle('roll',!done)};
+  const els=[...set.children],end=()=>{msg.innerHTML=dieText(al);if(isLucky(al)){set.classList.add('lucky');if(tap&&navigator.vibrate)try{navigator.vibrate([12,40,20])}catch(_){}}};
+  if(TREDUCE()){els.forEach(e=>put(e,al[e.dataset.k],true));end();return}
+  msg.textContent='데굴데굴…';let n=0;
+  const step=()=>{if(!set.isConnected){clearInterval(ROLLT);return}els.forEach((e,i)=>{const stop=5+i*2;if(n<stop)put(e,1+Math.floor(Math.random()*6),false);else if(n===stop)put(e,al[e.dataset.k],true)});if(n++>=11){clearInterval(ROLLT);end()}};
+  step();ROLLT=setInterval(step,65)}
 function renderTitle(){
   document.body.classList.add('title-mode');$('#nav').hidden=true;
-  const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});const nm=(d.name||'').trim()||'콩이';
+  const d=DRAFT||(DRAFT=newDraft('콩이'));const nm=(d.name||'').trim()||'콩이';
   mount(`<div id="ttl" class="ttl">
     <div class="ttl-stage"><canvas id="tsc" class="ttl-sc" aria-hidden="true"></canvas><canvas id="tcell" class="ttl-cell" width="48" height="48" role="button" aria-label="세포 쓰다듬기"></canvas></div>
     <div class="ttl-top"><div class="ttl-logo"><i class="sprout" aria-hidden="true"></i><span>동물키우기</span></div>
@@ -2839,8 +2873,10 @@ function renderTitle(){
     <div id="tbub" class="ttl-bub" hidden></div>
     <div class="ttl-panel">
       <label class="ttl-name"><input id="nm" maxlength="8" value="${esc(d.name)}" aria-label="이름" spellcheck="false"><i class="pencil" aria-hidden="true"></i></label>
+      <div class="dice"><div class="dset" id="dset" role="group" aria-label="시작 능력">${ST.map(k=>`<div class="die" data-k="${k}">${dieFace(d.alloc[k])}<span>${STN[k]} <b>${d.alloc[k]}</b></span></div>`).join('')}</div>
+        <button class="rollbtn" data-act="t-roll" aria-label="시작 능력 다시 굴리기"><i aria-hidden="true">↻</i><span>다시<br>굴리기</span></button></div>
+      <p class="dmsg" id="dmsg" role="status">${dieText(d.alloc)}</p>
       <button class="startbtn" id="gobtn" data-act="t-go"><span class="tri" aria-hidden="true">▶</span> <span id="golbl">${esc(nm)} 키우기</span><i class="shine" aria-hidden="true"></i></button>
-      <button class="ttl-row" data-act="t-alloc"><i class="sliders" aria-hidden="true"></i><span>시작 능력</span><b>${presetName(d.alloc)}</b><i class="chev" aria-hidden="true">›</i></button>
     </div>
     <div id="tfade" class="ttl-fade"></div>
   </div>`);
@@ -2851,9 +2887,10 @@ function renderTitle(){
   TT.cv.addEventListener('pointerdown',tTapScene);
   const inp=$('#nm'),fit=()=>{inp.style.width=Math.max(2.2,[...(inp.value||'콩이')].length*1.05+.4)+'em'};fit();inp.addEventListener('input',e=>{d.name=e.target.value;fit();$('#golbl').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
+  if(d.fresh){d.fresh=false;tRollShow()}else $('#dset').classList.toggle('lucky',isLucky(d.alloc));
   const go=$('#gobtn');go.addEventListener('pointerdown',()=>go.classList.add('down'));['pointerup','pointerleave','pointercancel'].forEach(k=>go.addEventListener(k,()=>go.classList.remove('down')));
   if(!TT.onResize){TT.onResize=()=>{if(TT.cv&&document.body.contains(TT.cv))tSize()};addEventListener('resize',TT.onResize)}}
-function tGo(){if(TT.starting)return;const d=DRAFT;if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12){tAllocSheet();return}
+function tGo(){if(TT.starting)return;const d=DRAFT;
   const box=$('#ttl');box.inert=true;TT.starting=true;$('#gobtn').classList.add('down');const fire=()=>{if(!box.isConnected)return;TT.starting=false;tStop();document.body.classList.remove('title-mode');const seed=Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null;render();window.scrollTo(0,0)};
   if((META.settings&&META.settings.skipIntro)||TREDUCE()){fire();return}
   const t=performance.now();TT.startT=t;TT.cell.act='start';TT.cell.actT=t;const Ly=tLayout();for(let i=0;i<4;i++)TT.rings.push({x:Ly.lilyX,y:Ly.lilyY+6,t0:t+i*160});
@@ -2862,17 +2899,10 @@ function tGo(){if(TT.starting)return;const d=DRAFT;if(ST.reduce((t,x)=>t+d.alloc
 /* ---------- 바텀시트 ---------- */
 function tSheet(title,html){const ov=$('#ov');ov.hidden=false;ov.classList.add('sheet');ov.innerHTML=`<div class="sheetp" role="dialog" aria-label="${title}"><div class="grab"></div><div class="row between"><h2 style="margin:0">${title}</h2><button class="ghost" style="margin:0;width:auto;min-height:36px;height:36px;padding:0 12px" data-act="close">닫기</button></div>${html}</div>`;
   mountSprites(ov);
-  ov._close=()=>{ov.hidden=true;ov.classList.remove('sheet');ov.innerHTML='';if(!RUN&&!ZOOV){const b=$('#ttl .ttl-row b');if(b&&DRAFT)b.textContent=presetName(DRAFT.alloc)}}}
-function tAllocSheet(){const top=$('#ov .sheetp')?.scrollTop||0,d=DRAFT,sum=ST.reduce((t,k)=>t+d.alloc[k],0);
-  tSheet('시작 능력',`<p class="small muted" style="margin:6px 0 10px">고른 능력 쪽 동물로 자라기 쉬워요. 총 12점, 한 능력 1~6. 다른 능력을 먼저 빼면 더할 수 있어요.</p>
-  <div class="tabs-h">${PRESETS.map((p,i)=>`<button type="button" class="${presetName(d.alloc)===p[0]?'on':''}" data-act="t-preset" data-i="${i}">${p[0]}</button>`).join('')}</div>
-  <div class="row between mt"><b>직접 나누기</b><span class="pill ${sum===12?'':'r3'}">${sum===12?'12 / 12점':(12-sum)+'점을 더 나눠 주세요'}</span></div>
-  ${ST.map(k=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${STN[k]}</b><div class="small muted">${{str:'늑대·표범·곰 쪽',agi:'다람쥐·치타·토끼 쪽',int:'여우·코알라·수달 쪽',soc:'햄스터·포메·판다 쪽'}[k]}</div></div><div class="row" style="gap:6px"><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="t-al" data-k="${k}" data-d="-1" aria-label="${STN[k]} 빼기" ${d.alloc[k]<=1?'disabled':''}>−</button><b class="num" style="width:24px;text-align:center;font-size:20px">${d.alloc[k]}</b><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="t-al" data-k="${k}" data-d="1" aria-label="${STN[k]} 더하기" ${d.alloc[k]>=6||sum>=12?'disabled':''}>+</button></div></div>`).join('')}
-  <button class="cta" data-act="close" ${sum!==12?'disabled':''}>${sum===12?'이대로 정하기':'12점을 맞춰 주세요'}</button>`);
-  if(top)$('#ov .sheetp').scrollTop=top}
+  ov._close=()=>{ov.hidden=true;ov.classList.remove('sheet');ov.innerHTML='';}}
 function tSetSheet(){const s=META.settings||(META.settings={});
   tSheet('설정',`<div class="setlist">
-   <div class="setrow"><span>버전</span><b>테스트판 v1.3</b></div>
+   <div class="setrow"><span>버전</span><b>테스트판 v1.4</b></div>
    <label class="setrow"><span>시작 연출 생략</span><input type="checkbox" data-act="t-opt" data-k="skipIntro" ${s.skipIntro?'checked':''}></label>
    <label class="setrow"><span>움직임 줄이기</span><input type="checkbox" data-act="t-opt" data-k="calm" ${s.calm?'checked':''}></label>
    <label class="setrow"><span>동물원 평면(2D)으로 보기</span><input type="checkbox" data-act="t-opt" data-k="flat" ${s.flat?'checked':''}></label>
@@ -2883,10 +2913,10 @@ function tSetSheet(){const s=META.settings||(META.settings={});
   const ov=$('#ov');ov.querySelectorAll('[data-act=t-opt]').forEach(cb=>cb.addEventListener('change',()=>{s[cb.dataset.k]=cb.checked;if(cb.dataset.k==='calm')document.body.classList.toggle('calm',cb.checked);if(cb.dataset.k==='flat')Z3CAN=null;save()}))}
 function tAct(A,b){const d=DRAFT;
   if(A==='t-go'){tGo();return true}
-  if(A==='t-alloc'){tAllocSheet();return true}
+  if(A==='t-roll'){if(TT.starting)return true;d.alloc=rollStats();tRollShow(true);return true}
   if(A==='t-set'){tSetSheet();return true}
-  if(A==='t-preset'){d.alloc={...PRESETS[b.dataset.i][1]};tAllocSheet();return true}
-  if(A==='t-al'){const k=b.dataset.k,v=d.alloc[k]+(+b.dataset.d);if(v<1||v>6||(v>d.alloc[k]&&ST.reduce((t,x)=>t+d.alloc[x],0)>=12))return true;d.alloc[k]=v;tAllocSheet();return true}
+
+
   if(A==='t-opt')return true;
   return false}
 
@@ -2894,7 +2924,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='dongmulkiugi.v1';
 const ITEMS=[['ribbon','분홍 리본',3],['bowtie','나비넥타이',4],['acorn','도토리 모자',4],['bell','방울 목걸이',5],['star','별 머리핀',5],['flower','꽃 화관',6],['nest','둥지 쿠션',6],['scarf','털실 목도리',7],['straw','밀짚모자',8],['leaf','나뭇잎 우산',9],['glasses','선글라스',10],['crown','작은 왕관',15]];
-const PRESETS=[['친화형',{str:2,agi:3,int:2,soc:5}],['힘형',{str:5,agi:3,int:2,soc:2}],['민첩형',{str:2,agi:5,int:3,soc:2}],['영리형',{str:2,agi:2,int:5,soc:3}]];
+
 const SRC={mag:['털뭉치 마당','#e87a98'],town:['우리동네 소식','#4f86d6'],doc:['야생의 하루','#2f5b3a']};
 const WHO={mag:['솜뭉치맘','말랑발바닥','꼬순내수집가','뒹굴뒹굴','털뿜뿜','아기냄새'],town:['동네산책러','뒷산지킴이','편의점알바','약수터아저씨','3단지주민','버스정류장'],doc:['내레이션']};
 
@@ -3047,31 +3077,9 @@ const poolName=pool=>{const k=pool.filter(known).map(id=>AN[id].n),u=pool.length
 const poolSpr=pool=>'<div class="evo-pool">'+pool.map(id=>known(id)?spr(id):spr(id,'sil')).join('')+'</div>';
 
 /* ---------- 시작 화면 ---------- */
-let ALLOC_OPEN=false;
-function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
+
+
 function renderStart(){renderTitle()}
-function renderStartOld(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.3';
-  const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
-  const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
-  mount(`
-  <section class="card hero"><div class="stagebox" style="background:#cdeae6"><div class="gnd" style="background:#8fc4bd"></div><span class="bob">${spr('cell')}</span></div>
-  <div class="hero-in"><h2>세포 한 알이 어디까지 자랄까요?</h2><p class="muted">계절마다 돌봐 주고, 진화할 때 카드를 고르면 돼요. 한 판 6~8분.</p></div></section>
-  <section class="card"><label class="small muted" for="nm">이름</label><input id="nm" maxlength="8" value="${esc(d.name)}" placeholder="콩이" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);margin-top:4px">
-  <button class="cta" id="gobtn" data-act="go" ${sum!==12?'disabled':''}>${esc(nm)} 키우기</button>
-  <p class="small muted" style="margin-top:10px">시작 능력: <b>${presetName(d.alloc)}</b> (힘 ${d.alloc.str} · 민첩 ${d.alloc.agi} · 영리함 ${d.alloc.int} · 친화력 ${d.alloc.soc})</p>
-  <button class="ghost" data-act="alloc" aria-expanded="${ALLOC_OPEN}">${ALLOC_OPEN?'능력 나누기 접기':'능력 직접 나누기'}</button>
-  ${ALLOC_OPEN?`<div class="tabs-h mt">${PRESETS.map((p,i)=>`<button type="button" class="${presetName(d.alloc)===p[0]?'on':''}" data-act="preset" data-i="${i}">${p[0]}</button>`).join('')}</div>
-  <div class="row between mt"><b>총 12점, 한 능력 1~6</b><span class="pill ${sum===12?'':'r3'}">${sum===12?'12 / 12점':(12-sum)+'점을 더 나눠 주세요'}</span></div>
-  ${ST.map(k=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${STN[k]}</b><div class="small muted">${{str:'늑대·표범·곰 쪽',agi:'다람쥐·치타·토끼 쪽',int:'여우·코알라·수달 쪽',soc:'햄스터·포메·판다 쪽'}[k]}</div></div>
-   <div class="row" style="gap:6px"><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="-1" aria-label="${STN[k]} 빼기">−</button><b class="num" style="width:24px;text-align:center;font-size:20px">${d.alloc[k]}</b><button class="ghost" style="width:44px;height:44px;margin:0;min-height:44px" data-act="al" data-k="${k}" data-d="1" aria-label="${STN[k]} 더하기">+</button></div></div>`).join('')}`:''}
-  </section>
-  ${META.runs.length?`<section class="card"><h3>지난 판</h3>${META.runs.filter(r=>AN[r.animal]).slice(0,3).map(r=>`<div class="run">${spr(r.animal,'',null,r.grade)}<div style="flex:1"><b>${esc(r.name)}</b> · ${AN[r.animal].n} <span class="grade" style="height:28px;min-width:28px;font-size:14px">${gradeName(r.grade)}</span><div class="small muted">${esc(r.life)}</div></div></div>`).join('')}</section>`:''}
-  <section class="card"><div class="row between" style="gap:10px"><div><h3 style="margin:0">내 동물원</h3><p class="small muted" style="margin:2px 0 0">${META.zoo?`식구 ${META.zoo.a.length} · 🪙 ${META.zoo.coins}${zAdoptable().length?` · 데려올 동물 ${zAdoptable().length}`:''}`:'키운 동물을 데려와 마음대로 꾸며요'}</p></div><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="z-open">열기</button></div></section>
-  ${META.total?keepCard():`<section class="card">${STANDALONE()?'':`<div class="row between" style="margin-bottom:10px"><span class="small muted">앱처럼 홈 화면에서 바로 열기</span><button class="cta" style="margin:0;width:auto;padding:0 18px" data-act="install">홈 화면에 설치</button></div>`}<div class="row between"><span class="small muted">다른 폰에서 키우던 기록이 있나요?</span><button class="ghost" style="margin:0" data-act="bk-load">백업 코드 넣기</button></div></section>`}
-  <p class="foot">테스트판 · 광고 없음 · 기록은 이 기기에 저장되고, 백업 코드로 옮길 수 있어요</p>`);
-  $('#nm').addEventListener('input',e=>{d.name=e.target.value;$('#gobtn').textContent=((d.name||'').trim()||'콩이')+' 키우기'});
-}
 
 /* ---------- 홈 ---------- */
 function renderHome(){
@@ -3094,7 +3102,7 @@ function renderHome(){
   ${!evq&&!(q&&q.type==='card')?evoPreview()+focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
-  <p class="foot">동물키우기 v1.3</p>
+  <p class="foot">동물키우기 v1.4</p>
   `);sceneMount();
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -3567,11 +3575,7 @@ document.addEventListener('click',e=>{
   const A=b.dataset.act,d=DRAFT;
   if(A&&A.startsWith('z-')&&zoAct(A,b))return;
   if(A&&A.startsWith('t-')&&tAct(A,b))return;
-  if(A==='al'){const k=b.dataset.k,v=d.alloc[k]+ +b.dataset.d,sum=ST.reduce((t,x)=>t+d.alloc[x],0);if(v<1||v>6||(+b.dataset.d>0&&sum>=12))return;d.alloc[k]=v;renderStart()}
-  else if(A==='preset'){d.alloc={...PRESETS[b.dataset.i][1]};renderStart()}
-  else if(A==='alloc'){ALLOC_OPEN=!ALLOC_OPEN;renderStart()}
-  else if(A==='go'){if(ST.reduce((t,x)=>t+d.alloc[x],0)!==12)return;const seed=Math.floor(Math.random()*1e9);startRun(seed,(d.name||'콩이').trim().slice(0,8)||'콩이',d.alloc);DRAFT=null}
-  else if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}save();renderHome()}
+  if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}save();renderHome()}
   else if(A==='season'){if(BUSY||current(S)||S.done)return;if(S.hibNext&&FOCUS.length!==2)FOCUS=S.focusLog.at(-1)?.slice()||topTwo(RUN.alloc);if(FOCUS.length!==2)return;act(['s',FOCUS.slice()]);render();if(S.done)window.scrollTo(0,0);const q=current(S);if(q&&q.type==='card'&&!q.card)cardFor(S)}
   else if(A==='rename'){renameUI(b.dataset.u);return}
   else if(A==='pet'){petReact();return}
@@ -3589,7 +3593,7 @@ document.addEventListener('click',e=>{
     if(!buy(S,p))return;RUN.acts.push(['b',p]);META.items.push(id);META.equip=id;save();toast('샀어요! 바로 착용했어요');render()}
   else if(A==='dex-zoom'){dexZoom(b.dataset.id,b)}
   else if(A==='dexf'){DEXF=b.dataset.k;renderDex()}
-  else if(A==='new'){DRAFT={name:S.name,alloc:{...RUN.alloc},seed:null};RUN=null;S=null;save();render();window.scrollTo(0,0)}
+  else if(A==='new'){DRAFT=newDraft(S.name);RUN=null;S=null;save();render();window.scrollTo(0,0)}
   else if(A==='copy'){const t=resultText();try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),()=>showText(t))}catch(e){showText(t)}}
   else if(A==='open-record'){openGrowth(b)}
   else if(A==='img'){showGrowthImage(currentGrowth())}
@@ -3608,7 +3612,7 @@ document.addEventListener('keydown',e=>{if($('#sync-dialog'))return;if(e.key==='
 let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 도감과 동물원, 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 // 열어 둔 창에 새 버전을 알린다. version.json만 받아 보고, 새로고침은 직접 누를 때만 한다.
-const VER='1.3';let verLater='',verAt=0;
+const VER='1.4';let verLater='',verAt=0;
 async function checkVer(){
   if(document.hidden||$('#newver')||Date.now()-verAt<6e4)return;verAt=Date.now();
   let d;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(_){return}
