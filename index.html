@@ -136,7 +136,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.2</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>동물키우기</h1><p id="hdr-sub">테스트판 v1.3</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -292,9 +292,9 @@ const STJ={str:'힘이',agi:'민첩이',int:'영리함이',soc:'친화력이'};
 const STO={str:'힘을',agi:'민첩을',int:'영리함을',soc:'친화력을'};
 const FOCUSN={str:'사냥 놀이',agi:'달리기',int:'장난감 퍼즐',soc:'함께 뒹굴기',rest:'쉬어 가기',fam:'계열 특기'};
 // 계열 특기: 계열이 정해진 뒤 고를 수 있는 여섯 번째 돌봄. 능력 +1 대신 고유 보상과 위험.
-const FAMACT={fur:{n:'애교 부리기',d:'50%로 친화력 +1, 간식 도토리 +2, 사람의 사랑이 쌓여 반려 품종 카드 +1%p(최대 +3). 실패하면 컨디션 −5'},
+const FAMACT={fur:{n:'애교 부리기',d:'50%로 친화력 +1, 힘 +1, 간식 도토리 +2, 사람의 사랑이 쌓여 반려 품종 카드 +1%p(최대 +3). 실패하면 컨디션 −5'},
  swift:{n:'모험 사냥',d:'50%로 힘·민첩 +1, 도토리 +3. 실패하면 컨디션 −15'},
- water:{n:'깊이 잠수',d:'계절 소모와 휴식 후 컨디션이 0.75배가 성공률(%)이에요(최대 70%). 성공하면 영리함 +1, 기운 +1, 20%로 보물 도토리 +4. 실패하면 컨디션 −12'},
+ water:{n:'깊이 잠수',d:'50%로 영리함 +1, 민첩 +1, 기운 +1. 성공하면 20%로 보물 도토리 +4. 실패하면 컨디션 −12'},
  wing:{n:'먼 비행',d:'50%로 새 땅을 발견해 민첩 +1, 영리함 +1, 기운 +1(컨디션 −8). 실패하면 컨디션 −12'}};
 const FAM={fur:{n:'털뭉치형',pair:'swift',home:'따뜻한 굴',go:'로 굴러간다'},swift:{n:'날렵형',pair:'fur',home:'풀숲',go:'으로 꿈틀댄다'},water:{n:'물속형',pair:'wing',home:'깊은 물',go:'로 가라앉는다'},wing:{n:'날개형',pair:'water',home:'하늘',go:'로 떠오른다'}};
 const FAMS=['fur','swift','water','wing'];
@@ -821,7 +821,7 @@ for(const l of LINK.split('\n')){const [x,why]=l.split('|'),[n,c]=x.split(':');B
 const NEED=[0,6,8,10,12,14],EBASE=[0,65,50,40,30,20],HOLD=[100,65,55,45,40],FINF=[30,50,20],MYTHP=3;
 const FOR=[25,3];
 const DUE={1:'first',3:'baby',5:'evo',7:'evo',8:'hist',9:'evo',11:'evo',13:'evo',15:'final'};
-const RULES=12;
+const RULES=13;
 const LAST=15;
 
 function newRun(seed,name,alloc){
@@ -947,9 +947,9 @@ function doSeason(s,focus){
     const dec=10+Math.floor(cd*11);
     s.cond=clamp(s.cond-dec+(focus.includes('rest')?30:0),0,100);
     if(focus.includes('fam')&&s.fam){const sp=sp1??R.forage(),treasureRoll=sp2??R.forage();const sx={fam:s.fam,ok:false};
-      if(s.fam==='fur'){if(sp<.5){sx.ok=true;s.stats.soc++;s.acorn+=2;s.earned+=2;s.love=Math.min(3,(s.love||0)+1)}else s.cond=clamp(s.cond-5,0,100)}
+      if(s.fam==='fur'){if(sp<.5){sx.ok=true;s.stats.soc++;s.stats.str++;s.acorn+=2;s.earned+=2;s.love=Math.min(3,(s.love||0)+1)}else s.cond=clamp(s.cond-5,0,100)}
       else if(s.fam==='swift'){if(sp<.5){sx.ok=true;s.stats.str++;s.stats.agi++;s.acorn+=3;s.earned+=3}else s.cond=clamp(s.cond-15,0,100)}
-      else if(s.fam==='water'){sx.rate=Math.min(70,Math.round(s.cond*.75));if(sp*100<sx.rate){sx.ok=true;s.stats.int++;s.ki+=1;if(treasureRoll<.2){sx.treasure=true;s.acorn+=4;s.earned+=4}}else s.cond=clamp(s.cond-12,0,100)}
+      else if(s.fam==='water'){if(sp<.5){sx.ok=true;s.stats.int++;s.stats.agi++;s.ki+=1;if(treasureRoll<.2){sx.treasure=true;s.acorn+=4;s.earned+=4}}else s.cond=clamp(s.cond-12,0,100)}
       else if(s.fam==='wing'){if(sp<.5){sx.ok=true;s.stats.agi++;s.stats.int++;s.ki+=1;s.cond=clamp(s.cond-8,0,100)}else s.cond=clamp(s.cond-12,0,100)}
       res.special=sx}
     if(s.cond===0){s.hibNext=true}
@@ -2736,7 +2736,7 @@ function tDraw(t){const x=TT.x,L=TT.L,H=TT.H,Ly=tLayout(),low=TT.low,calm=TREDUC
   for(const h of TT.hearts){const age=(t-h.t0)/1000;if(age>1.4)continue;const hx=Math.round(h.x+Math.sin(age*5+h.ph)*3),hy=Math.round(h.y-age*22);x.globalAlpha=Math.max(0,1-age/1.4);x.fillStyle='#ff6f91';x.fillRect(hx-2,hy,2,2);x.fillRect(hx+1,hy,2,2);x.fillRect(hx-2,hy+1,5,2);x.fillRect(hx-1,hy+3,3,1);x.fillRect(hx,hy+4,1,1);x.globalAlpha=1}
   TT.hearts=TT.hearts.filter(h=>t-h.t0<1400);
   // 시작 연출 빛
-  if(TT.starting){const age=(t-TT.startT)/1000;const rr=age*90;x.fillStyle=`rgba(255,250,220,${Math.max(0,.55-age*.4)})`;x.beginPath();x.arc(Ly.lilyX,Ly.lilyY-20,rr,0,7);x.fill()}
+  if(TT.starting){const age=Math.max(0,t-TT.startT)/1000;const rr=age*90;x.fillStyle=`rgba(255,250,220,${Math.max(0,.55-age*.4)})`;x.beginPath();x.arc(Ly.lilyX,Ly.lilyY-20,rr,0,7);x.fill()}
 }
 function tEnts(t,Ly,water){const x=TT.x,L=TT.L,calm=TREDUCE();
   for(const e of TT.ents){const inWater=e.kind==='swim'||e.kind==='dragon';if(inWater!==water)continue;
@@ -2872,7 +2872,7 @@ function tAllocSheet(){const top=$('#ov .sheetp')?.scrollTop||0,d=DRAFT,sum=ST.r
   if(top)$('#ov .sheetp').scrollTop=top}
 function tSetSheet(){const s=META.settings||(META.settings={});
   tSheet('설정',`<div class="setlist">
-   <div class="setrow"><span>버전</span><b>테스트판 v1.2</b></div>
+   <div class="setrow"><span>버전</span><b>테스트판 v1.3</b></div>
    <label class="setrow"><span>시작 연출 생략</span><input type="checkbox" data-act="t-opt" data-k="skipIntro" ${s.skipIntro?'checked':''}></label>
    <label class="setrow"><span>움직임 줄이기</span><input type="checkbox" data-act="t-opt" data-k="calm" ${s.calm?'checked':''}></label>
    <label class="setrow"><span>동물원 평면(2D)으로 보기</span><input type="checkbox" data-act="t-opt" data-k="flat" ${s.flat?'checked':''}></label>
@@ -3051,7 +3051,7 @@ let ALLOC_OPEN=false;
 function presetName(al){const p=PRESETS.find(x=>ST.every(k=>x[1][k]===al[k]));return p?p[0]:'직접 배분'}
 function renderStart(){renderTitle()}
 function renderStartOld(){
-  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.2';
+  $('#nav').hidden=true;$('#hdr-sub').textContent='테스트판 v1.3';
   const d=DRAFT||(DRAFT={name:'콩이',alloc:{str:2,agi:3,int:2,soc:5},seed:null});
   const sum=ST.reduce((t,k)=>t+d.alloc[k],0),nm=(d.name||'').trim()||'콩이';
   mount(`
@@ -3094,7 +3094,7 @@ function renderHome(){
   ${!evq&&!(q&&q.type==='card')?evoPreview()+focusPicker():''}
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${shopCard()}
-  <p class="foot">동물키우기 v1.2</p>
+  <p class="foot">동물키우기 v1.3</p>
   `);sceneMount();
 }
 function fxText(f){const o=[];for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STN[k]+' +'+v);else if(k==='cond')o.push('컨디션 '+(v>0?'+':'')+v);else if(k==='ki')o.push('기운 +'+v);else if(k==='acorn')o.push('도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -3608,7 +3608,7 @@ document.addEventListener('keydown',e=>{if($('#sync-dialog'))return;if(e.key==='
 let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 도감과 동물원, 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 // 열어 둔 창에 새 버전을 알린다. version.json만 받아 보고, 새로고침은 직접 누를 때만 한다.
-const VER='1.2';let verLater='',verAt=0;
+const VER='1.3';let verLater='',verAt=0;
 async function checkVer(){
   if(document.hidden||$('#newver')||Date.now()-verAt<6e4)return;verAt=Date.now();
   let d;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(_){return}
