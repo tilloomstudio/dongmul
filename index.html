@@ -151,7 +151,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>어쩌다 동물원</h1><p id="hdr-sub">v2.0</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>어쩌다 동물원</h1><p id="hdr-sub">v2.0.1</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -1086,7 +1086,8 @@ function careRange(s,focus){
   const fam=focus.includes('fam')?s.fam:null;
   const cost={fur:5,swift:15,water:12,wing:12}[fam]||0;
   const min=clamp(s.cond+rest-20,0,100),max=clamp(s.cond+rest-10,0,100);
-  return [Math.max(0,min-cost),Math.max(0,max-(fam==='wing'?8:0))];
+  const k=s.revision>=NEWREV?actOf(s.animal):null,learn=k&&focus.some(f=>ACTS[k].f.includes(f))&&(s.favs?.[k]||0)+1===ACTNEED?ACTREW.cond:0;
+  return [Math.max(0,min-cost),Math.max(0,max-(fam==='wing'?8:0))].map(v=>Math.min(100,v+learn));
 }
 function buildHist(s,q){
   const c=[];if(s.mk.human)c.push('rescue');if(s.mk.rival)c.push('duel');if(s.mk.pack)c.push('leader');if(s.mk.fruit)c.push('moon');
@@ -1948,6 +1949,11 @@ function zExpInfo(z){const r=z.rect,w=r[2]-r[0]+1,h=r[3]-r[1]+1,k=2+(z.exp||0);c
 function zExpand(z,d){const i=zExpInfo(z).o[d];if(!i)return false;if(z.coins<i.cost){toast('코인이 모자라요');return false}z.coins-=i.cost;z.exp=(z.exp||0)+1;
   const r=z.rect;if(d==='left')r[0]-=i.n;else if(d==='right')r[2]+=i.n;else r[1]-=i.n;return true}
 function ZOO(){if(!META.zoo)META.zoo=zooNew();zMig(META.zoo);return META.zoo}
+// 판마다 하나뿐인 번호. 백업·결산·입양·도토리가 같은 번호를 쓴다. 번호가 없던 판은 시드와 시작 능력으로 가린다.
+const runId=run=>run.id||nutKey0(run);
+const nutKey0=run=>run.seed+':'+ST.map(k=>run.alloc[k]).join('');
+function finOf(run,m=META){if(run.practice)return null;const f=m.fin&&m.fin[runId(run)];if(f)return f;if(run.id)return null;
+  const r=(m.runs||[]).find(r=>r&&!r.practice&&r.alloc&&r.seed===run.seed&&nutKey0(r)===nutKey0(run));return r?zsig(r):m.nut?.in&&nutKey0(run) in m.nut.in?'?':null}
 const zsig=r=>r.originSig||[r.seed,r.name,r.animal,r.grade,r.at||r.life].join('|');
 // v1.0: 등급이 동물마다 고정돼 예전 기록의 등급을 새 표로 바꾼다. 입양 여부를 가리는 옛 식별자는 그대로 둔다.
 function gMig(m){
@@ -2189,9 +2195,11 @@ function zMate(z,e){let best=null,bd=ZRATE.near;const rg=zRegions(z),h=rg.id[e.a
 const ZSTR={str:{acts:['spar','dig'],k:'spar',t:'힘이 세서 힘겨루기를 잘 이겨요'},agi:{acts:['run2','dash'],k:'dash',t:'민첩해서 놀 때 먼저 달려 나가요'},int:{acts:['toy','gather'],k:'gather',t:'지능이 높아서 퍼즐 장난감을 잘 풀어요'},soc:{acts:['greet','hello'],k:'greet',t:'매력이 넘쳐서 손님에게 먼저 다가가요'}};
 const zStat=(a,k)=>{const v=a.st&&+a.st[k];return Number.isFinite(v)?v:0};
 const zTop=a=>{let b=null;for(const k of ST)if(zStat(a,k)>=8&&(!b||zStat(a,k)>zStat(a,b)))b=k;return b};
+// 여럿이 함께해야 말이 되는 재주. 혼자 한 행동에는 이 이름을 붙이지 않는다.
+const zTogether=k=>!!ACTS[k]&&(!!ZPAIR[ACTS[k].z]||k==='raft');
 function zChoose(z,e){
   const a=e.a,water=zFam(e)==='water',mate=zMate(z,e),L=new Map(),src={};
-  const add=(k,w,from)=>{if(ZPAIR[k])k=ZPAIR[k];if(ZALONE[k]&&(!mate||mate.last===k))k=ZALONE[k];if(k==='dive'&&!water)k='look';if(k==='dig'&&water)k='hide';if(k===e.last)return;L.set(k,(L.get(k)||0)+w);if(from&&!src[k])src[k]=from};
+  const add=(k,w,from)=>{if(from&&zTogether(from))from=null;if(ZPAIR[k])k=ZPAIR[k];const k0=k;if(ZALONE[k]&&(!mate||mate.last===k))k=ZALONE[k];if(k==='dive'&&!water)k='look';if(k==='dig'&&water)k='hide';if(k!==k0)from=null;if(k===e.last)return;L.set(k,(L.get(k)||0)+w);if(from&&!src[k])src[k]=from};
   for(const k of['look','hop','explore','nap'])add(k,ZRATE.base);
   const sp=actOf(a.id)||FAMACTD.fur;add(AN[a.id].g==null?'look':ACTS[sp].z,ZRATE.species,sp);
   for(const k of a.favs||[])if(ACTS[k]&&k!==sp)add(ACTS[k].z,ZRATE.skill,k);
@@ -2269,7 +2277,7 @@ function zScore(a){const old=zDay(Date.now()-(ZRATE.day-1)*DAY),s=[0,0,0];for(co
 const zNameOf=(z,a)=>a.name+(z.a.some(b=>b!==a&&b.name===a.name)?'('+AN[a.id].n+')':'');
 function zNews(z,max=5){const o=[],by=new Map(z.a.map(a=>[a.u,a])),used={};
   for(const d of z.diary||[]){if(o.length>=max)break;const L=(d.u||[]).map(u=>by.get(u));if(!L.length||L.some(a=>!a)||!ZDO[d.k])continue;const key=d.u[0]+d.k;if(used[key]||(used[d.k]||0)>=2)continue;used[key]=1;used[d.k]=(used[d.k]||0)+1;
-    const n=L.map(a=>zNameOf(z,a)),day=zDay(d.t)===zDay()?(d.n>1||z.diary.some(x=>x!==d&&x.k===d.k&&zDay(x.t)<zDay(d.t)&&x.u.slice().sort().join()===d.u.slice().sort().join())?'오늘도':'오늘'):zDay(d.t)===zDay(Date.now()-DAY)?'어제':'며칠 전',A=n[0],B=n[1],v=(d.u.join('').charCodeAt(1)+d.n)%2,it=NUTS[String(d.x).replace('!','')]?.n,sk=ACTS[d.x]?.n;
+    const n=L.map(a=>zNameOf(z,a)),day=zDay(d.t)===zDay()?(d.n>1||z.diary.some(x=>x!==d&&x.k===d.k&&zDay(x.t)<zDay(d.t)&&x.u.slice().sort().join()===d.u.slice().sort().join())?'오늘도':'오늘'):zDay(d.t)===zDay(Date.now()-DAY)?'어제':'며칠 전',A=n[0],B=n[1],v=(d.u.join('').charCodeAt(1)+d.n)%2,it=NUTS[String(d.x).replace('!','')]?.n,sk=zTogether(d.x)?null:ACTS[d.x]?.n;
     const txt={rest2:[withName(A)+' '+josa(B||'','이')+' '+day+' 같이 낮잠 잔다 ㅋㅋ',A+' 옆에 꼭 붙어서 쉬는 '+B+' 봄 ㅠㅠ 평화 그 자체'],run2:[withName(A)+' '+B+' '+day+' 나란히 뛰는 거 봤어?? 속도 맞춰 주는 거 진짜…',day+' '+withName(A)+' '+B+' 둘이 동물원을 몇 바퀴 돌았대'],hello:[josa(A,'이')+' '+B+'한테 먼저 가서 인사함. 사회생활 만렙',day+' '+withName(A)+' '+B+' 마주 보고 인사하는 거 귀여워'],spar:d.x==='win'?[day+' '+withName(A)+' '+B+' 힘겨루기 했는데 '+A+' 승! 역시 힘이 세',A+' vs '+B+' '+day+' 결과: '+A+' 승 ㅋㅋ']:[withName(A)+' '+B+' '+day+' 힘겨루기함 ㅋㅋ 둘 다 진지함',A+' vs '+B+' 결과는 무승부래요'],
       toy:d.x==='puzzle!'?[A+' '+day+' 퍼즐 상자 혼자 풀었대 ㄷㄷ 지능 무슨 일','퍼즐 상자 푸는 '+A+' 직관함. 사람인 줄']:d.x==='puzzle'?[A+' '+day+' 퍼즐 상자 붙잡고 한참 고민하다 포기함 ㅋㅋ',A+' 퍼즐 상자랑 눈싸움 중. 귀여우니까 됐어']:[A+' 장난감 생기고 나서 '+josa(it||'장난감','과')+' 떨어지질 않아 ㅋㅋ',day+' '+A+' '+(it||'장난감')+' 갖고 노는 거 봄'],bed:[A+' '+(it||'자기 자리')+'에서 자는 중이었음. 아무도 못 깨움',day+' '+A+' 자기 자리 찾아가서 자더라 똑똑해']}[d.k]?.[v]
       ||(sk?[A+' '+day+' “'+sk+'” 하는 중 ㅋㅋ',day.replace('오늘도','오늘')+' 동물원 갔다가 '+A+' “'+sk+'” 직관함'][v]:[A+' '+day+' '+ZSAID[d.k]+(v?'':' ㅋㅋ'),day.replace('오늘도','오늘')+' 본 '+A+': '+ZSAID[d.k]][v]);
@@ -2300,11 +2308,30 @@ const NUTT={toy:'장난감',bed:'침대·집',deco:'꾸미기',wear:'한정 소�
 for(const k in NUTS)if(NUTS[k].t!=='wear')ZO['n_'+k]={n:NUTS[k].n,p:0,ap:NUTS[k].ap||0,blk:NUTS[k].t==='deco'?1:0,nut:k};
 for(const k of['arch','stump','moonlamp','coral'])ZNAT.push('n_'+k);
 // 받은 것(in)과 산 것(buy)을 따로 적는 장부. 백업은 두 장부를 합집합으로 합치므로 늘거나 사라지지 않는다.
-function nutFix(n){n=n&&typeof n==='object'?n:{};return{in:n.in&&typeof n.in==='object'?n.in:{},buy:n.buy&&typeof n.buy==='object'?n.buy:{}}}
+function nutFix(n){n=n&&typeof n==='object'?n:{};return{in:n.in&&typeof n.in==='object'?n.in:{},buy:n.buy&&typeof n.buy==='object'?n.buy:{},...(n.hold&&typeof n.hold==='object'?{hold:n.hold}:{})}}
 function nutLeft(){const n=META.nut;let v=0;for(const k in n.in)v+=Math.max(0,+n.in[k]||0);for(const k in n.buy)v-=Math.max(0,+n.buy[k].p||0);return Math.max(0,v)}
-const nutKey=run=>run.seed+':'+ST.map(k=>run.alloc[k]).join('');
+const nutKey=runId;
 function nutIn(run,v){const k=nutKey(run);if(run.practice||!(run.revision>=NEWREV)||k in META.nut.in)return;META.nut.in[k]=v}
-function nutMerge(m){if(!m)return;m=nutFix(m);const o=META.nut;for(const k in m.in)o.in[k]=Math.max(o.in[k]||0,+m.in[k]||0);for(const k in m.buy){const a=m.buy[k];if(!a||!NUTS[a.k])continue;if(!o.buy[k]||(a.m||0)>(o.buy[k].m||0))o.buy[k]=a}}
+const nutSum=(b,k)=>Object.values(b).reduce((t,p)=>t+Math.max(0,+(k?p[k]:p)||0),0);
+// 산 것이 번 것보다 많거나, 한정 수량을 넘거나, 한 동물이 같은 선물을 두 번 가지면 함께 둘 수 없다.
+function nutBad(n){if(nutSum(n.buy,'p')>nutSum(n.in))return true;const c={},w={};for(const id in n.buy){const p=n.buy[id],d=NUTS[p.k];if(!d)continue;c[p.k]=(c[p.k]||0)+1;if(d.max&&c[p.k]>d.max)return true;const who=p.sig||p.u;if(d.t!=='deco'&&who){if(w[who+p.k])return true;w[who+p.k]=1}}return false}
+// 겹치는 구매는 하나로 합친다. 함께 둘 수 없으면 이 기기의 구매를 쓰고 백업 쪽은 hold에 남겨 사용자가 고르게 한다.
+function nutMerge(m){if(!m)return null;m=nutFix(m);const o=META.nut,mine=[],theirs=[];
+  for(const k in m.in)o.in[k]=Math.max(o.in[k]||0,+m.in[k]||0);
+  for(const k in m.buy){const a=m.buy[k];if(!a||!NUTS[a.k])continue;if(o.buy[k]){if((a.m||0)>(o.buy[k].m||0))o.buy[k]=a}else theirs.push(k)}
+  for(const k in o.buy)if(!m.buy[k])mine.push(k);
+  if(!theirs.length)return null;const all={in:o.in,buy:{...o.buy}};for(const k of theirs)all.buy[k]=m.buy[k];
+  if(!nutBad(all)){for(const k of theirs){o.buy[k]=m.buy[k];delete o.hold?.[k]}return null}
+  const H=o.hold||(o.hold={});for(const k of theirs)H[k]=m.buy[k];return{mine,theirs}}
+// 백업 쪽 구매를 고르면 두 묶음을 맞바꾼다. 놓거나 달아 둔 물건 중 빠진 것은 함께 치운다.
+function nutSwap(c){const o=META.nut,H=o.hold||(o.hold={});for(const k of c.mine)if(o.buy[k]){H[k]=o.buy[k];delete o.buy[k]}for(const k of c.theirs)if(H[k]){o.buy[k]=H[k];delete H[k]}nutClean()}
+function nutClean(){const z=META.zoo;if(!z)return;for(const k in z.o||{})if(z.o[k].pid&&!META.nut.buy[z.o[k].pid])delete z.o[k];for(const a of z.a||[])if(a.wear&&!META.nut.buy[a.wear])delete a.wear}
+let NUTC=null;
+function nutAsk(c){NUTC=c;const n=META.nut,L=(ids,b)=>ids.length?ids.map(k=>{const p=b[k];return`<li>${NUTS[p.k].n} 🌰${p.p}</li>`}).join(''):'<li>따로 산 것 없음</li>';
+  ovShow(`<h2 style="margin:0 0 6px">도토리 구매가 서로 달라요</h2><p class="small">두 기기에서 산 것을 모두 두면 도토리가 모자라거나 같은 물건이 겹쳐요. 어느 쪽을 쓸지 골라 주세요. 함께 가진 물건은 그대로예요.</p>
+   <h3 style="margin:8px 0 0;justify-self:start">이 기기에서 산 것</h3><ul class="small" style="margin:4px 0;padding-left:18px;justify-self:start">${L(c.mine,n.buy)}</ul><h3 style="margin:8px 0 0;justify-self:start">백업에서 산 것</h3><ul class="small" style="margin:4px 0;padding-left:18px;justify-self:start">${L(c.theirs,n.hold||{})}</ul>
+   <p class="small muted">고르지 않은 쪽의 도토리는 돌아와요. 다시 바꾸려면 같은 백업 코드를 한 번 더 넣으세요.</p>
+   <div style="display:grid;gap:8px;width:100%;justify-self:stretch"><button class="cta" style="width:100%;max-width:none" data-act="nut-mine">이 기기 구매 쓰기</button><button class="ghost" data-act="nut-theirs">백업 구매 쓰기</button></div>`)}
 const nutOwns=(p,a)=>!!a&&(p.u===a.u||!!(p.sig&&p.sig===a.sig));
 const nutOwner=(z,p)=>z.a.find(a=>nutOwns(p,a));
 const nutAt=(z,pid)=>Object.keys(z.o).find(k=>z.o[k].pid===pid);
@@ -2638,7 +2665,7 @@ function zoAct(A,b){const z=ZOO();
     if(!r){toast('이미 데려온 동물이에요');return true}
     ZOOV=true;ZV.msg='';ZV.help=false;ZV.penAt=ZV.tool=null;document.body.classList.remove('title-mode');
     zoAct('z-adopt',{dataset:{s:zsig(r)}});return true}
-  else if(A==='z-exit'){ZOOV=false;Z3.on=false;ZV.place=ZV.hover=ZV.penAt=ZV.tool=ZV.sel=null;ZV.mode='look';ZV.help=false;FREEC=null;document.body.classList.remove('zoo-mode');cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)}
+  else if(A==='z-exit'){save();ZOOV=false;Z3.on=false;ZV.place=ZV.hover=ZV.penAt=ZV.tool=ZV.sel=null;ZV.mode='look';ZV.help=false;FREEC=null;document.body.classList.remove('zoo-mode');cancelAnimationFrame(ZV.raf);render();window.scrollTo(0,0)}
   else if(A==='z-open'){ZOOV=true;ZV.msg='';ZV.sel=null;render();window.scrollTo(0,0)}
   else return false;return true}
 let FREEC=null;function confirmFree(u){if(FREEC===u){FREEC=null;return true}FREEC=u;toast('정말 보내려면 한 번 더 누르세요');setTimeout(()=>{if(FREEC===u)FREEC=null},2500);return false}
@@ -2646,7 +2673,7 @@ let ZOOV=false;
 
 let Z3CAN=null;function z3Can(){if(Z3CAN==null){try{Z3CAN=!(META.settings&&META.settings.flat)&&!!document.createElement('canvas').getContext('webgl')}catch(e){Z3CAN=false}}return Z3CAN&&!Z3.fail}
 function zRefreshLook(){renderZoo()}
-function zPet(z,u){const e=zEnts(z).find(e=>e.a.u===u);if(e){zStop(e);zPop(e.a,2);if(Z3.on)e.pet=performance.now();else e.pet2=performance.now();e.tx=e.fx;e.ty=e.fy;e.t=2500}if(typeof z3PetFx==='function')z3PetFx(u);}
+function zPet(z,u){const e=zEnts(z).find(e=>e.a.u===u);if(e){zStop(e);zPop(e.a,2);save();if(Z3.on)e.pet=performance.now();else e.pet2=performance.now();e.tx=e.fx;e.ty=e.fy;e.t=2500}if(typeof z3PetFx==='function')z3PetFx(u);}
 
 /* ---------- 3D 동물원 (직접 만든 WebGL, 외부 라이브러리 없음) ----------
    월드: x=타일 x, z=타일 y, y=위. 타일 1칸 = 1. 동물원 바닥 높이 Z3B.
@@ -3544,7 +3571,9 @@ let savedText=null,saveFailed=false;
 let META=loadMeta(),RUN=null,S=null,POSTS=[],TAB='home',SEEN=0,BUSY=false,DRAFT=null,FOCUS=['soc','agi'],SHOWRES=null;
 
 function loadMeta(){let m=null;try{savedText=localStorage.getItem(KEY);m=JSON.parse(savedText||'null')}catch(e){}
-  const o=Object.assign({dex:{},dexT:{},best:{},titles:{},runs:[],items:[],equip:null,run:null,seen:0},m||{});if(o.total==null){o.total=o.runs.length;o.totalLegacy=o.runs.length>=10}o.nut=nutFix(o.nut);return gMig(o)}
+  const o=Object.assign({dex:{},dexT:{},best:{},titles:{},runs:[],items:[],equip:null,run:null,seen:0},m||{});if(o.total==null){o.total=o.runs.length;o.totalLegacy=o.runs.length>=10}o.nut=nutFix(o.nut);
+  {const n=o.nut,d=nutSum(n.buy,'p')-nutSum(n.in);if(d>0)n.in['fix-'+Object.keys(n.buy).sort().join('').length+'-'+d]=d} // 예전에 합치며 생긴 초과액이 앞으로 벌 도토리에서 빠지지 않게 한다
+  return gMig(o)}
 function changedElsewhere(){
   if($('#sync-dialog'))return true;
   try{if(localStorage.getItem(KEY)===savedText)return false}catch(_){return false}
@@ -3663,7 +3692,8 @@ function can7(a){const q=current(S);if(S.done)return false;
   if(a[0]==='v')return q?.type==='event'&&q.id===a[1];
   return q?.type==='card'&&q.key===a[1]&&cardFor(S).opts.some(o=>optKey(o)===a[2])}
 function actCard(i){const c=cardFor(S);return is7(S)?act(['k',c.key,optKey(c.opts[i])]):act(['c',i])}
-function act(a){if('pvk'.includes(a[0])&&!can7(a))return null;RUN.acts.push(a);const r=apply(a,true);if(S.done)record();save();return r}
+function act(a){if('pvk'.includes(a[0])&&!can7(a))return null;RUN.acts.push(a);const r=apply(a,true);if(S.done)record();save();ACTAT=performance.now();return r}
+let ACTAT=-1e9;
 // 처음 온 사람: 끝낸 판이 없고 안내를 끄지 않은 사람. 안내 여부는 판(RUN.guide)에 적어 결산까지 이어진다.
 // guide 1 = 첫 판(안내 + 메뉴를 하나씩 열기), 2 = 다시 보기(안내만)
 const isNew=()=>!META.total&&!META.runs.length&&!META.zoo?.a?.length&&!META.guideOff;
@@ -3696,7 +3726,7 @@ function coachShow(){
   if(sel==='.gobar')el.prepend(b);else el.before(b);el.classList.add('coached');
   if(sel!=='.gobar'&&k!=='end')requestAnimationFrame(()=>{const r=b.getBoundingClientRect(),e=el.getBoundingClientRect(),low=innerHeight-(document.body.classList.contains('has-bar')?200:80);
     if(r.top<80||Math.min(e.bottom,r.bottom+180)>low)window.scrollTo({top:scrollY+r.top-90,behavior:'instant'})})}
-function startRun(seed,name,alloc,practice=false,revision,draft){RUN=newRun(seed,name,alloc);if(draft){RUN.base={...draft.base};RUN.add={...draft.add}}if(!practice&&(isNew()||META.guideOn))RUN.guide=isNew()?1:2;META.guideOn=0;if(practice){RUN.practice=1;if(revision!=null)RUN.revision=revision}S=initState(RUN);POSTS=[];SEEN=0;FOCUS=topTwo(alloc);TAB='home';SHOWRES=null;save();render()}
+function startRun(seed,name,alloc,practice=false,revision,draft){RUN=newRun(seed,name,alloc);RUN.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(draft){RUN.base={...draft.base};RUN.add={...draft.add}}if(!practice&&(isNew()||META.guideOn))RUN.guide=isNew()?1:2;META.guideOn=0;if(practice){RUN.practice=1;if(revision!=null)RUN.revision=revision}S=initState(RUN);POSTS=[];SEEN=0;FOCUS=topTwo(alloc);TAB='home';SHOWRES=null;save();render()}
 function resume(run,picks=META.focusNow){RUN=run;S=initState(RUN);POSTS=[];const acts=RUN.acts;RUN.acts=[];for(const a of acts){RUN.acts.push(a);apply(a,false)}
   if(S.done&&['첫 기록','새 최고 등급'].includes(RUN.badge))S.res.badge=RUN.badge;
   FOCUS=S.focusLog.length?S.focusLog[S.focusLog.length-1].slice():topTwo(RUN.alloc);
@@ -3706,12 +3736,13 @@ function resume(run,picks=META.focusNow){RUN=run;S=initState(RUN);POSTS=[];const
 function topTwo(al){return Object.keys(al).sort((a,b)=>al[b]-al[a]).slice(0,2)}
 function record(){
   if(RUN.recorded)return;RUN.recorded=true;const r=S.res;
+  const was=finOf(RUN);if(was){RUN.dup=1;if(was!=='?')RUN.zooSig=was;r.badge=RUN.badge=null;return} // 이미 마친 판: 기록·입양·도토리는 처음 한 번만
   const prevBest=META.best[r.fam];
   r.badge=prevBest==null&&!META.runs.length?'첫 기록':(prevBest==null||r.grade>prevBest)?'새 최고 등급':null;
   RUN.badge=r.badge;
   META.best[r.fam]=Math.max(prevBest??-1,r.grade);
   for(const t of r.titles){if(!META.titles[t])r.newTitle=r.newTitle||t;META.titles[t]=(META.titles[t]||0)+1}
-  META.total=(META.total||0)+1;askPersist();if(META.total-(META.backupTotal||0)>=3&&META.total%3===0)setTimeout(()=>toast('기록이 쌓였어요. 도감 탭 맨 아래에서 백업 코드를 만들어 두세요'),2500);if(!RUN.practice)zQueue();META.runs.unshift({badge:r.badge,practice:RUN.practice?1:0,seed:RUN.seed,revision:RUN.revision||0,alloc:{...RUN.alloc},name:S.name,animal:r.animal,grade:r.grade,pathT:r.pathT,life:r.life,lv:r.lv,path:r.path,titles:r.titles,item:META.equip,at:Date.now(),trait:r.trait,habits:r.habits,favs:r.favs,st:r.st});RUN.recAt=META.runs[0].at;nutIn(RUN,S.acorn);if(!RUN.practice){const r0=META.runs[0];RUN.zooSig=zsig(r0);zQueue().unshift({seed:r0.seed,name:r0.name,animal:r0.animal,grade:r0.grade,life:r0.life,lv:r0.lv,at:r0.at,trait:r0.trait,habits:r0.habits,favs:r0.favs,st:r0.st})};META.runs=META.runs.slice(0,10);
+  META.total=(META.total||0)+1;askPersist();if(META.total-(META.backupTotal||0)>=3&&META.total%3===0)setTimeout(()=>toast('기록이 쌓였어요. 도감 탭 맨 아래에서 백업 코드를 만들어 두세요'),2500);if(!RUN.practice)zQueue();META.runs.unshift({badge:r.badge,practice:RUN.practice?1:0,seed:RUN.seed,revision:RUN.revision||0,alloc:{...RUN.alloc},name:S.name,animal:r.animal,grade:r.grade,pathT:r.pathT,life:r.life,lv:r.lv,path:r.path,titles:r.titles,item:META.equip,at:Date.now(),trait:r.trait,habits:r.habits,favs:r.favs,st:r.st,...(RUN.practice?{}:{originSig:'r-'+runId(RUN)})});if(!RUN.practice)(META.fin||(META.fin={}))[runId(RUN)]='r-'+runId(RUN);RUN.recAt=META.runs[0].at;nutIn(RUN,S.acorn);if(!RUN.practice){const r0=META.runs[0];RUN.zooSig=zsig(r0);zQueue().unshift({seed:r0.seed,name:r0.name,animal:r0.animal,grade:r0.grade,life:r0.life,lv:r0.lv,at:r0.at,trait:r0.trait,habits:r0.habits,favs:r0.favs,st:r0.st,originSig:r0.originSig})};META.runs=META.runs.slice(0,10);
 }
 
 /* ---------- 도우미 ---------- */
@@ -3721,7 +3752,8 @@ function sizeText(s){const a=AN[s.animal];const prog=Math.min(1,(totalOf(s)-12)/
 function gradePill(g){return'<span class="pill '+['r0','r0','r2','r1','r3','r3','r3'][g]+'">'+gradeName(g)+'</span>'}
 function rarPill(a){return a.g!=null?gradePill(a.g):a.st==='proto'?'<span class="pill">'+STAGE[a.st]+'</span>':''}
 function seasonLabel(i){return yearOf(i)+'년 차 '+seasonName(i)}
-function nextDue(){const pq=S.queue&&S.queue.find(x=>x.type==='card');if(pq)return{k:S.season,left:0,key:pq.key};for(let k=S.season+1;k<=LAST;k++){const d=dueAt(S,k);if(d&&d!=='hist')return{k,left:k-S.season,key:d}}return{k:15,left:15-S.season,key:'end'}}
+const histNow=()=>!!S.queue&&S.queue.some(x=>x.type==='card'&&x.key==='hist');
+function nextDue(){const pq=S.queue&&S.queue.find(x=>x.type==='card'&&x.key!=='hist');if(pq)return{k:S.season,left:0,key:pq.key};for(let k=S.season+1;k<=LAST;k++){const d=dueAt(S,k);if(d&&d!=='hist')return{k,left:k-S.season,key:d}}return{k:15,left:15-S.season,key:'end'}}
 function shownSeason(){return clamp(S.season-(current(S)?1:0),0,LAST-1)}
 const DUEN={hist:'특별한 사건',first:'첫 움직임',baby:'아기 진화',evo:'진화',final:'최종 진화',end:'결산'};
 function sceneBg(){const f=S&&S.fam,i=S?shownSeason()%4:0;const base=f==='fur'?['#f0d2a6','#c08e5c']:f==='swift'?['#cfe9a6','#78ad55']:f==='water'?['#a9d4f0','#5f97c8']:f==='wing'?['#d6ecff','#f4f7fb']:['#cdeae6','#8fc4bd'];
@@ -3768,7 +3800,7 @@ function lastLine(r){if(!r)return'';
   const g=ST.filter(k=>r.gains[k]).map(k=>STI[k]+' '+STN[k]+' '+(r.gains[k]>0?'+':'')+r.gains[k]);if(r.acornDelta)g.push('🌰 '+(r.acornDelta>0?'+':'')+r.acornDelta);
   return`<p class="lastln"><b>${w}</b> ${g.join(' · ')||'조용히 지나갔어요'}<small>먹이 찾기 ${n}/3${n&&best&&S.stats[best]>=8?' · '+STN[best]+' 덕분에 잘 찾아요':''}${r.bonus?' · 최고로 잘돼서 '+STN[r.bonus]+' +1 더':''}${sp?' · ✨ '+(sp.ok?fa.ok:fa.no):''}</small></p>`}
 // 다음 판정까지 남은 돌봄으로 채울 수 있는지
-function pace(req){const T=[5,7,9,11,13,15].filter(t=>t>S.season),pq=current(S)?.type==='card',nx=T[0];if(pq||nx==null)return'';const m=req.reduce((t,x)=>t+Math.max(0,x.need-x.have),0);if(!m)return'';
+function pace(req){const T=[5,7,9,11,13,15].filter(t=>t>S.season),pq=current(S)?.type==='card'&&current(S).key!=='hist',nx=T[0];if(pq||nx==null)return'';const m=req.reduce((t,x)=>t+Math.max(0,x.need-x.have),0);if(!m)return'';
   if(canFill(S,rq2(req),nx,0))return'다음 진화 전에 채울 수 있어요';if(canFill(S,rq2(req),nx))return'성장 포인트를 쓰면 다음 진화 전에 채워요';
   const t=T.find(t=>canFill(S,rq2(req),t));return t?t-S.season+'계절 뒤 진화에 맞출 수 있어요':'남은 돌봄만으로는 모자라요. 사건이나 보너스가 필요해요'}
 const rq2=req=>req.map(x=>({...x,miss:Math.max(0,x.need-x.have)}));
@@ -3777,23 +3809,26 @@ function goalCard(){
   if(!is7(S)||S.done)return'';const a=AN[S.animal],nd=nextDue();
   if(a.g==null)return S.season>0?`<section class="card goal"><h3>곧 만날 아기</h3><p class="small muted" style="margin:0">${S.fam?FAM[S.fam].n+' 알이에요. ':''}지금은 <b>${STI[babyStat(S)]} ${STN[babyStat(S)]}</b>이 가장 돋보여서 ${BABYN[babyStat(S)]} 아기가 태어날 것 같아요.</p></section>`:'';
   if(a.g>=5)return`<section class="card goal"><h3>가장 높은 SS급이에요</h3><p class="small muted" style="margin:0">결산까지 ${LAST-S.season}계절 · ${mythOpen(S)?'마지막 계절에 신수에 도전할 수 있어요.':'하고 싶은 놀이를 마음껏 해요.'}</p></section>`;
-  const r=routesNow(),g=goalOf(),x=g&&r.list.find(o=>o.to===g),pre=preStats(),when=nd.left?nd.left+'계절 뒤 '+(nd.key==='final'?'마지막 ':'')+'진화':'이번에 진화',met=r.opts.length;
+  const r=routesNow(),g=goalOf(),x=g&&r.list.find(o=>o.to===g),pre=preStats(),when=(histNow()?'이번에는 특별한 사건 · ':'')+(nd.left?nd.left+'계절 뒤 '+(nd.key==='final'?'마지막 ':'')+'진화':'이번에 진화'),met=r.opts.length;
   const row=o=>`<button class="cand ${o.to===g?'on':''}" data-act="goal" data-id="${o.to}" aria-pressed="${o.to===g}">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b> ${gradePill(r.T)}${whyTag(o.to)}${reqChips(o.req)}</span><span class="cg">${o.to===g?'목표 해제':'목표로<br>정하기'}</span></button>`;
   let top;
   if(x){const need=x.req.filter(q=>q.have<q.need),after=x.req.filter(q=>q.have<q.need&&pre[q.k]>=q.need);
     top=`<div class="gtop">${art7(g)}<div><p class="small muted" style="margin:0">🎯 내 목표 · ${when}</p><b class="gn">${nm7(g)}</b> ${gradePill(r.T)}${whyTag(g)}</div></div>${reqBars(x.req)}
-    <p class="ghint">${x.met?`조건을 다 채웠어요! 지금 성공률은 <b>${x.rate}%</b>예요. 더 키우면 올라가요.`:need.map(q=>`${STN[q.k]} ${q.need-q.have} 부족 → ${playOf(q.k)[1]} +1`).join('<br>')+(after.length?`<br><b>지금 고른 놀이면 이번 계절에 ${after.map(q=>STN[q.k]).join('·')} 조건을 채워요</b>`:'')+`<br><span class="muted">${pace(x.req)}</span>`}</p>`}
+    <p class="ghint">${x.met?`조건을 다 채웠어요! 지금 성공률은 <b>${x.rate}%</b>예요.${x.req.some(q=>{const v=gain7(q.k);return v.then>v.now||v.both>v.now})?' 더 키우면 올라가요.':' 능력으로 올릴 수 있는 만큼 다 올렸어요.'}`:need.map(q=>`${STN[q.k]} ${q.need-q.have} 부족 → ${playOf(q.k)[1]} +1`).join('<br>')+(after.length?`<br><b>지금 고른 놀이면 이번 계절에 ${after.map(q=>STN[q.k]).join('·')} 조건을 채워요</b>`:'')+`<br><span class="muted">${pace(x.req)}</span>`}</p>`}
   else top=`<h3 style="margin:0">되고 싶은 동물을 골라 보세요</h3><p class="small muted" style="margin:2px 0 8px">${when} · ${met?`${met}종은 조건을 채웠어요`:'가장 가까운 후보는 '+r.list.slice().sort((p,q)=>p.miss-q.miss)[0].miss+' 부족'} · 목표는 언제든 공짜로 바꿔요</p>`;
   return`<section class="card goal">${top}${x?`<details class="cands"><summary>다른 후보 ${r.list.length-1}종 보기</summary>${r.list.map(row).join('')}</details>`:`<div class="cands">${r.list.map(row).join('')}</div>`}</section>`}
 function goalLine7(nd){
-  const a=AN[S.animal],w=nd.left?nd.left+'계절 뒤':'이번에',r=routesNow(),g=goalOf();
+  const a=AN[S.animal],w=(histNow()?'이번에는 특별한 사건 · ':'')+(nd.left?nd.left+'계절 뒤':'이번에'),r=routesNow(),g=goalOf();
   if(!r)return null;const e=nd.key==='final'?'마지막 진화':'진화';if(g){const x=r.list.find(o=>o.to===g);return`🎯 ${w} ${e} · ${x.met?'조건 충족 '+x.rate+'%':x.req.filter(q=>q.have<q.need).map(q=>STN[q.k]+' '+(q.need-q.have)+' 부족').join(', ')}`}
   return`${w} ${e} · ${r.opts.length?r.opts.length+'종 도전 가능':'가장 가까운 후보 '+Math.min(...r.list.map(x=>x.miss))+' 부족'}`}
 const FAMFX={fur:['매력 +1 · 힘 +1 · 🌰 +2','체력 −5'],swift:['힘 +1 · 민첩 +1 · 🌰 +3','체력 −15'],water:['지능 +1 · 민첩 +1 · 행운 +1','체력 −12'],wing:['민첩 +1 · 지능 +1 · 행운 +1 · 체력 −8','체력 −12']};
 function playTile7(k){
   const on=FOCUS.includes(k),[ic,n]=playOf(k),a=AN[S.animal],r=routesNow(),g=goalOf(),x=g&&r.list.find(o=>o.to===g).req.find(q=>q.k===k&&q.have<q.need),c=r?r.list.filter(o=>o.req.some(q=>q.k===k&&q.have<q.need)).length:0;
-  const tx=x?`<span class="aim">🎯 목표까지 ${x.need-x.have} 부족</span>`:g&&r.list.find(o=>o.to===g).req.some(q=>q.k===k)?'목표 조건 충족 · 더 키우면 확률 상승':c?`후보 ${c}종에 필요해요`:a.g==null?BABYN[k]+' 아기에 가까워져요':STUSE[k].split(' · ')[1]+'에 도움';
+  const tx=x?`<span class="aim">🎯 목표까지 ${x.need-x.have} 부족</span>`:(v=>v?!v.met?'이 조건은 채웠어요':v.then>v.now?`목표 성공률 ${v.now}% → ${v.then}%`:v.both>v.now?`목표 성공률 ${v.now}% 유지 · 다른 조건도 올려야 해요`:`목표 성공률 ${v.now}% 유지`:'')(g&&gain7(k))||(c?`후보 ${c}종에 필요해요`:a.g==null?BABYN[k]+' 아기에 가까워져요':STUSE[k].split(' · ')[1]+'에 도움');
   return`<button class="fbtn play p7 ${on?'on':''}" data-act="focus" data-k="${k}" aria-pressed="${on}"><span class="ico">${ic}</span><b>${n}</b><span class="eff">${STI[k]} ${STN[k]} ${on?`${S.stats[k]} → ${S.stats[k]+1}`:'+1'}</span><small>${tx}</small>${favNow(k)?FAVTAG:''}</button>`}
+// 능력을 1 올렸을 때 목표 성공률이 실제로 어떻게 되는지 진화와 같은 계산으로 비교한다.
+function gain7(k){const g=goalOf(),at=st=>routesNow(st)?.list.find(o=>o.to===g),a=g&&at();if(!a||!a.req.some(q=>q.k===k))return null;
+  const b=at({...S.stats,[k]:S.stats[k]+1}),both=at(Object.fromEntries(ST.map(q=>[q,S.stats[q]+(a.req.some(x=>x.k===q)?1:0)])));return{now:a.rate,met:a.met,then:b.rate,opens:b.met,both:both.rate}}
 let FOCUSBY=null; // 이번 계절에 플레이어가 직접 고쳤는지
 /* 성장 포인트 창 */
 let PTADD={};
@@ -3849,7 +3884,7 @@ function renderHome(){
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${unlocked('shop')?shopCard():''}
   ${goBar(q,nd)}
-  <p class="foot">어쩌다 동물원 v2.0</p>
+  <p class="foot">어쩌다 동물원 v2.0.1</p>
   `);sceneMount();
 }
 function fxText(f){const o=[],sg=v=>(v>0?'+':'−')+Math.abs(v);for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STI[k]+' '+STN[k]+' '+sg(v)+(v>0&&is7(S)&&S.stats[k]>=EV7.min?' ('+STN[k]+' '+S.stats[k]+' 덕분에 🌰 +'+EV7.acorn+')':''));else if(k==='cond')o.push('🔋 체력 '+sg(v));else if(k==='ki')o.push('🍀 행운 '+sg(v));else if(k==='acorn')o.push('🌰 도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -3896,7 +3931,7 @@ function nextTip(){
   if(S.hibNext)return head+' 지금은 겨울잠이 먼저예요. 푹 자고 이어서 놀아요.';
   if(a.g>=5)return head+' 가장 높은 SS급이에요. '+(mythOpen(S)?'마지막 계절에 신수에 도전할 수 있어요.':'남은 '+(LAST-S.season)+'계절은 하고 싶은 놀이를 해요.');
   if(nd.key==='end')return'';
-  if(is7(S)){const r=routesNow(),g=goalOf(),x=g?r.list.find(o=>o.to===g):r.list.slice().sort((p,q)=>p.miss-q.miss)[0];if(!x)return'';if(r.opts.length&&(!g||x.met))return head+(g?' 목표 조건을 벌써 채웠어요.':' 벌써 '+r.opts.length+'종의 조건을 채웠어요.')+' 더 키우면 성공률이 올라요.';
+  if(is7(S)){const r=routesNow(),g=goalOf(),x=g?r.list.find(o=>o.to===g):r.list.slice().sort((p,q)=>p.miss-q.miss)[0];if(!x)return'';if(r.opts.length&&(!g||x.met))return head+(g?' 목표 조건을 벌써 채웠어요.':' 벌써 '+r.opts.length+'종의 조건을 채웠어요.')+((g?[x]:r.opts).some(o=>o.over<5&&o.rate<95)?' 더 키우면 성공률이 올라요.':'');
     const q=x.req.filter(q=>q.have<q.need).sort((p,q)=>(q.need-q.have)-(p.need-p.have))[0];return head+' '+NEXT7[q.k]+'. '+(g?'목표':'가장 가까운 후보')+'까지 '+(q.need-q.have)+' 남았어요.'}
   const r=evoRoutes(S,nd.key==='final');
   if(r.opts.length)return head+' 다음에 필요한 만큼 이미 자랐어요. 더 놀아 주면 성공하기 쉬워져요.';
@@ -4210,11 +4245,13 @@ function mergeMeta(m){gMig(m);const o=META,n={dex:0,runs:0};
     for(const k in m.zoo.taken||{})if(!pending.has(k))z.taken[k]=1;
     n.zooA=add
   }
-  nutMerge(m.nut);
+  n.nut=nutMerge(m.nut);nutClean();
   for(const r of m.zooQ||[])enqueue(r);
   if(!m.zooQmig)for(const r of m.runs)enqueue(r);
   o.zooQ=q.filter(r=>!o.zoo?.taken?.[zsig(r)]);
-  if(m.run&&m.run.v===RULES&&Array.isArray(m.run.acts)){
+  const fin=o.fin||(o.fin={});for(const k in m.fin||{})if(!fin[k])fin[k]=m.fin[k];
+  if(m.run&&m.run.v===RULES&&Array.isArray(m.run.acts)&&!m.run.recorded&&finOf(m.run))n.fin=true;
+  else if(m.run&&m.run.v===RULES&&Array.isArray(m.run.acts)){
     if(!RUN||(S?.done&&!m.run.recorded)){
       const prev={RUN,S,POSTS,FOCUS,SEEN};
       try{resume(m.run,m.focusNow??null);SEEN=Math.max(0,Math.min(Number(m.seen)||0,POSTS.length));TAB='home';DRAFT=null;n.run=1}
@@ -4246,8 +4283,8 @@ function bkLoad(){ovShow(`<h2 style="margin:0 0 6px">백업 코드 넣기</h2><p
    <textarea id="bk-in" placeholder="DM2.로 시작하는 코드" style="width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;border-radius:12px;padding:8px;word-break:break-all"></textarea>
    <p class="small" id="bk-msg" style="color:var(--neg);min-height:1.2em;margin:4px 0"></p>
    <div style="display:grid;gap:8px;width:100%;justify-self:stretch"><button class="cta" data-act="bk-apply">불러오기</button><button class="ghost" data-act="close">닫기</button></div>`)}
-async function bkApply(){const v=($('#bk-in')||{}).value,msg=$('#bk-msg');try{const d=await readCode(v);if(!msg?.isConnected)return;const n=mergeMeta(d.m);save();$('#ov')._close();render();
-  toast(`불러왔어요 · 새 도감 ${n.dex}종 · 지난 판 ${n.runs}개${n.zooA?' · 동물원 식구 '+n.zooA+'마리':''}${n.run?' · 저장된 판 복원':n.skipped?' · 진행 중인 판은 유지했어요':n.failed?' · 저장된 판은 복원하지 못했어요':''}`)}catch(e){if(msg)msg.textContent=e.message||'불러오지 못했어요'}}
+async function bkApply(){const v=($('#bk-in')||{}).value,msg=$('#bk-msg');try{const d=await readCode(v);if(!msg?.isConnected)return;const n=mergeMeta(d.m);save();$('#ov')._close();render();if(n.nut)nutAsk(n.nut);
+  toast(`불러왔어요 · 새 도감 ${n.dex}종 · 지난 판 ${n.runs}개${n.zooA?' · 동물원 식구 '+n.zooA+'마리':''}${n.run?' · 저장된 판 복원':n.fin?' · 백업 속 판은 이미 마친 판이라 건너뛰었어요':n.skipped?' · 진행 중인 판은 유지했어요':n.failed?' · 저장된 판은 복원하지 못했어요':''}`)}catch(e){if(msg)msg.textContent=e.message||'불러오지 못했어요'}}
 async function doInstall(){if(INSTALL_EV){INSTALL_EV.prompt();try{const r=await INSTALL_EV.userChoice;if(r.outcome==='accepted')toast('설치했어요')}catch(e){}INSTALL_EV=null;return}
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent),gh=/github\.io$/.test(location.hostname);
   ovShow(`<h2 style="margin:0 0 6px">홈 화면에 설치</h2>${gh?'':`<p class="small"><b>지금 화면에서는 설치가 안 돼요.</b> 아래 주소를 폰 브라우저(아이폰은 사파리, 안드로이드는 크롬)로 열고 거기서 설치하세요.</p><p><a href="https://tilloomstudio.github.io/dongmul/" target="_blank" rel="noopener" style="font-weight:700;word-break:break-all;color:#9fe07a">tilloomstudio.github.io/dongmul</a></p>`}
@@ -4353,7 +4390,8 @@ function renderResult(){
   $('#hdr-sub').textContent='결산';
   mount(`${growthCard(currentGrowth())}
   <div class="record-links"><button class="ghost" data-act="dex-go">도감에서 보기</button><button class="ghost" data-act="img">카드 이미지</button></div>
-  ${RUN.practice?`<section class="card"><p class="small muted" style="margin:0">같은 운으로 키운 연습 판이라 동물원에는 데려갈 수 없어요. 도감은 채워졌어요.</p></section>`:adopted?`<section class="card"><button class="cta" data-act="z-open">동물원 둘러보기</button></section>`:`<section class="card takezoo"><button class="cta" data-act="z-takeres">${esc(josa(S.name,'을'))} 동물원으로 데려가기</button><p class="small muted" style="margin:6px 0 0">지금 안 데려가도 동물원의 '동물' 탭에서 나중에 데려올 수 있어요.</p></section>`}
+  ${RUN.dup?'<section class="card"><p class="small muted" style="margin:0">이미 한 번 마친 판이에요. 기록과 동물원 식구는 처음 마친 결과로 하나만 남아요.</p></section>':''}
+  ${RUN.dup&&!zResultEntry()?'<section class="card"><button class="cta" data-act="z-open">동물원 둘러보기</button></section>':RUN.practice?`<section class="card"><p class="small muted" style="margin:0">같은 운으로 키운 연습 판이라 동물원에는 데려갈 수 없어요. 도감은 채워졌어요.</p></section>`:adopted?`<section class="card"><button class="cta" data-act="z-open">동물원 둘러보기</button></section>`:`<section class="card takezoo"><button class="cta" data-act="z-takeres">${esc(josa(S.name,'을'))} 동물원으로 데려가기</button><p class="small muted" style="margin:6px 0 0">지금 안 데려가도 동물원의 '동물' 탭에서 나중에 데려올 수 있어요.</p></section>`}
   <section class="card"><button class="cta" data-act="new">새 알 돌보기</button><div class="row" style="gap:8px"><button class="ghost" data-act="rename">이름 바꾸기</button><button class="ghost" data-act="copy">결과 글 복사</button></div></section>
   <section class="card"><h3>이번 판</h3>
    <div class="kv"><span>칭호</span><b>${r.titles.map(t=>TITLES.find(x=>x[0]===t)[1]).join(', ')||'-'}</b></div>
@@ -4399,11 +4437,14 @@ function render(){
   ({home:renderHome,feed:renderFeed,season:renderSeason,me:renderMe,dex:renderDex})[TAB]();coachShow();
 }
 // 계절 넘기기만 연달아 눌린 것을 거른다. 화면을 다시 그려도 남도록 시각을 밖에 둔다.
-const TAPGAP=300;let SEASAT=-1e9;
+const TAPGAP=300,ACTGAP=450;let SEASAT=-1e9;
+const GUARDED=new Set(['ev','card','season','item']);
 function homeCTA(){const q=current(S);if(q&&q.type==='card'){TAB='season';render();window.scrollTo(0,0)}}
 
 setInterval(zSettleActive,30000);
 document.addEventListener('visibilitychange',zSettleActive);
+const zooKeep=()=>{if(ZOOV&&META.zoo?.a.length&&!$('#sync-dialog'))save()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)zooKeep()});addEventListener('pagehide',zooKeep);
 document.addEventListener('pointerdown',e=>{if(ZOOV&&e.target.id==='zc')zSettle(ZOO())},true);
 const popup=$('#ov');
 new MutationObserver(()=>{
@@ -4416,8 +4457,9 @@ new MutationObserver(()=>{
 document.addEventListener('click',e=>{
   if($('#sync-dialog')||(!popup.hidden&&!popup.contains(e.target)))return;
   const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
-  if(b.dataset.tab){ZOOV=false;TAB=b.dataset.tab;render();window.scrollTo(0,0);return}
+  if(b.dataset.tab){if(ZOOV)save();ZOOV=false;TAB=b.dataset.tab;render();window.scrollTo(0,0);return}
   const A=b.dataset.act,d=DRAFT;
+  if(e.detail!==0&&GUARDED.has(A)&&(e.timeStamp||performance.now())-ACTAT<ACTGAP)return;
   if(A&&A.startsWith('z-')&&zoAct(A,b))return;
   if(A&&A.startsWith('t-')&&tAct(A,b))return;
   if(A==='focus'){const k=b.dataset.k;if(FOCUS.includes(k))FOCUS=FOCUS.filter(x=>x!==k);else{FOCUS.push(k);if(FOCUS.length>2)FOCUS.shift()}FOCUSBY=RUN.acts.length;save();render()}
@@ -4429,6 +4471,7 @@ document.addEventListener('click',e=>{
   else if(A==='ev'){if(BUSY)return;if(is7(S)){const q=current(S);if(!q||q.type!=='event'||!act(['v',q.id,+b.dataset.i]))return}else act(['e',+b.dataset.i]);const ch=S.lastEvent.ch;if(ch.length)toast(ch.join(' · '));render();if(S.done)window.scrollTo(0,0)}
   else if(A==='card'){chooseCardUI(+b.dataset.i)}
   else if(A==='goal'){RUN.goal=RUN.goal===b.dataset.id?null:b.dataset.id;save();const y=scrollY;render();window.scrollTo(0,y);toast(RUN.goal?nm7(RUN.goal)==='???'?'아직 못 만난 친구를 목표로 정했어요':josa(nm7(RUN.goal),'을')+' 목표로 정했어요':'목표를 해제했어요')}
+  else if(A==='nut-mine'||A==='nut-theirs'){if(NUTC&&A==='nut-theirs')nutSwap(NUTC);NUTC=null;save();$('#ov')._close();render();toast(A==='nut-theirs'?'백업에서 산 것을 쓰기로 했어요':'이 기기에서 산 것을 쓰기로 했어요')}
   else if(A==='pt-open'){if(!BUSY&&S.pts>0)ptSheet()}
   else if(A==='pt-inc'||A==='pt-dec'){const k=b.dataset.k,n=(PTADD[k]||0)+(A==='pt-inc'?1:-1);if(n<0||(A==='pt-inc'&&ptUsed()>=S.pts))return;PTADD[k]=n;ptDraw();$('#ptbody [data-act='+A+'][data-k='+k+']:not(:disabled)')?.focus()}
   else if(A==='pt-undo'){PTADD={};ptDraw()}
@@ -4465,7 +4508,7 @@ document.addEventListener('keydown',e=>{if($('#sync-dialog'))return;if(e.key==='
 let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 도감과 동물원, 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 // 열어 둔 창에 새 버전을 알린다. version.json만 받아 보고, 새로고침은 직접 누를 때만 한다.
-const VER='2.0';let verLater='',verAt=0;
+const VER='2.0.1';let verLater='',verAt=0;
 async function checkVer(){
   if(document.hidden||$('#newver')||Date.now()-verAt<6e4)return;verAt=Date.now();
   let d;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(_){return}
