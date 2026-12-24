@@ -125,7 +125,7 @@ body.zoo-mode{overflow:hidden;overscroll-behavior:none}
 .zsheet .run{margin:6px 0}
 @media (min-width:700px){.zsheet{left:auto;right:16px;width:400px;bottom:calc(88px + env(safe-area-inset-bottom))}.ztabs{left:50%;right:auto;transform:translateX(-50%);width:480px}}
 body.zoo-mode #toast{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
-</style>
+.ptfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:8px 0 calc(18px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));z-index:2}.rel{display:block;font-size:12px;color:var(--muted,#5d6b60);margin:2px 0 3px;font-weight:500}</style>
 </head>
 <body>
 <style>
@@ -151,7 +151,7 @@ main{flex:1;padding:0 12px calc(132px + env(safe-area-inset-bottom));display:fle
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:30;max-width:90vw;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="app">
-<header><div><h1>어쩌다 동물원</h1><p id="hdr-sub">v1.9</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
+<header><div><h1>어쩌다 동물원</h1><p id="hdr-sub">v2.0</p></div><div style="display:flex;gap:6px"><button id="zoobtn" type="button">동물원</button><button id="reset" type="button">처음부터</button></div></header>
 
 <style>
 .hero{color-scheme:light;background:var(--leaf);color:var(--leaf-ink);padding:0;overflow:hidden}.hero .muted{color:#3d5f2c}
@@ -915,7 +915,7 @@ const LAST=15;
 
 function newRun(seed,name,alloc){
   // 기존 저장은 같은 행동을 재생해도 결과가 바뀌지 않도록 이전 판정을 유지한다.
-  return{v:RULES,revision:R7,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
+  return{v:RULES,revision:R8,seed,name:name||'콩이',alloc:{...alloc},acts:[]};
 }
 function initState(run){
   const s={revision:run.revision||0,seed:run.seed,name:run.name,stats:{...run.alloc},cond:80,ki:0,acorn:0,earned:0,boughtAt:-1,season:0,stage:'cell',fam:null,firstFam:null,
@@ -963,12 +963,22 @@ for(const l of ADD7.split('|')){const[x,y]=l.split(':');for(const i of y.split('
 for(const k in NX7)for(const i of NX7[k])PV7[i].push(k);
 const REQ7={};for(const a of LIST)if(a.g>0&&a.g<6)REQ7[a.id]=TWO7.has(a.id)?[[a.p,TWO7N[a.g]],[a.s,TWO7N[a.g]]]:[[a.p,NEED7[a.g]]];
 const is7=s=>!!s&&s.revision>=R7;
-const nextIds=s=>is7(s)?NX7[s.animal]:AN[s.animal].next;
+// 규칙 8: 조건은 도착하는 종이 아니라 '길'에 붙는다. 한 동물에서 힘·민첩·지능·매력 순서로 네 종에게 이어진다. 숫자는 이어진 까닭(WHY8)의 번호.
+const R8=8,NEED8=[0, 6, 8, 10, 12, 14],EB8=[0, 65, 46, 33, 19, 7];
+const WHY8=["숲에 사는 친구", "작은 사냥꾼 친구", "밤에 노는 친구", "굴을 파는 친구", "토끼 친척", "작은 친구", "털이 복슬복슬한 친구", "설치류 친척", "풀을 먹는 친구", "날쌘 사냥꾼", "나무를 타는 친구", "갯과 친척", "고양잇과 친척", "고양이와 먼 친척", "물범 친척", "새끼에게 젖을 먹이는 바다 친구", "산호초 친구", "물고기 친구", "다리가 많은 친척", "바닷가 친구", "고래 친척", "바다에 사는 친구", "껍데기가 단단한 친구", "농장 친구", "물새 친구", "철 따라 떠나는 새", "깃털이 있는 새 친구", "작은 새 친구", "숲에 사는 새 친구", "똑똑한 친구", "꿩과 친척", "걷기를 좋아하는 새", "턱시도 무늬 친구", "새하얀 친구", "주머니가 있는 친척", "동글동글한 친구", "하늘을 활공하는 친구", "같은 강아지", "발굽이 있는 친구", "높은 산 친구", "초원에 사는 친구", "깃털이 화려한 친구", "복을 부르는 새", "대나무를 먹는 친구", "느긋한 친구", "잘 달리는 친구", "물 위로 뛰어오르는 친구", "모습을 바꾸는 친구", "바다 밑 친구", "하늘 곡예사", "빠르게 나는 새", "마을에 사는 새 친구", "까마귀 친척", "원숭이 친척", "말을 흉내 내는 새", "짝꿍을 아끼는 새", "물가에 사는 친구", "웃는 얼굴 친구", "함께 사냥하는 친구", "거북 친척", "깊이 잠수하는 친구", "큰 바다를 누비는 친구", "앵무새 친척", "물고기를 잡는 새", "바닷새 친구", "무리 지어 사는 친구", "남아메리카 친구", "추운 곳 친구", "하늘 사냥꾼", "‘바다의 앵무새’ 별명", "다리가 긴 친구", "집을 잘 짓는 친구", "곰을 닮은 친구", "덩치 큰 친구", "맹금류 친구", "열대 숲 친구", "땅과 하늘에서 가장 빠른 동물", "빠르게 헤엄치는 친구", "소리를 흉내 내는 똑똑한 친구", "‘바다의 늑대’ 별명", "아프리카에 사는 친구"];
+const NX8={},PV8={},ROAD8={};for(const a of LIST){NX8[a.id]=[];PV8[a.id]=[];ROAD8[a.id]={}}
+for(const l of 'kitraccoon:babybear~0,mongoose~1,opossum~2,babypanda~0|babyrabbit:mole~3,pika~4,flyingsquirrel~5,chinchilla~6|hedgehog:mole~3,flyingsquirrel~2,opossum~2,meerkat~3|hamster:mole~3,chinchilla~7,flyingsquirrel~7,pika~5|guinea:chinchilla~7,flyingsquirrel~7,opossum~5,pika~8|vole:mole~3,flyingsquirrel~7,opossum~5,chinchilla~7|kitweasel:mole~3,mongoose~1,meerkat~1,straycat~9|squirrel:babybear~10,flyingsquirrel~7,tarsier~10,babypanda~0|foxkit:fox~11,straycat~9,shiba~11,fennec~11|kitten:straycat~12,bengal~12,mongoose~13,ragdoll~12|ferret:mole~3,mongoose~1,meerkat~1,straycat~9|babyseal:spottedseal~14,otter~15,babybeluga~15,babymanatee~15|clownfish:cuttlefish~16,bluetang~17,leafydragon~17,puffer~17|babyocto:crab~16,cuttlefish~18,nautilus~18,puffer~16|babyotter:crab~19,otter~1,spottedseal~15,babymanatee~15|seahorse:crab~16,bluetang~17,leafydragon~17,puffer~17|babydolphin:babybeluga~20,flyingfish~21,spottedseal~15,babymanatee~15|anchovy:flyingfish~17,bluetang~17,leafydragon~17,puffer~17|starfish:crab~22,bluetang~16,nautilus~22,leafydragon~16|gosling:hen~23,duck~24,swallow~25,pigeon~26|sparrow:tit~27,whiteeye~27,swallow~27,javasparrow~27|owlet:hoopoe~28,tit~28,magpie~29,pigeon~26|chick:hen~30,tit~26,pigeon~26,duck~23|duckling:hen~23,duck~24,swallow~25,pigeon~26|babypenguin:hen~31,swallow~32,magpie~32,duck~26|cygnet:hen~26,duck~24,pigeon~26,javasparrow~33|babywombat:mole~3,opossum~34,meerkat~3,babybear~35|sugarglider:opossum~34,flyingsquirrel~36,tarsier~10,chinchilla~2|maltese:bichon~37,pome~37,shiba~37,corgi~37|babyalpaca:babyyak~38,gazelle~38,chinchilla~39,bichon~6|marten:mongoose~1,bengal~9,meerkat~1,fox~9|impala:babyyak~38,gazelle~38,meerkat~40,fennec~40|bisoncalf:babyyak~38,gazelle~38,meerkat~40,fennec~40|babyshark:flyingfish~17,bluetang~17,leafydragon~17,puffer~17|harpseal:spottedseal~14,otter~15,babybeluga~15,babymanatee~15|babyeagle:swallow~26,hoopoe~26,magpie~26,pigeon~26|babyhummingbird:whiteeye~27,tit~27,swallow~27,javasparrow~27|babytoucan:hoopoe~41,whiteeye~41,magpie~26,tit~28|silkie:hen~30,javasparrow~33,duck~23,pigeon~26|babycrane:hoopoe~25,swallow~25,magpie~42,duck~24|chinchilla:marmot~7,angora~6,llama~39,quokka~6|pome:jindo~37,greyhound~37,poodle~37,golden~37|corgi:golden~37,greyhound~37,bordercollie~37,poodle~37|babybear:badger~0,squirrelmonkey~10,raccoon~10,slowloris~10|babypanda:badger~0,lemur~43,raccoon~0,slowloris~44|mole:badger~3,angora~3,raccoon~0,marmot~3|opossum:raccoon~10,squirrelmonkey~10,slowloris~10,quokka~34|gazelle:zebra~38,greyhound~45,llama~38,serval~45|fox:jackal~11,silverfox~11,coyote~11,jindo~11|shiba:jindo~37,golden~37,bordercollie~37,poodle~37|straycat:leopardcat~12,ocelot~12,silverfox~2,serval~12|mongoose:badger~1,jackal~3,ocelot~13,serval~13|meerkat:badger~1,jackal~3,coyote~40,serval~40|flyingfish:babyhumpback~46,manta~17,moray~17,sunfish~17|cuttlefish:octopus~18,manta~21,mimicocto~18,moray~16|otter:sealion~15,finless~15,babyhumpback~15,seaotter~1|puffer:moray~17,manta~17,mimicocto~47,sunfish~17|babymanatee:babyhumpback~15,finless~15,sealion~15,seaotter~15|crab:seaturtle~22,mimicocto~48,moray~48,seaotter~19|swallow:swift_bird~49,kingfisher~50,crow~51,gull~51|pigeon:crow~51,swift_bird~51,parrot~26,gull~51|hen:turkey~30,crow~51,parrot~26,mandarin~26|tit:kingfisher~26,swift_bird~26,crow~28,parrot~28|magpie:crow~52,gull~51,parrot~29,puffin~32|duck:turkey~23,swift_bird~25,spoonbill~24,mandarin~24|whiteeye:crow~28,kingfisher~41,parrot~41,mandarin~41|pika:marmot~39,angora~4,llama~39,quokka~8|babyyak:marmot~39,zebra~38,llama~38,angora~6|flyingsquirrel:marmot~7,squirrelmonkey~10,raccoon~10,slowloris~10|tarsier:raccoon~10,squirrelmonkey~53,lemur~53,slowloris~53|bichon:golden~37,greyhound~37,bordercollie~37,poodle~37|fennec:jackal~11,silverfox~11,coyote~11,serval~40|ragdoll:serval~12,angora~6,ocelot~12,leopardcat~12|bengal:leopardcat~12,greyhound~9,ocelot~12,serval~12|bluetang:seaturtle~16,manta~17,moray~17,sunfish~17|nautilus:seaturtle~22,mimicocto~18,octopus~18,sunfish~21|leafydragon:seaturtle~16,manta~17,moray~17,sunfish~17|spottedseal:sealion~14,finless~15,babyhumpback~15,seaotter~15|babybeluga:babyhumpback~20,finless~20,sealion~15,seaotter~15|javasparrow:crow~54,swift_bird~26,parrot~54,mandarin~55|hoopoe:parrot~41,kingfisher~41,spoonbill~26,mandarin~41|marmot:beaver~7,redpanda~39,muskox~8,capybara~7|lemur:cloudedleopard~10,redpanda~43,koala~10,sloth~10|angora:muskox~6,capybara~8,koala~8,samoyed~6|raccoon:beaver~56,redpanda~10,sloth~10,cloudedleopard~10|quokka:samoyed~57,capybara~8,koala~34,sloth~57|badger:hyena~2,redpanda~0,beaver~0,lynx~0|coyote:wolf~11,husky~11,caracal~40,hyena~58|jackal:wolf~11,husky~11,caracal~40,hyena~58|golden:malamute~37,husky~37,wolf~11,samoyed~37|ocelot:cloudedleopard~12,caracal~12,puma~12,lynx~12|serval:puma~12,caracal~12,lynx~12,cloudedleopard~12|seaturtle:leatherback~59,elephantseal~19,dugong~21,manatee~21|sealion:elephantseal~14,dugong~15,leatherback~19,manatee~15|octopus:leatherback~60,giantocto~18,giantsquid~18,elephantseal~60|seaotter:elephantseal~15,manatee~15,leatherback~19,dugong~15|moray:marlin~17,tuna~17,giantocto~48,giantsquid~21|sunfish:leatherback~61,tuna~17,giantsquid~61,marlin~17|turkey:peacock~30,ostrich~31,cockatoo~26,flamingo~26|parrot:peacock~41,cockatoo~62,eagleowl~28,flamingo~41|mandarin:peacock~41,osprey~56,pelican~24,flamingo~24|kingfisher:pelican~63,osprey~63,peacock~41,flamingo~41|crow:peacock~26,osprey~26,eagleowl~28,cockatoo~54|gull:pelican~64,osprey~63,cockatoo~65,flamingo~65|llama:muskox~38,redpanda~39,capybara~66,sloth~66|squirrelmonkey:cloudedleopard~10,redpanda~10,koala~10,sloth~10|slowloris:cloudedleopard~10,redpanda~10,koala~44,sloth~44|poodle:malamute~37,husky~37,wolf~11,samoyed~37|greyhound:malamute~37,husky~37,caracal~45,samoyed~37|silverfox:wolf~11,husky~11,lynx~67,samoyed~67|jindo:malamute~37,husky~37,wolf~11,samoyed~37|leopardcat:puma~12,caracal~12,lynx~12,cloudedleopard~12|zebra:ostrich~45,caracal~45,muskox~38,hyena~40|bordercollie:malamute~37,husky~37,wolf~11,samoyed~37|mimicocto:leatherback~21,giantocto~18,giantsquid~18,dugong~21|manta:leatherback~61,tuna~17,giantsquid~61,marlin~17|finless:elephantseal~15,marlin~61,dugong~15,manatee~15|babyhumpback:elephantseal~15,dugong~15,leatherback~61,manatee~15|swift_bird:pelican~26,osprey~68,eagleowl~68,flamingo~25|puffin:pelican~64,osprey~63,cockatoo~69,flamingo~26|spoonbill:pelican~24,osprey~56,ostrich~70,flamingo~24|koala:moonbear~10,blackpanther~10,orangutan~44,giantpanda~44|samoyed:moonbear~6,snowleopard~67,whitewolf~67,beluga~57|beaver:moonbear~0,orangutan~71,jaguar~56,giantpanda~0|redpanda:moonbear~72,blackpanther~10,orangutan~10,giantpanda~72|capybara:moonbear~73,jaguar~56,orangutan~44,giantpanda~44|wolf:whitewolf~11,snowleopard~67,blackpanther~0,moonbear~0|lynx:cheetah~12,snowleopard~12,jaguar~12,leopard~12|puma:cheetah~12,snowleopard~12,jaguar~12,leopard~12|caracal:cheetah~12,snowleopard~12,blackpanther~12,leopard~12|husky:whitewolf~11,snowleopard~67,snowyowl~67,cheetah~45|hyena:whitewolf~58,cheetah~40,blackpanther~2,leopard~40|tuna:walrus~21,dolphin~46,beluga~21,emperor~21|giantocto:walrus~21,dolphin~29,beluga~21,emperor~21|dugong:walrus~15,dolphin~15,beluga~15,emperor~21|manatee:walrus~15,dolphin~15,beluga~15,giantpanda~44|pelican:shoebill~24,emperor~64,greyparrot~26,swan~24|ostrich:shoebill~70,emperor~31,greyparrot~26,swan~26|eagleowl:shoebill~26,snowyowl~74,greyparrot~28,swan~26|flamingo:shoebill~70,greyparrot~26,snowyowl~26,swan~24|muskox:moonbear~6,walrus~67,whitewolf~67,giantpanda~6|sloth:moonbear~10,blackpanther~10,orangutan~44,giantpanda~44|malamute:moonbear~6,snowleopard~67,whitewolf~67,giantpanda~6|cloudedleopard:jaguar~12,snowleopard~12,blackpanther~12,leopard~12|leatherback:walrus~21,dolphin~21,beluga~21,emperor~21|marlin:walrus~21,dolphin~46,beluga~21,emperor~21|elephantseal:walrus~14,dolphin~15,beluga~15,emperor~21|giantsquid:walrus~21,dolphin~21,beluga~21,emperor~21|peacock:shoebill~26,swan~26,greyparrot~26,emperor~26|cockatoo:shoebill~26,greyparrot~62,snowyowl~33,swan~33|osprey:shoebill~63,emperor~63,snowyowl~74,swan~56|orangutan:brownbear~0,paradise~75,tiger~0,polar~73|giantpanda:brownbear~72,arcticfox~6,tiger~0,polar~72|moonbear:brownbear~72,arcticfox~6,tiger~0,polar~72|leopard:tiger~12,lion~12,brownbear~0,whitelion~12|cheetah:lion~12,falcon~76,tiger~12,whitelion~12|snowleopard:tiger~12,arcticfox~67,lion~12,whitelion~12|blackpanther:tiger~12,lion~12,brownbear~0,whitelion~12|jaguar:tiger~12,lion~12,brownbear~56,whitelion~12|walrus:bluewhale~15,greatwhite~21,orca~15,polar~15|dolphin:bluewhale~20,greatwhite~77,orca~20,polar~15|beluga:bluewhale~20,greatwhite~21,orca~20,polar~15|greyparrot:eagle~26,paradise~28,orca~78,falcon~26|emperor:eagle~63,paradise~26,orca~67,falcon~26|swan:eagle~56,paradise~26,arcticfox~33,falcon~26|whitewolf:polar~67,arcticfox~11,orca~79,whitelion~58|shoebill:eagle~63,falcon~26,paradise~26,lion~80|snowyowl:eagle~74,falcon~74,arcticfox~67,paradise~26'.split('|')){const[x,y]=l.split(':');y.split(',').forEach((v,i)=>{const[to,w]=v.split('~');NX8[x].push(to);PV8[to].push(x);ROAD8[x][to]=[ST[i],WHY8[w]]})}
+const is8=s=>!!s&&s.revision>=R8;
+const prevIds=(s,id)=>is8(s)?PV8[id]:PV7[id];
+const reqOf=(s,from,to)=>is8(s)?[[ROAD8[from][to][0],NEED8[AN[to].g]]]:REQ7[to];
+const ebOf=(s,g)=>(is8(s)?EB8:EB7)[g];
+const roadWhy=(s,from,to)=>is8(s)&&ROAD8[from][to]?ROAD8[from][to][1]:'';
+const nextIds=(s,id=s.animal)=>is8(s)?NX8[id]:is7(s)?NX7[id]:AN[id].next;
 // 조건 판정은 이 함수 하나만 쓴다. over는 두 능력 중 덜 넘친 쪽.
 function reqState(req,stats){const list=req.map(([k,need])=>({k,need,have:stats[k],miss:Math.max(0,need-stats[k])})),miss=list.reduce((t,x)=>t+x.miss,0);
   return{list,miss,met:!miss,over:miss?0:Math.min(5,...list.map(x=>x.have-x.need))}}
 function routes7(s,fin,stats=s.stats){
-  const cur=AN[s.animal],T=cur.g+1,list=NX7[s.animal].map(to=>{const r=reqState(REQ7[to],stats),p=[['기본 ('+GL[cur.g]+' → '+GL[T]+')',EB7[T]]];
+  const cur=AN[s.animal],T=cur.g+1,list=nextIds(s).map(to=>{const r=reqState(reqOf(s,s.animal,to),stats),p=[['기본 ('+GL[cur.g]+' → '+GL[T]+')',ebOf(s,T)]];
     if(r.over)p.push([(r.list.length>1?'두 능력 모두 필요보다 ':STN[r.list[0].k]+' 필요보다 ')+r.over+' 높음',r.over*4]);
     if(s.ki>0)p.push(['행운 '+s.ki,kiB(s.ki)]);
     if(s.packBonus)p.push(['우두머리의 자신감',s.packBonus]);
@@ -982,7 +992,7 @@ function canFill(s,req,turn,pts=s.pts){const n=Math.max(0,turn-s.season-(s.hibNe
 const optKey=o=>o.kind==='fam'?'fam:'+o.fam:o.kind==='route'||o.kind==='up'?o.kind+':'+o.to:o.kind==='hist'?o.code:o.kind;
 function card7(s,key){
   const cur=AN[s.animal],fin=key==='final';
-  if(key==='bonus')return{key,from:cur.id,title:'대성공',sub:'추가 판정 없이 고른 모습으로 바로 자라요.',opts:[{kind:'stay',to:cur.id,rate:100},...NX7[cur.id].map(to=>({kind:'up',to,rate:100,req:reqState(REQ7[to],s.stats).list}))]};
+  if(key==='bonus')return{key,from:cur.id,title:'대성공',sub:'추가 판정 없이 고른 모습으로 바로 자라요.',opts:[{kind:'stay',to:cur.id,rate:100},...nextIds(s).map(to=>({kind:'up',to,rate:100,req:reqState(reqOf(s,cur.id,to),s.stats).list}))]};
   const r=cur.g<5?routes7(s,fin):{list:[],opts:[]},opts=fin?[{kind:'keep',to:cur.id,rate:100}]:[{kind:r.opts.length?'skip':'short',to:cur.id,rate:100}];
   for(const o of r.opts)opts.push({kind:'route',...o});
   if(fin&&cur.g>=4&&mythOpen(s))opts.push({kind:'myth',to:MYTH[cur.fam],rate:MYTHP,raw:MYTHP,parts:[['신수의 벽',MYTHP]]});
@@ -1008,10 +1018,10 @@ function choose7(s,card,o,idx){
   if(o.kind==='short'){ok=false;s.shorts=(s.shorts||0)+1}
   else if(o.kind==='route'||o.kind==='myth'){
     s.packBonus=0;s.tries=(s.tries||0)+1;ok=roll<=o.rate;
-    if(ok){s.ki+=1;res='up';to=o.to;crit=o.kind==='route'&&NX7[to].length>0&&roll<=critCut(o,from.id);if(crit){s.crits++;res='crit'}
+    if(ok){s.ki+=1;res='up';to=o.to;crit=o.kind==='route'&&nextIds(s,to).length>0&&roll<=critCut(o,from.id);if(crit){s.crits++;res='crit'}
       if(!fin){got=PTS7.up+(crit?PTS7.crit:0);s.pts+=got}}
     else{s.fails=(s.fails||0)+1;s.cond=clamp(s.cond-10,0,100);const keep=fin?FINF[0]:HOLD[from.g];
-      if(from.g>0&&h>=keep){res='drop';to=pick(PV7[from.id],p1);s.drops=(s.drops||0)+1;if(fin&&h>=keep+FINF[1]&&AN[to].g>0)to=pick(PV7[to],p2)}}
+      if(from.g>0&&h>=keep){res='drop';to=pick(prevIds(s,from.id),p1);s.drops=(s.drops||0)+1;if(fin&&h>=keep+FINF[1]&&AN[to].g>0)to=pick(prevIds(s,to),p2)}}
   }
   if(to!==from.id)evolve(s,to);
   s.stage=fin?'final':'evo';s.grade=AN[to].g;const n0=AN[to].n,moved=fam0!==s.fam;if(moved)s.muts++;
@@ -3645,7 +3655,7 @@ function apply(a,live){
   if(a[0]==='v'){const ch=act7(S,a);if(ch)reactEvent(a[1],a[2]);return ch}
   if(a[0]==='k'){const out=act7(S,a);if(out){reactCard(out);for(const id of S.path)META.dex[id]=1;
     // 종이 바뀌면 목표도 새 후보 기준으로 다시 본다. 되돌려 계산할 때(live 아님)는 저장된 목표를 건드리지 않는다.
-    if(live&&RUN.goal&&!NX7[S.animal].includes(RUN.goal))RUN.goal=null}return out}
+    if(live&&RUN.goal&&!nextIds(S).includes(RUN.goal))RUN.goal=null}return out}
 }
 // 새 판의 행동은 지금 할 수 있는 것인지 먼저 확인하고 적는다. 두 번 눌려도 한 번만 남는다.
 function can7(a){const q=current(S);if(S.done)return false;
@@ -3738,11 +3748,12 @@ const art7=id=>spr(id,known(id)?'':'sil');
 // 조건 한 칸: 이름, 지금/필요, 모자란 수. 색만으로 알리지 않는다.
 const reqText=x=>`${STN[x.k]} ${x.have}/${x.need}${x.have>=x.need?' 충족':' · '+(x.need-x.have)+' 부족'}`;
 const reqChips=req=>`<span class="reqs">${req.map(x=>{const ok=x.have>=x.need;return`<span class="rq ${ok?'ok':''}"><b>${ok?'✓ ':''}${STI[x.k]} ${STN[x.k]} ${x.have}/${x.need}</b>${ok?' 충족':' · '+(x.need-x.have)+' 부족'}</span>`}).join('')}</span>`;
+const whyTag=(to,from=S.animal)=>{const w=roadWhy(S,from,to);return w?`<span class="rel">🔗 ${w}</span>`:''};
 const reqBars=req=>req.map(x=>{const ok=x.have>=x.need;return`<div class="rqbar"><span>${STI[x.k]} ${STN[x.k]}</span><span class="pbar"><i style="width:${Math.min(100,Math.round(x.have/x.need*100))}%"></i></span><b class="num">${x.have}/${x.need}</b><small class="${ok?'ok':''}">${ok?'✓ 충족':(x.need-x.have)+' 부족'}</small></div>`}).join('');
 const preStat=k=>FOCUS.includes(k)&&!S.hibNext&&current(S)?.type!=='card'?1:0;
 const preStats=()=>Object.fromEntries(ST.map(k=>[k,S.stats[k]+preStat(k)]));
 const luckText=()=>`행운 ${S.ki} · 진화 성공률 +${kiB(S.ki)}%p${kiB(S.ki)>=10?'(최대)':''}`;
-function goalOf(){const id=RUN?.goal;return is7(S)&&!S.done&&id&&NX7[S.animal].includes(id)?id:null}
+function goalOf(){const id=RUN?.goal;return is7(S)&&!S.done&&id&&nextIds(S).includes(id)?id:null}
 function routesNow(stats){const nd=nextDue();return AN[S.animal].g!=null&&AN[S.animal].g<5?routes7(S,nd.key==='final',stats):null}
 // 능력 네 칸과 두 가지 상태. 고른 놀이로 확정되는 성장만 화살표로 미리 보여 준다.
 function statPanel(){
@@ -3767,10 +3778,10 @@ function goalCard(){
   if(a.g==null)return S.season>0?`<section class="card goal"><h3>곧 만날 아기</h3><p class="small muted" style="margin:0">${S.fam?FAM[S.fam].n+' 알이에요. ':''}지금은 <b>${STI[babyStat(S)]} ${STN[babyStat(S)]}</b>이 가장 돋보여서 ${BABYN[babyStat(S)]} 아기가 태어날 것 같아요.</p></section>`:'';
   if(a.g>=5)return`<section class="card goal"><h3>가장 높은 SS급이에요</h3><p class="small muted" style="margin:0">결산까지 ${LAST-S.season}계절 · ${mythOpen(S)?'마지막 계절에 신수에 도전할 수 있어요.':'하고 싶은 놀이를 마음껏 해요.'}</p></section>`;
   const r=routesNow(),g=goalOf(),x=g&&r.list.find(o=>o.to===g),pre=preStats(),when=nd.left?nd.left+'계절 뒤 '+(nd.key==='final'?'마지막 ':'')+'진화':'이번에 진화',met=r.opts.length;
-  const row=o=>`<button class="cand ${o.to===g?'on':''}" data-act="goal" data-id="${o.to}" aria-pressed="${o.to===g}">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b> ${gradePill(r.T)}${reqChips(o.req)}</span><span class="cg">${o.to===g?'목표 해제':'목표로<br>정하기'}</span></button>`;
+  const row=o=>`<button class="cand ${o.to===g?'on':''}" data-act="goal" data-id="${o.to}" aria-pressed="${o.to===g}">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b> ${gradePill(r.T)}${whyTag(o.to)}${reqChips(o.req)}</span><span class="cg">${o.to===g?'목표 해제':'목표로<br>정하기'}</span></button>`;
   let top;
   if(x){const need=x.req.filter(q=>q.have<q.need),after=x.req.filter(q=>q.have<q.need&&pre[q.k]>=q.need);
-    top=`<div class="gtop">${art7(g)}<div><p class="small muted" style="margin:0">🎯 내 목표 · ${when}</p><b class="gn">${nm7(g)}</b> ${gradePill(r.T)}</div></div>${reqBars(x.req)}
+    top=`<div class="gtop">${art7(g)}<div><p class="small muted" style="margin:0">🎯 내 목표 · ${when}</p><b class="gn">${nm7(g)}</b> ${gradePill(r.T)}${whyTag(g)}</div></div>${reqBars(x.req)}
     <p class="ghint">${x.met?`조건을 다 채웠어요! 지금 성공률은 <b>${x.rate}%</b>예요. 더 키우면 올라가요.`:need.map(q=>`${STN[q.k]} ${q.need-q.have} 부족 → ${playOf(q.k)[1]} +1`).join('<br>')+(after.length?`<br><b>지금 고른 놀이면 이번 계절에 ${after.map(q=>STN[q.k]).join('·')} 조건을 채워요</b>`:'')+`<br><span class="muted">${pace(x.req)}</span>`}</p>`}
   else top=`<h3 style="margin:0">되고 싶은 동물을 골라 보세요</h3><p class="small muted" style="margin:2px 0 8px">${when} · ${met?`${met}종은 조건을 채웠어요`:'가장 가까운 후보는 '+r.list.slice().sort((p,q)=>p.miss-q.miss)[0].miss+' 부족'} · 목표는 언제든 공짜로 바꿔요</p>`;
   return`<section class="card goal">${top}${x?`<details class="cands"><summary>다른 후보 ${r.list.length-1}종 보기</summary>${r.list.map(row).join('')}</details>`:`<div class="cands">${r.list.map(row).join('')}</div>`}</section>`}
@@ -3793,21 +3804,21 @@ function ptDraw(first){
   const html=`<div class="ptleft">남은 성장 포인트 <b class="num">${left}/${S.pts}</b></div>
   ${ST.map(k=>`<div class="ptrow"><div><b>${STI[k]} ${STN[k]}</b><small>${STUSE[k]}</small></div><b class="num v">${S.stats[k]}${PTADD[k]?` → ${st[k]}`:''}</b><button data-act="pt-dec" data-k="${k}" aria-label="${STN[k]} 1점 빼기" ${PTADD[k]?'':'disabled'}>−</button><button data-act="pt-inc" data-k="${k}" aria-label="${STN[k]} 1점 더하기" ${left?'':'disabled'}>＋</button></div>`).join('')}
   ${r?`<h3 style="margin:12px 0 4px">다음 후보</h3>${r.list.map((o,i)=>`<div class="cand flat ${o.to===g?'on':''}">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b>${o.to===g?' 🎯':''}${reqChips(o.req)}</span><span class="cg">${o.met?`<b>${o.rate}%</b>${!r0.list[i].met?'<br>새로 열림':r0.list[i].rate<o.rate?'<br>+'+(o.rate-r0.list[i].rate)+'%p':''}`:'잠김'}</span></div>`).join('')}`:''}
-  <button class="cta" data-act="pt-ok" ${ptUsed()?'':'disabled'}>${ptUsed()?ptUsed()+'점 쓰기로 정하기':'능력을 골라 주세요'}</button><div class="row" style="gap:8px"><button class="ghost" data-act="pt-undo" ${ptUsed()?'':'disabled'}>분배 취소</button><button class="ghost" data-act="close">나중에</button></div>`;
+  <div class="ptfoot"><button class="cta" data-act="pt-ok" ${ptUsed()?'':'disabled'}>${ptUsed()?ptUsed()+'점 쓰기로 정하기':'능력을 골라 주세요'}</button><div class="row" style="gap:8px"><button class="ghost" data-act="pt-undo" ${ptUsed()?'':'disabled'}>분배 취소</button><button class="ghost" data-act="close">나중에</button></div></div>`;
   if(first)tSheet('성장 포인트',`<div id="ptbody">${html}</div>`);else{const b=$('#ptbody');b.innerHTML=html;mountSprites(b)}}
 /* 진화 카드: 개별 동물을 직접 고른다 */
 function failRows(c){const g=AN[c.from].g;return c.fin?failOdds(g):g===0?[[100,'지금 모습 그대로']]:[[HOLD[g],'지금 모습 그대로'],[100-HOLD[g],GL[g-1]+'급으로 내려가요']]}
 function pickCard(c,o,i,T){
   const myth=o.kind==='myth',g=myth?6:T,cut=critCut(o,c.from),goal=goalOf()===o.to;
-  return`<section class="card xcard pick7 ${goal?'goalc':''}"><button class="xbody" data-act="card" data-i="${i}"><span class="pa">${art7(o.to)}</span><span class="t"><span class="xt">${nm7(o.to)} ${gradePill(g)}</span>${goal?'<span class="ln"><b>🎯 내 목표</b></span>':''}${myth?'<span class="ln">신수에 도전해요</span>':reqChips(o.req)}</span><span class="arr">›</span></button>
+  return`<section class="card xcard pick7 ${goal?'goalc':''}"><button class="xbody" data-act="card" data-i="${i}"><span class="pa">${art7(o.to)}</span><span class="t"><span class="xt">${nm7(o.to)} ${gradePill(g)}</span>${goal?'<span class="ln"><b>🎯 내 목표</b></span>':''}${myth?'<span class="ln">신수에 도전해요</span>':whyTag(o.to,c.from)+reqChips(o.req)}</span><span class="arr">›</span></button>
   <div class="odds"><div class="ok"><span>성공하면 ${known(o.to)?AN[o.to].n:'이 동물'}</span><b class="num">${o.rate}%</b><small>${cut?`대성공 ${cut}% 포함`:gradeName(g)}</small></div><div class="ng"><span>실패하면</span><small>${failRows(c).map(([n,t])=>`<b class="num">${n}%</b> ${t}`).join('<br>')}</small></div></div>${why(o)}</section>`}
 function season7(c){
   const cur=AN[c.from],T=cur.g+1,go=c.opts.map((o,i)=>[o,i]).filter(([o])=>o.kind==='route'||o.kind==='myth'),lock=(c.list||[]).filter(o=>!o.met),b=c.opts.findIndex(o=>['keep','skip','short','stay'].includes(o.kind)),k=c.opts[b].kind;
   const pts=S.pts>0&&!(c.key==='bonus'&&S.season>=LAST)?`<button class="ptline" data-act="pt-open"><span>🌱 성장 포인트 <b>${S.pts}</b> · 지금 쓸 수 있어요</span><b>나눠 쓰기 ›</b></button>`:'';
   const head=(t,s)=>`<section class="card"><p class="small muted" style="margin:0">${seasonLabel(S.season-1)} 끝 · ${esc(S.name)} (${cur.n})</p><h2>${t}</h2><p class="muted" style="margin:0">${s}</p>${c.key==='bonus'?'':`<p class="small" style="margin:8px 0 0">${ST.map(k=>STI[k]+' '+STN[k]+' '+S.stats[k]).join(' · ')}<br>🔋 체력 ${S.cond} · 🍀 ${luckText()}</p>`}${pts}</section>`;
   const mine=(t,s,l)=>`<section class="card fin-keep"><div class="row" style="gap:12px">${sprNow('me')}<div><b style="font-size:18px">${esc(S.name)}</b><div>${cur.n} ${gradePill(cur.g)}</div></div></div><p class="small muted" style="margin:8px 0 10px">${s}</p><button class="cta" data-act="card" data-i="${b}">${l}</button></section>`;
-  if(c.key==='bonus')return head('대성공! 한 번 더 자랄 수 있어요','판정 없이 바로 이뤄져요. 지금 모습을 지켜도 대성공으로 남아요.')+mine('',cur.n+' 모습이 마음에 들면 그대로 지내요.','지금 모습 유지하기')+'<h3 class="fin-h">한 단계 더 진화하기</h3>'+c.opts.map((o,i)=>o.kind==='up'?`<section class="card xcard pick7"><button class="xbody" data-act="card" data-i="${i}"><span class="pa">${art7(o.to)}</span><span class="t"><span class="xt">${nm7(o.to)} ${gradePill(T)}</span><span class="ln">확실하게 진화해요 (100%)</span></span><span class="arr">›</span></button></section>`:'').join('');
-  const locked=lock.length?`<h3 class="fin-h">아직 조건이 모자란 후보</h3><section class="card cands">${lock.map(o=>`<div class="cand flat">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b> ${gradePill(T)}${reqChips(o.req)}</span><span class="cg">잠김</span></div>`).join('')}</section>`:'';
+  if(c.key==='bonus')return head('대성공! 한 번 더 자랄 수 있어요','판정 없이 바로 이뤄져요. 지금 모습을 지켜도 대성공으로 남아요.')+mine('',cur.n+' 모습이 마음에 들면 그대로 지내요.','지금 모습 유지하기')+'<h3 class="fin-h">한 단계 더 진화하기</h3>'+c.opts.map((o,i)=>o.kind==='up'?`<section class="card xcard pick7"><button class="xbody" data-act="card" data-i="${i}"><span class="pa">${art7(o.to)}</span><span class="t"><span class="xt">${nm7(o.to)} ${gradePill(T)}</span>${whyTag(o.to,c.from)}<span class="ln">확실하게 진화해요 (100%)</span></span><span class="arr">›</span></button></section>`:'').join('');
+  const locked=lock.length?`<h3 class="fin-h">아직 조건이 모자란 후보</h3><section class="card cands">${lock.map(o=>`<div class="cand flat">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b> ${gradePill(T)}${whyTag(o.to,c.from)}${reqChips(o.req)}</span><span class="cg">잠김</span></div>`).join('')}</section>`:'';
   const picks=go.map(([o,i])=>pickCard(c,o,i,T)).join('');
   if(c.fin)return head(go.length?'마지막 계절이에요. 어떻게 할까요?':esc(josa(S.name,'이'))+' 다 자랐어요!',c.sub)+mine('',go.length?'도전하지 않으면 등급이 내려가지 않아요.':cur.g<5?'이번에는 더 진화하지 않지만, 지금 등급 그대로예요.':'가장 높은 등급이에요.',RUN.practice?'지금 모습으로 마치기':'지금 모습으로 입양하기')+(go.length?'<h3 class="fin-h">진화 도전하기</h3>'+picks:'')+locked;
   if(k==='short')return head('아직은 준비 중이에요',c.sub)+locked+`<section class="card"><button class="cta" data-act="card" data-i="${b}">조금 더 놀기</button><p class="small muted" style="margin:8px 0 0">지금 모습 그대로예요. 등급은 안 내려가요.</p></section>`;
@@ -3816,8 +3827,8 @@ function season7(c){
 function detail7(){
   const r=routesNow(),a=AN[S.animal];
   return(r?`<h3>다음 후보와 성공률 근거</h3>${r.list.map(o=>`<div class="cand flat ${goalOf()===o.to?'on':''}">${art7(o.to)}<span class="ct"><b>${nm7(o.to)}</b> ${gradePill(r.T)}${reqChips(o.req)}</span><span class="cg">${o.met?'<b>'+o.rate+'%</b>':'채우면<br>'+o.rate+'%'}</span></div>${why(o)}`).join('')}`:'')+
-  `<h3 class="mt">등급별 진화 조건</h3><table class="gtab"><tr><th>진화</th><th>한 능력</th><th>두 능력</th><th>기본</th><th>실패 시 하락</th></tr>${[1,2,3,4,5].map(g=>`<tr class="${a.g===g-1?'on':''}"><td>${GL[g-1]} → ${GL[g]}</td><td>${NEED7[g]} 이상</td><td>각각 ${TWO7N[g]}</td><td>${EB7[g]}%</td><td>${g===1?'없음':100-HOLD[g-1]+'%'}</td></tr>`).join('')}</table>
-  <p class="small muted">동물마다 한 능력만 보거나 두 능력을 함께 봐요. 필요보다 1 높을 때마다 +4%p(최대 +20, 두 능력이면 덜 넘친 쪽), 행운 1마다 +2%p(최대 +10)예요. 진화에 성공하면 성장 포인트 1, 대성공이면 1을 더 받아요. 마지막 계절에 도전했다가 실패하면 ${FINF[0]}%로 유지, ${FINF[1]}%로 한 등급, ${FINF[2]}%로 두 등급 내려가요.</p>`}
+  `<h3 class="mt">등급별 진화 조건</h3><table class="gtab"><tr><th>진화</th>${is8(S)?'<th>필요한 능력</th>':'<th>한 능력</th><th>두 능력</th>'}<th>기본</th><th>실패 시 하락</th></tr>${[1,2,3,4,5].map(g=>`<tr class="${a.g===g-1?'on':''}"><td>${GL[g-1]} → ${GL[g]}</td>${is8(S)?`<td>${NEED8[g]} 이상</td>`:`<td>${NEED7[g]} 이상</td><td>각각 ${TWO7N[g]}</td>`}<td>${ebOf(S,g)}%</td><td>${g===1?'없음':100-HOLD[g-1]+'%'}</td></tr>`).join('')}</table>
+  <p class="small muted">${is8(S)?'어떤 동물이든 힘·민첩·지능·매력으로 가는 길이 하나씩 있어요. 필요보다 1 높을 때마다 +4%p(최대 +20),':'동물마다 한 능력만 보거나 두 능력을 함께 봐요. 필요보다 1 높을 때마다 +4%p(최대 +20, 두 능력이면 덜 넘친 쪽),'} 행운 1마다 +2%p(최대 +10)예요. 진화에 성공하면 성장 포인트 1, 대성공이면 1을 더 받아요. 마지막 계절에 도전했다가 실패하면 ${FINF[0]}%로 유지, ${FINF[1]}%로 한 등급, ${FINF[2]}%로 두 등급 내려가요.</p>`}
 /* ---------- 홈 ---------- */
 function renderHome(){
   if(S.done)return renderResult();
@@ -3838,7 +3849,7 @@ function renderHome(){
   ${todo?`<section class="card"><h3>확인할 일</h3>${todo}</section>`:''}
   ${unlocked('shop')?shopCard():''}
   ${goBar(q,nd)}
-  <p class="foot">어쩌다 동물원 v1.9</p>
+  <p class="foot">어쩌다 동물원 v2.0</p>
   `);sceneMount();
 }
 function fxText(f){const o=[],sg=v=>(v>0?'+':'−')+Math.abs(v);for(const k in f){const v=f[k];if(ST.includes(k)&&v)o.push(STI[k]+' '+STN[k]+' '+sg(v)+(v>0&&is7(S)&&S.stats[k]>=EV7.min?' ('+STN[k]+' '+S.stats[k]+' 덕분에 🌰 +'+EV7.acorn+')':''));else if(k==='cond')o.push('🔋 체력 '+sg(v));else if(k==='ki')o.push('🍀 행운 '+sg(v));else if(k==='acorn')o.push('🌰 도토리 '+(v>0?'+':'')+v);else if(k==='mk')o.push('…무언가 시작될 것 같다')}return o.join(' · ')||'별일 없음'}
@@ -4081,8 +4092,8 @@ function hint(a){
   if(a.st==='proto')return FAM[FAMS.find(f=>PROTOF[f]===a.id)].home+' 쪽으로 가면';
   if(a.st==='myth')return FAM[a.fam].n+'에서 빛나는 열매를 만나고 행운이 가득하면… 그리고 무언가 더';
   if(a.g===0)return FAM[a.fam].n+' 알을 '+HOWE[a.p];
-  const base=GL[a.g-1]+'급에서 '+REQ7[a.id].map(([k,v])=>STN[k]+' '+v).join('·'),pv=PV7[a.id];
-  const k=pv.find(known);return base+(k?' · '+AN[k].n+'에게서 이어져요':pv.length>3?'':' · 아직 못 만난 '+GL[a.g-1]+'급 '+FAM[AN[pv[0]].fam].n+'에게서');
+  const pv=PV8[a.id],k=pv.find(known),x=k||pv[0],[t,w]=ROAD8[x][a.id];
+  return(k?AN[k].n:GL[a.g-1]+'급 '+FAM[AN[x].fam].n)+'에서 '+STN[t]+' '+NEED8[a.g]+' · '+w;
 }
 // 만난 동물만 크게 열어 본다. 도감의 정렬 순서와 계열 필터를 그대로 따른다.
 function dexZoom(id,from){
@@ -4454,7 +4465,7 @@ document.addEventListener('keydown',e=>{if($('#sync-dialog'))return;if(e.key==='
 let NOTICE='';if(META.run&&META.run.v!==RULES){META.run=null;NOTICE='진화 규칙이 새로 바뀌어 진행 중이던 판은 새로 시작해요. 도감과 동물원, 지난 기록은 그대로예요.'}
 try{if(META.run&&META.run.acts){resume(META.run)}}catch(e){RUN=null;S=null}
 // 열어 둔 창에 새 버전을 알린다. version.json만 받아 보고, 새로고침은 직접 누를 때만 한다.
-const VER='1.9';let verLater='',verAt=0;
+const VER='2.0';let verLater='',verAt=0;
 async function checkVer(){
   if(document.hidden||$('#newver')||Date.now()-verAt<6e4)return;verAt=Date.now();
   let d;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;d=await r.json()}catch(_){return}
